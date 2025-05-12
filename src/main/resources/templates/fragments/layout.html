@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${title}">Gestion Des Marchés</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header -->
+    <header th:fragment="header">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container-fluid">
+                <a class="navbar-brand" th:href="@{/}">
+                    <i class="fas fa-chart-line me-2"></i>
+                    <span th:text="#{app.title}">Gestion Des Marchés</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/dashboard}">
+                                <i class="fas fa-home me-1"></i>
+                                <span th:text="#{menu.home}">Accueil</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Passations -->
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/passations}">
+                                <i class="fas fa-exchange-alt me-1"></i>
+                                <span th:text="#{menu.transfers}">Passations</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Planifications -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="planificationsDropdown" role="button" 
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-tasks me-1"></i>
+                                <span th:text="#{menu.planning}">Planifications</span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="planificationsDropdown">
+                                <!-- Marchés -->
+                                <li>
+                                    <a class="dropdown-item dropdown-toggle" href="#" id="marchesDropdown">
+                                        <span th:text="#{menu.markets}">Marchés</span>
+                                    </a>
+                                    <ul class="submenu dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/planifications/marches/travaux}">
+                                                <span th:text="#{menu.works}">Travaux</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/planifications/marches/fournitures}">
+                                                <span th:text="#{menu.supplies}">Fournitures</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/planifications/marches/consultances}">
+                                                <span th:text="#{menu.consultancies}">Consultances</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                
+                                <!-- Activités -->
+                                <li>
+                                    <a class="dropdown-item dropdown-toggle" href="#" id="activitesDropdown">
+                                        <span th:text="#{menu.activities}">Activités</span>
+                                    </a>
+                                    <ul class="submenu dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/planifications/activites}">
+                                                <span th:text="#{menu.activities}">Activités</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/planifications/formations}">
+                                                <span th:text="#{menu.training}">Formations</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                
+                                <!-- Résultats -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/planifications/resultats}">
+                                        <span th:text="#{menu.results}">Résultats</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        
+                        <!-- Suivis -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="suivisDropdown" role="button" 
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-chart-line me-1"></i>
+                                <span th:text="#{menu.monitoring}">Suivis</span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="suivisDropdown">
+                                <!-- Marchés -->
+                                <li>
+                                    <a class="dropdown-item dropdown-toggle" href="#" id="suivisMarchesDropdown">
+                                        <span th:text="#{menu.markets}">Marchés</span>
+                                    </a>
+                                    <ul class="submenu dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/suivis/marches/travaux}">
+                                                <span th:text="#{menu.works}">Travaux</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/suivis/marches/fournitures}">
+                                                <span th:text="#{menu.supplies}">Fournitures</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/suivis/marches/consultances}">
+                                                <span th:text="#{menu.consultancies}">Consultances</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                
+                                <!-- Activités -->
+                                <li>
+                                    <a class="dropdown-item dropdown-toggle" href="#" id="suivisActivitesDropdown">
+                                        <span th:text="#{menu.activities}">Activités</span>
+                                    </a>
+                                    <ul class="submenu dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/suivis/activites}">
+                                                <span th:text="#{menu.activities}">Activités</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/suivis/formations}">
+                                                <span th:text="#{menu.training}">Formations</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                
+                                <!-- Résultats -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/suivis/resultats}">
+                                        <span th:text="#{menu.results}">Résultats</span>
+                                    </a>
+                                </li>
+                                
+                                <!-- Décaissements -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/suivis/decaissements}">
+                                        <span th:text="#{menu.disbursements}">Décaissements</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    
+                    <!-- User actions -->
+                    <ul class="navbar-nav" sec:authorize="isAuthenticated()">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>
+                                <span sec:authentication="name">Utilisateur</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/profile}">
+                                        <i class="fas fa-id-card me-1"></i> Profil
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/logout}">
+                                        <i class="fas fa-sign-out-alt me-1"></i>
+                                        <span th:text="#{app.logout}">Déconnexion</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    
+                    <!-- Login/Register actions -->
+                    <ul class="navbar-nav" sec:authorize="!isAuthenticated()">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/login}">
+                                <i class="fas fa-sign-in-alt me-1"></i>
+                                <span th:text="#{app.login}">Connexion</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/register}">
+                                <i class="fas fa-user-plus me-1"></i>
+                                <span th:text="#{app.register}">Inscription</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <!-- Footer -->
+    <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">
+                &copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> - 
+                <span th:text="#{app.title}">Gestion Des Marchés</span>
+            </span>
+        </div>
+        
+        <!-- Bootstrap JS -->
+        <script th:src="@{/webjars/jquery/3.7.0/jquery.min.js}"></script>
+        <script th:src="@{/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js}"></script>
+        <!-- Chart.js -->
+        <script th:src="@{/webjars/chartjs/4.1.2/chart.umd.js}"></script>
+        <!-- Custom JS -->
+        <script th:src="@{/js/script.js}"></script>
+        
+        <!-- Multi-level dropdown menu script -->
+        <script>
+            $(document).ready(function() {
+                $('.dropdown-menu a.dropdown-toggle').on('click', function(e) {
+                    var $el = $(this);
+                    var $parent = $(this).offsetParent(".dropdown-menu");
+                    if (!$(this).next().hasClass('show')) {
+                        $(this).parents('.dropdown-menu').first().find('.show').removeClass("show");
+                    }
+                    $(this).next(".dropdown-menu").toggleClass('show');
+                    
+                    $(this).parent("li").toggleClass('show');
+                    
+                    return false;
+                });
+            });
+        </script>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head(~{::title})">
+    <title th:text="#{app.login}">Connexion</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <header th:replace="fragments/layout :: header"></header>
+    
+    <main class="flex-grow-1">
+        <div class="container py-5">
+            <div class="auth-container fade-in">
+                <div class="auth-logo">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                
+                <h2 class="text-center mb-4" th:text="#{app.login}">Connexion</h2>
+                
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="#{error.login}">Nom d'utilisateur ou mot de passe incorrect.</span>
+                </div>
+                
+                <div th:if="${param.logout}" class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Vous avez été déconnecté avec succès.
+                </div>
+                
+                <div th:if="${param.registered}" class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Inscription réussie. Vous pouvez maintenant vous connecter.
+                </div>
+                
+                <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" id="username" name="username" class="form-control" required autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" id="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
+                        <label class="form-check-label" for="remember-me">Se souvenir de moi</label>
+                    </div>
+                    
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            <span th:text="#{app.login}">Connexion</span>
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <p>Vous n'avez pas de compte? <a th:href="@{/register}" class="text-primary">Inscrivez-vous</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer th:replace="fragments/layout :: footer"></footer>
+    
+</body>
+</html>

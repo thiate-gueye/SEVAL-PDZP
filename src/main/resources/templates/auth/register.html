@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head(~{::title})">
+    <title th:text="#{app.register}">Inscription</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <header th:replace="fragments/layout :: header"></header>
+    
+    <main class="flex-grow-1">
+        <div class="container py-5">
+            <div class="auth-container fade-in">
+                <div class="auth-logo">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                
+                <h2 class="text-center mb-4" th:text="#{app.register}">Inscription</h2>
+                
+                <div th:if="${errorMessage}" class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${errorMessage}">Erreur</span>
+                </div>
+                
+                <form th:action="@{/register}" method="post" th:object="${user}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">Nom complet</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" id="fullName" th:field="*{fullName}" class="form-control" required>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">
+                            Veuillez entrer votre nom complet.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user-tag"></i></span>
+                            <input type="text" id="username" th:field="*{username}" class="form-control" required>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">
+                            Veuillez choisir un nom d'utilisateur.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" id="email" th:field="*{email}" class="form-control" required>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
+                            Veuillez entrer une adresse email valide.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" id="password" th:field="*{password}" class="form-control" required>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
+                            Veuillez choisir un mot de passe.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            <span th:text="#{app.register}">S'inscrire</span>
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <p>Vous avez déjà un compte? <a th:href="@{/login}" class="text-primary">Connectez-vous</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer th:replace="fragments/layout :: footer"></footer>
+    
+</body>
+</html>
