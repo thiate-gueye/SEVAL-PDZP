@@ -37,7 +37,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         userService.updateLastLogin(user);
 
         return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
+                user.getFullName(),
                 user.getPassword(),
                 user.isEnabled(),
                 true, // account non-expired

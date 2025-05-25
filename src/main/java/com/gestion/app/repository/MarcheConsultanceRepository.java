@@ -1,7 +1,7 @@
 package com.gestion.app.repository;
 
 import com.gestion.app.model.MarcheBase.StatutMarche;
-import com.gestion.app.model.MarcheConsultance;
+import com.gestion.app.model.suivis.MarcheConsultance;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 

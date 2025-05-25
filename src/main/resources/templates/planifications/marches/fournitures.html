@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments/layout :: head(~{::title})">
+    <title>marchés fournitures</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="fragments/layout :: header"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3"> <i class="fas fa-building me-2"></i> Planification des marchés fournitures</h1>
+            <div class="d-flex gap-2">
+                <!-- Export buttons -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>
+                        Exporter
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
+                                <i class="fas fa-file-excel me-1"></i> Excel
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
+                                <i class="fas fa-file-word me-1"></i> Word
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
+                                <i class="fas fa-file-csv me-1"></i> CSV
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Add new marché button -->
+                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau marché </a>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card dashboard-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Titre</th>
+                            <th>Lieu d'exécution</th>
+                            <th>Type de travaux</th>
+                            <th>Statut</th>
+                            <th>Montant</th>
+                            <th>Date début</th>
+                            <th>Date fin</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="marche : ${marches}">
+                            <td th:text="${marche.reference}">REF001</td>
+                            <td th:text="${marche.titre}">Construction route</td>
+                            <td th:text="${marche.lieuExecution}">Dakar</td>
+                            <td th:text="${marche.typeTravaux}">Route</td>
+                            <td>
+                <span th:switch="${marche.statut}" class="badge">
+                    <span th:case="'NON_DU'" class="badge bg-secondary">Non dû</span>
+                    <span th:case="'EN_COURS_PASSATION'" class="badge bg-info">En cours de passation</span>
+                    <span th:case="'EN_COURS_EXECUTION'" class="badge bg-warning">En cours d'exécution</span>
+                    <span th:case="'TERMINE'" class="badge bg-success">Terminé</span>
+                    <span th:case="'EN_COURS_RESILIATION'" class="badge bg-danger">En cours de résiliation</span>
+                </span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(marche.montant, 0, 'POINT', 0, 'COMMA')} + ' XOF'">5,000,000 XOF</td>
+                            <td th:text="${#temporals.format(marche.dateDebut, 'dd/MM/yyyy')}">01/01/2025</td>
+                            <td th:text="${#temporals.format(marche.dateFin, 'dd/MM/yyyy')}">31/12/2025</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="#" class="btn btn-sm btn-outline-primary" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-outline-danger" title="Supprimer"
+                                       data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(marches)}">
+                            <td colspan="9" class="text-center">Aucun marché disponible</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation de suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer ce marché ?</p>
+                    <p class="text-danger"><small>Cette action est irréversible.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un nouveau marché</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+
+</body>
+</html>

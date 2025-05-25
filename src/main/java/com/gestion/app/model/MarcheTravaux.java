@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "marches_travaux")
+@Table(name = "marches_travaux", schema = "mch")
 public class MarcheTravaux extends MarcheBase {
     
     @Column(name = "lieu_execution", nullable = false)

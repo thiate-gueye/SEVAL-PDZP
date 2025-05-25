@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "formations")
+@Table(name = "formations", schema = "act")
 public class Formation extends Activite {
     
     @Column(name = "formateur")

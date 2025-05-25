@@ -1,5 +1,6 @@
-package com.gestion.app.model;
+package com.gestion.app.model.suivis;
 
+import com.gestion.app.model.MarcheBase;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -7,7 +8,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "marches_consultances")
+@Table(name = "marches_consultances", schema = "mch")
 public class MarcheConsultance extends MarcheBase {
     
     @Column(name = "type_consultation", nullable = false)

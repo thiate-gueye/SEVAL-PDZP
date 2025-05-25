@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:fragment="head(title)">
+<head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:replace="${title}">Gestion Des Marchés</title>
+    <title>Gestion Des Marchés</title>
     
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
@@ -34,13 +34,28 @@
                                 <span th:text="#{menu.home}">Accueil</span>
                             </a>
                         </li>
-                        
+
                         <!-- Passations -->
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/passations}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="passationsDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-exchange-alt me-1"></i>
                                 <span th:text="#{menu.transfers}">Passations</span>
                             </a>
+                            <ul class="dropdown-menu" aria-labelledby="passationsDropdown">
+                                <!-- Planifications -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/passations/planifications}">
+                                        <span th:text="#{menu.planning}">Planifications</span>
+                                    </a>
+                                </li>
+                                <!-- Suivis -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/passations/suivis}">
+                                        <span th:text="#{menu.monitoring}">Suivis</span>
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
                         
                         <!-- Planifications -->
@@ -58,17 +73,17 @@
                                     </a>
                                     <ul class="submenu dropdown-menu">
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/planifications/marches/travaux}">
+                                            <a class="dropdown-item" th:href="@{/marches/travaux/planifications}">
                                                 <span th:text="#{menu.works}">Travaux</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/planifications/marches/fournitures}">
+                                            <a class="dropdown-item" th:href="@{/marches/fournitures/planifications}">
                                                 <span th:text="#{menu.supplies}">Fournitures</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/planifications/marches/consultances}">
+                                            <a class="dropdown-item" th:href="@{/marches/consultances/planifications}">
                                                 <span th:text="#{menu.consultancies}">Consultances</span>
                                             </a>
                                         </li>
@@ -169,6 +184,41 @@
                                 </li>
                             </ul>
                         </li>
+
+                        <!-- Parametrage -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="paramsDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cogs me-1"></i>
+                                <span th:text="#{menu.params}">Paramétrages</span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="paramsDropdown">
+                                <!-- Activites -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/params/activites}">
+                                        <span th:text="#{menu.activite}">Activités</span>
+                                    </a>
+                                </li>
+                                <!-- Secteurs -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/params/secteurs}">
+                                        <span th:text="#{menu.secteur}">Secteurs</span>
+                                    </a>
+                                </li>
+                                <!-- Fournisseurs -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/params/fournisseurs}">
+                                        <span th:text="#{menu.fournis}">Fournisseurs</span>
+                                    </a>
+                                </li>
+                                <!-- Zones d'intervention -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/params/zones}">
+                                        <span th:text="#{menu.zone}">Zones d'intervention</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
                     </ul>
                     
                     <!-- User actions -->
@@ -219,9 +269,9 @@
     <!-- Footer -->
     <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
         <div class="container text-center">
-            <span class="text-muted">
+            <span class="text-muted text-danger"> Copyright
                 &copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> - 
-                <span th:text="#{app.title}">Gestion Des Marchés</span>
+                <span th:text="#{app.title}">Gestion Des Marchés  du PDZP/PNDL</span>
             </span>
         </div>
         

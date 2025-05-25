@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 @Data
 @Entity
-@Table(name = "activites")
+@Table(name = "activites", schema = "act")
 public class Activite {
     
     @Id

@@ -1,12 +1,13 @@
 package com.gestion.app.model;
 
+import com.gestion.app.model.suivis.MarcheConsultance;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDate;
 
 @Data
 @Entity
-@Table(name = "resultats")
+@Table(name = "resultats", schema = "res")
 public class Resultat {
     
     @Id

@@ -35,7 +35,6 @@ public class AuthController {
         if (result.hasErrors()) {
             return "auth/register";
         }
-
         try {
             userService.registerNewUser(user);
             return "redirect:/login?registered";

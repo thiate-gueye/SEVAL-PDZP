@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "marches_fournitures")
+@Table(name = "marches_fournitures" , schema = "mch")
 public class MarcheFournitures extends MarcheBase {
     
     @Column(name = "lieu_livraison", nullable = false)
