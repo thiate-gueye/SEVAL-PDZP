@@ -46,13 +46,13 @@
                                 <!-- Planifications -->
                                 <li>
                                     <a class="dropdown-item" th:href="@{/passations/planifications}">
-                                        <span th:text="#{menu.planning}">Planifications</span>
+                                        <span th:text="#{menu.ppm}">Planifications</span>
                                     </a>
                                 </li>
                                 <!-- Suivis -->
                                 <li>
                                     <a class="dropdown-item" th:href="@{/passations/suivis}">
-                                        <span th:text="#{menu.monitoring}">Suivis</span>
+                                        <span th:text="#{menu.sppm}">Suivis</span>
                                     </a>
                                 </li>
                             </ul>
@@ -269,9 +269,8 @@
     <!-- Footer -->
     <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
         <div class="container text-center">
-            <span class="text-muted text-danger"> Copyright
-                &copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> - 
-                <span th:text="#{app.title}">Gestion Des Marchés  du PDZP/PNDL</span>
+            <span class="text-muted">
+               <i class="text-danger">Copyright &copy; 2025 - Gestion Des Marchés  du PDZP/PNDL</i>
             </span>
         </div>
         

@@ -29,6 +29,13 @@ public class PPM {
     @DateTimeFormat(pattern = "dd/MM/yyyy")
     @Column(name = "lancement_prevu", nullable = false)
     private LocalDate lancementPrevu;
+
+    @Column(name = "montant_reel")
+    private Double montantReel;
+
+    @ManyToOne
+    private Fournisseurs fournisseurs;
+
     private StatutsPassation statut = StatutsPassation.PLANIFIE;
 
     public String getBadgeClass() {

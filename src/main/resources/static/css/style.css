@@ -160,7 +160,7 @@ body {
     display: inline-block;
     padding: 5px 5px;
     border-radius: 6px;
-    color: white;
+    color: #fff;
     font-size: 0.9em;
     font-weight: bold;
 }
@@ -169,7 +169,7 @@ body {
 .badge-preparation { background-color: #007bff; }          /* Bleu */
 .badge-lance { background-color: #17a2b8; }                 /* Cyan */
 .badge-plis { background-color: #6f42c1; }                  /* Violet */
-.badge-evaluation { background-color: #ffc107; color: black; } /* Jaune */
+.badge-evaluation { background-color: #ffc107; } /* Jaune */
 .badge-provisoire { background-color: #fd7e14; }            /* Orange foncé */
 .badge-definitive { background-color: #28a745; }            /* Vert */
 .badge-os { background-color: #20c997; }                    /* Vert clair */

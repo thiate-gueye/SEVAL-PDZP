@@ -1,9 +1,7 @@
 package com.gestion.app.controller;
 
-import com.gestion.app.model.passations.ModesPassation;
-import com.gestion.app.model.passations.PPM;
-import com.gestion.app.model.passations.StatutsPassation;
-import com.gestion.app.model.passations.TypesMarche;
+import com.gestion.app.model.passations.*;
+import com.gestion.app.repository.pamaretrages.FournisseursRepository;
 import com.gestion.app.repository.passations.PPMRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -18,22 +16,23 @@ import java.util.List;
 @RequestMapping("/passations")
 public class PassationsController {
     private final PPMRepository ppmRepository;
+    private final FournisseursRepository fournisseursRepository;
 
-    public PassationsController(PPMRepository ppmRepository) {
+    public PassationsController(PPMRepository ppmRepository, FournisseursRepository fournisseursRepository) {
         this.ppmRepository = ppmRepository;
+        this.fournisseursRepository = fournisseursRepository;
     }
 
     @GetMapping("/planifications")
     public String planif(Model model){
         PPM passation = new PPM();
-        PPM modif_passation = new PPM();
         List<PPM> marches = ppmRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "id")
         );
 
+        model.addAttribute("fournisseurs", fournisseursRepository.findAll( Sort.by(Sort.Direction.DESC, "id")));
         model.addAttribute("marches", marches);
         model.addAttribute("passation", passation);
-        model.addAttribute("modif_passation", modif_passation);
         return "passations/planifications";
     }
 
@@ -54,6 +53,7 @@ public class PassationsController {
                                 @RequestParam StatutsPassation statut, @RequestParam TypesMarche typeMarche,
                                 @RequestParam ModesPassation modePassation, @RequestParam Double montantEstime,
                                 @RequestParam String trimestrePrevu, @RequestParam LocalDate lancementPrevu,
+                                @RequestParam Long id_fournisseur, @RequestParam Double montantReel,
                                 @RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             PPM ppm = new PPM();
@@ -66,6 +66,15 @@ public class PassationsController {
             ppm.setMontantEstime(montantEstime);
             ppm.setTrimestrePrevu(trimestrePrevu);
             ppm.setLancementPrevu(lancementPrevu);
+            if(statut == StatutsPassation.ATTRIBUTION_DEFINITIVE ||  statut == StatutsPassation.ATTRIBUTION_PROVISOIRE ||
+                    statut == StatutsPassation.ORDRE_DE_SERVICE_DONNE || statut == StatutsPassation.EN_EXECUTION ||
+                    statut == StatutsPassation.ACHEVE){
+                ppm.setMontantReel(montantReel);
+                ppm.setFournisseurs(fournisseursRepository.findFournisseurById(id_fournisseur));
+            }else{
+                ppm.setFournisseurs(null);
+                ppm.setMontantReel(null);
+            }
             ppmRepository.save(ppm);
             redirectAttributes.addFlashAttribute("successMessage", "Marché modifié avec succès !");
             return "redirect:/passations/planifications";

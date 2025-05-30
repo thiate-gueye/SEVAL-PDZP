@@ -89,6 +89,8 @@
                             <th style="min-width: 150px;">Montant éstimé</th>
                             <th style="min-width: 150px;">Trimestre</th>
                             <th style="min-width: 200px;">Date de lancement</th>
+                            <th style="min-width: 150px;">Montant réel</th>
+                            <th style="min-width: 200px;">Entreprise titulaire</th>
                             <th style="min-width: 100px;">Statut</th>
                             <th>Gestion</th>
                         </tr>
@@ -96,7 +98,7 @@
                         <tbody>
                         <tr class="text-dark" th:each="marche:${marches}">
                             <td class="flex-grow-1" th:text="${marche.reference}"></td>
-                            <td class="flex-grow-1 flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${marche.designation}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${marche.designation}"></td>
                             <td>
                                 <span class="badge"
                                       th:classappend="${marche.getBadgeClassType()}"
@@ -107,6 +109,8 @@
                             <td class="flex-grow-1" th:text="${#numbers.formatDecimal(marche.montantEstime, 0, 'POINT', 0, 'COMMA')} + ' XOF'"></td>
                             <td class="flex-grow-1" th:text="${marche.trimestrePrevu}"></td>
                             <td class="flex-grow-1" th:text="${#temporals.format(marche.lancementPrevu, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1" th:text="${marche.montantReel != null ? #numbers.formatDecimal(marche.montantReel, 0, 'POINT', 0, 'COMMA') : 0} + ' XOF'"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${marche.fournisseurs != null ? marche.fournisseurs.fournisseur : ''}"></td>
                             <td>
                                 <span class="badge"
                                       th:classappend="${marche.getBadgeClass()}"
@@ -126,7 +130,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(marches)}">
-                            <td colspan="9" class="text-center">Aucun marché disponible</td>
+                            <td colspan="11" class="text-center">Aucun marché disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -172,6 +176,14 @@
                         <tr>
                             <td class="fw-bold col-md-4">Date de lancement prévue</td>
                             <td th:text="${#temporals.format(marche.lancementPrevu, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Montant réel</td>
+                            <td th:text="${marche.montantReel != null ? #numbers.formatDecimal(marche.montantReel, 0, 'POINT', 0, 'COMMA') : 0} + ' XOF'"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Entreprise titulaire</td>
+                            <td th:text="${marche.fournisseurs != null ? marche.fournisseurs.fournisseur : ''}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Statut</td>
@@ -270,6 +282,27 @@
                                 <div class="form-floating mb-3">
                                     <input type="date" name="lancementPrevu" class="form-control" required placeholder="Date de lancement prevu" th:value="${marche.lancementPrevu}">
                                     <label>Date de lancement prevu</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" name="id_fournisseur">
+                                        <option th:value="${marche.fournisseurs != null ? marche.fournisseurs.id : 0}" th:text="${marche.fournisseurs != null ? marche.fournisseurs.fournisseur : ''}"></option>
+                                        <option th:each="fournisseur : ${fournisseurs}"
+                                                th:value="${fournisseur.id}" th:text="${fournisseur.fournisseur}">
+                                        </option>
+                                    </select>
+                                    <label for="mode">Entreprise titulaire</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" name="montantReel" pattern="^\d{1,10}?$" class="form-control" th:value="${T(java.lang.String).format('%.0f', marche.montantReel)}" placeholder="Montant réel">
+                                    <label>Montant réel</label>
                                 </div>
                             </div>
                         </div>
