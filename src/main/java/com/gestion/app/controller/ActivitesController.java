@@ -1,0 +1,88 @@
+package com.gestion.app.controller;
+
+import com.gestion.app.model.activites.Activites;
+import com.gestion.app.model.activites.TypeActivites;
+import com.gestion.app.model.projet.SousComposantes;
+import com.gestion.app.service.activites.ActivitesService;
+import com.gestion.app.service.projet.StructureService;
+import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/activites")
+public class ActivitesController {
+
+    @Autowired private ActivitesService activitesService;
+    @Autowired private StructureService structureService;
+    @GetMapping("/activites")
+    public String activites(Model modal){
+        List<Activites> activites = activitesService.activites();
+        List<SousComposantes> sous_composantes = structureService.sous_composantes();
+        Activites activite = new Activites();
+
+        modal.addAttribute("activites", activites);
+        modal.addAttribute("sous_composantes", sous_composantes);
+        modal.addAttribute("activite", activite);
+
+        return "activites/activites";
+    }
+
+    @PostMapping("/activites/ajout")
+    public String add_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
+        try{
+            activitesService.add_activite(activite);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/activites/activites";
+    }
+
+    @PostMapping("/activites/modif")
+    public String update_activite(@RequestParam Long id, @RequestParam String code, @RequestParam String sous_composante,
+                                  @RequestParam TypeActivites type, @RequestParam String libelle, RedirectAttributes redirectAttributes){
+        try{
+            activitesService.update_activite(id, code, sous_composante, type, libelle);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/activites/activites";
+    }
+
+    @PostMapping("/activites/suppression")
+    public String delete_activite(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            activitesService.delete_activite(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/activites/activites";
+    }
+
+
+    @GetMapping("/marches")
+    public String marches(Model modal){
+        return "activites/marches";
+    }
+}

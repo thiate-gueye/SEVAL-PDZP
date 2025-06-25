@@ -13,35 +13,10 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h3">
                     <i class="fas fa-tachometer-alt me-2"></i>
-                    <span th:text="#{menu.home}">Tableau de bord</span>
+                    <span>Tableau de bord</span>
                 </h1>
-                <div class="d-flex gap-2">
-                    <div class="dropdown">
-                        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-download me-1"></i>
-                            <span th:text="#{app.export}">Exporter</span>
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                            <li>
-                                <a class="dropdown-item btn-export" href="#" data-url="/export/dashboard" data-format="pdf">
-                                    <i class="fas fa-file-pdf me-1"></i> PDF
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item btn-export" href="#" data-url="/export/dashboard" data-format="xlsx">
-                                    <i class="fas fa-file-excel me-1"></i> Excel
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item btn-export" href="#" data-url="/export/dashboard" data-format="csv">
-                                    <i class="fas fa-file-csv me-1"></i> CSV
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
             </div>
-            
+
             <!-- Welcome message -->
             <div class="alert alert-primary fade-in" role="alert" sec:authorize="isAuthenticated()">
                 <h4 class="alert-heading">
@@ -59,7 +34,7 @@
                             <div class="icon text-primary">
                                 <i class="fas fa-building"></i>
                             </div>
-                            <div class="number" th:text="${nbMarchesTravaux + nbMarchesFournitures + nbMarchesConsultance}">0</div>
+                            <div class="number">0</div>
                             <div class="label">Marchés</div>
                         </div>
                     </div>
@@ -70,7 +45,7 @@
                             <div class="icon text-success">
                                 <i class="fas fa-calendar-check"></i>
                             </div>
-                            <div class="number" th:text="${nbActivites}">0</div>
+                            <div class="number">0</div>
                             <div class="label">Activités</div>
                         </div>
                     </div>
@@ -81,7 +56,7 @@
                             <div class="icon text-warning">
                                 <i class="fas fa-chart-line"></i>
                             </div>
-                            <div class="number" th:text="${nbResultats}">0</div>
+                            <div class="number">0</div>
                             <div class="label">Résultats</div>
                         </div>
                     </div>
@@ -92,148 +67,8 @@
                             <div class="icon text-danger">
                                 <i class="fas fa-money-bill-wave"></i>
                             </div>
-                            <div class="number" th:text="${nbDecaissements}">0</div>
+                            <div class="number">0</div>
                             <div class="label">Décaissements</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Charts -->
-            <div class="row g-4 mb-4">
-                <div class="col-md-4">
-                    <div class="card dashboard-card h-100">
-                        <div class="card-header bg-primary text-white">
-                            <i class="fas fa-chart-pie me-2"></i>
-                            Répartition des marchés
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-container">
-                                <canvas id="marchesChart" 
-                                    th:data-travaux="${nbMarchesTravaux}"
-                                    th:data-fournitures="${nbMarchesFournitures}"
-                                    th:data-consultances="${nbMarchesConsultance}"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-8">
-                    <div class="card dashboard-card h-100">
-                        <div class="card-header bg-success text-white">
-                            <i class="fas fa-chart-column me-2"></i>
-                            Activités par mois
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-container">
-                                <canvas id="activitesChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="row g-4 mb-4">
-                <div class="col-md-12">
-                    <div class="card dashboard-card">
-                        <div class="card-header bg-danger text-white">
-                            <i class="fas fa-chart-line me-2"></i>
-                            Décaissements par mois
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-container">
-                                <canvas id="decaissementsChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Recent items -->
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <div class="card dashboard-card">
-                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                            <div>
-                                <i class="fas fa-list me-2"></i>
-                                Marchés récents
-                            </div>
-                            <a th:href="@{/planifications/marches}" class="btn btn-sm btn-light">Voir tous</a>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Référence</th>
-                                            <th>Titre</th>
-                                            <th>Statut</th>
-                                            <th>Montant</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="marche : ${marchesTravaux}" th:if="${marchesTravaux}">
-                                            <td th:text="${marche.reference}">REF001</td>
-                                            <td th:text="${marche.titre}">Construction de pont</td>
-                                            <td>
-                                                <span th:switch="${marche.statut}" class="badge">
-                                                    <span th:case="'NON_DU'" class="badge bg-secondary" th:text="#{market.status.not_due}">Non dû</span>
-                                                    <span th:case="'EN_COURS_PASSATION'" class="badge bg-info" th:text="#{market.status.transfer}">En cours de passation</span>
-                                                    <span th:case="'EN_COURS_EXECUTION'" class="badge bg-warning" th:text="#{market.status.execution}">En cours d'exécution</span>
-                                                    <span th:case="'TERMINE'" class="badge bg-success" th:text="#{market.status.completed}">Terminé</span>
-                                                    <span th:case="'EN_COURS_RESILIATION'" class="badge bg-danger" th:text="#{market.status.termination}">En cours de résiliation</span>
-                                                </span>
-                                            </td>
-                                            <td th:text="${#numbers.formatDecimal(marche.montant, 0, 'POINT', 0, 'COMMA')} + ' XOF'">5,000,000 XOF</td>
-                                        </tr>
-                                        <tr th:unless="${marchesTravaux}">
-                                            <td colspan="4" class="text-center">Aucun marché disponible</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card dashboard-card">
-                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                            <div>
-                                <i class="fas fa-calendar me-2"></i>
-                                Activités récentes
-                            </div>
-                            <a th:href="@{/planifications/activites}" class="btn btn-sm btn-light">Voir toutes</a>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Titre</th>
-                                            <th>Date début</th>
-                                            <th>Date fin</th>
-                                            <th>Statut</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="activite : ${activitesRecentes}" th:if="${activitesRecentes}">
-                                            <td th:text="${activite.titre}">Formation Excel</td>
-                                            <td th:text="${#temporals.format(activite.dateDebut, 'dd/MM/yyyy')}">01/01/2025</td>
-                                            <td th:text="${#temporals.format(activite.dateFin, 'dd/MM/yyyy')}">10/01/2025</td>
-                                            <td>
-                                                <span th:switch="${activite.statut}" class="badge">
-                                                    <span th:case="'PLANIFIEE'" class="badge bg-secondary">Planifiée</span>
-                                                    <span th:case="'EN_COURS'" class="badge bg-warning">En cours</span>
-                                                    <span th:case="'TERMINEE'" class="badge bg-success">Terminée</span>
-                                                    <span th:case="'ANNULEE'" class="badge bg-danger">Annulée</span>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                        <tr th:unless="${activitesRecentes}">
-                                            <td colspan="4" class="text-center">Aucune activité disponible</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
                         </div>
                     </div>
                 </div>

@@ -43,4 +43,9 @@ public class AuthController {
             return "auth/register";
         }
     }
+
+    @GetMapping("/dashboard")
+    public String accueil(){
+        return "dashboard";
+    }
 }

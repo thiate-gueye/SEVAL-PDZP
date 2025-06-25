@@ -15,5 +15,5 @@ public class Fournisseurs {
     @Column(name = "sigle")
     private String sigle;
     @Column(name = "fournisseur", nullable = false)
-    private String fournisseur;
+    private String prestataire;
 }

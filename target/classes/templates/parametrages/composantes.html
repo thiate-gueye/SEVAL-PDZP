@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments/layout :: head">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="fragments/layout :: header"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3"> 🧩 Les composantes du projet</h1>
+            <div class="d-flex gap-2"></div>
+        </div>
+
+        <div th:each="composante:${composantes}">
+            <div class="card dashboard-card mb-3">
+                <img th:src="@{${'/img/'+composante.code+'.png'}}" class="card-img-top" alt="..." style="height: 200px;">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold" th:text="${'Composante '+composante.code}" style="color: blue;"></h5>
+                    <i><h5 class="card-text" th:text="${composante.libelle}"></h5></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+</body>
+</html>

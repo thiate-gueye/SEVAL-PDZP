@@ -177,9 +177,20 @@ body {
 .badge-acheve { background-color: #343a40; }                /* Gris foncé */
 .badge-annule { background-color: #dc3545; }                /* Rouge */
 
-.badge-travaux { background-color: #e67e22; }                  /* Orange fort */
-.badge-fournitures { background-color: #3498db;}            /* Bleu clair */
+.badge-travaux { background-color: #fd7e14; }                  /* Orange fort */
+.badge-fournitures { background-color: #007bff;}            /* Bleu */
 .badge-consultance { background-color: #2ecc71;}            /* Vert menthe */
+
+.badge-produit { background-color: #007bff;}            /* Bleu */
+.badge-effet { background-color: #2ecc71;}            /* Vert menthe */
+
+.badge-maitre { background-color: #fd7e14; }                  /* Orange fort */
+.badge-consultant { background-color: #2ecc71;}            /* Vert menthe */
+.badge-fournisseur { background-color: #007bff;}            /* Bleu  */
+.badge-maitre-fournis{ background-color: #b57547;}      /*brun chaud*/
+
+.badge-marche { background-color: #fd7e14; }            /* Orange foncé */
+.badge-formation { background-color: #007bff; }          /* Bleu */
 
 /* toast succes and error*/
 .toast {
@@ -187,13 +198,13 @@ body {
   top: 30px;
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
-  min-width: 350px;
-  max-width: 90vw;
+  min-width: 400px;
+  max-width: 100vw;
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.15);
   padding: 20px 25px 30px 25px;
   font-family: Georgia, Verdana, sans-serif;
-  font-size: 1.1rem;
+  font-size: 1rem;
   opacity: 0;
   pointer-events: none;
   transition: none;
@@ -442,3 +453,42 @@ body {
     height: 300px;
     position: relative;
 }
+
+/*     Pagination     */
+.pagination > li > a, .pagination > li:first-child > a, .pagination > li:last-child > a, .pagination > li > span, .pagination > li:first-child > span, .pagination > li:last-child > span {
+  border-radius: 100px !important;
+  margin: 0 2px;
+  color: #777777;
+  border-color: #ddd; }
+.pagination > li > a {
+  display: flex;
+  align-items: center;
+  justify-content: center; }
+.pagination.pg-black > li.active > a, .pagination.pg-black > li.active:first-child > a, .pagination.pg-black > li.active:last-child > a, .pagination.pg-black > li.active > span, .pagination.pg-black > li.active:first-child > span, .pagination.pg-black > li.active:last-child > span {
+  background: #1a2035;
+  border-color: #1a2035;
+  color: #ffffff; }
+.pagination.pg-primary > li.active > a, .pagination.pg-primary > li.active:first-child > a, .pagination.pg-primary > li.active:last-child > a, .pagination.pg-primary > li.active > span, .pagination.pg-primary > li.active:first-child > span, .pagination.pg-primary > li.active:last-child > span {
+  background: #1572E8;
+  border-color: #1572E8;
+  color: #ffffff; }
+.pagination.pg-secondary > li.active > a, .pagination.pg-secondary > li.active:first-child > a, .pagination.pg-secondary > li.active:last-child > a, .pagination.pg-secondary > li.active > span, .pagination.pg-secondary > li.active:first-child > span, .pagination.pg-secondary > li.active:last-child > span {
+  background: #6861CE;
+  border-color: #6861CE;
+  color: #ffffff; }
+.pagination.pg-info > li.active > a, .pagination.pg-info > li.active:first-child > a, .pagination.pg-info > li.active:last-child > a, .pagination.pg-info > li.active > span, .pagination.pg-info > li.active:first-child > span, .pagination.pg-info > li.active:last-child > span {
+  background: #48ABF7;
+  border-color: #48ABF7;
+  color: #ffffff; }
+.pagination.pg-success > li.active > a, .pagination.pg-success > li.active:first-child > a, .pagination.pg-success > li.active:last-child > a, .pagination.pg-success > li.active > span, .pagination.pg-success > li.active:first-child > span, .pagination.pg-success > li.active:last-child > span {
+  background: #31CE36;
+  border-color: #31CE36;
+  color: #ffffff; }
+.pagination.pg-warning > li.active > a, .pagination.pg-warning > li.active:first-child > a, .pagination.pg-warning > li.active:last-child > a, .pagination.pg-warning > li.active > span, .pagination.pg-warning > li.active:first-child > span, .pagination.pg-warning > li.active:last-child > span {
+  background: #FFAD46;
+  border-color: #FFAD46;
+  color: #ffffff; }
+.pagination.pg-danger > li.active > a, .pagination.pg-danger > li.active:first-child > a, .pagination.pg-danger > li.active:last-child > a, .pagination.pg-danger > li.active > span, .pagination.pg-danger > li.active:first-child > span, .pagination.pg-danger > li.active:last-child > span {
+  background: #F25961;
+  border-color: #F25961;
+  color: #ffffff; }

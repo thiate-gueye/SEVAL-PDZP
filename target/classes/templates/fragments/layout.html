@@ -4,10 +4,11 @@
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion Des Marchés</title>
+    <title>SERVAL PDZP</title>
     
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
     <!-- Font Awesome -->
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
     <!-- Custom CSS -->
@@ -20,7 +21,7 @@
             <div class="container-fluid">
                 <a class="navbar-brand" th:href="@{/}">
                     <i class="fas fa-chart-line me-2"></i>
-                    <span th:text="#{app.title}">Gestion Des Marchés</span>
+                    <span th:text="#{app.title}">Gestion Des Activités</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,187 +36,140 @@
                             </a>
                         </li>
 
-                        <!-- Passations -->
+                        <!-- PROJET -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="passationsDropdown" role="button"
+                            <a class="nav-link dropdown-toggle" href="#" id="structureProjetDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-exchange-alt me-1"></i>
-                                <span th:text="#{menu.transfers}">Passations</span>
+                                <i class="fas fa-project-diagram me-1"></i>
+                                <span th:text="#{menu.struct}"></span>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="passationsDropdown">
-                                <!-- Planifications -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/passations/planifications}">
-                                        <span th:text="#{menu.ppm}">Planifications</span>
-                                    </a>
-                                </li>
-                                <!-- Suivis -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/passations/suivis}">
-                                        <span th:text="#{menu.sppm}">Suivis</span>
-                                    </a>
-                                </li>
+                            <ul class="dropdown-menu" aria-labelledby="structureProjetDropdown">
+                                <li><a class="dropdown-item" th:href="@{/params/composantes}">🧩 Composantes</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/sous-composantes}">🧩 Sous composantes</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/objectifs}">🎯 Objectifs</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/resultats}">📈 Résultats</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/indicateurs}">📊 Indicateurs</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Prestataires</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/zones}">🌍 Zones d'intervention</a></li>
                             </ul>
                         </li>
-                        
-                        <!-- Planifications -->
+
+                        <!-- ACTIVITÉS -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="planificationsDropdown" role="button" 
+                            <a class="nav-link dropdown-toggle" href="#" id="activitesDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-tasks me-1"></i>
-                                <span th:text="#{menu.planning}">Planifications</span>
+                                <span>Activités</span>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="planificationsDropdown">
-                                <!-- Marchés -->
+                            <ul class="dropdown-menu" aria-labelledby="activitesDropdown">
+                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
+                                <li><a class="dropdown-item" th:href="@{/activites/marches}">🤝 Marchés</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- PLANNINGS -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="planningsDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                Plannings
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="planningsDropdown">
+                                <li><a class="dropdown-item" th:href="@{/formations/planning}">🧑‍🏫 Formations</a></li>
+                                <!-- MARCHES -->
                                 <li>
                                     <a class="dropdown-item dropdown-toggle" href="#" id="marchesDropdown">
-                                        <span th:text="#{menu.markets}">Marchés</span>
+                                        <span>🤝 Marchés</span>
                                     </a>
                                     <ul class="submenu dropdown-menu">
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/marches/travaux/planifications}">
-                                                <span th:text="#{menu.works}">Travaux</span>
+                                            <a class="dropdown-item" th:href="@{/marches/travaux/planning}">
+                                                <span>🏗️ Travaux</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/marches/fournitures/planifications}">
-                                                <span th:text="#{menu.supplies}">Fournitures</span>
+                                            <a class="dropdown-item" th:href="@{/marches/fournitures/planning}">
+                                                <span>🚜 Fournitures</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/marches/consultances/planifications}">
-                                                <span th:text="#{menu.consultancies}">Consultances</span>
+                                            <a class="dropdown-item" th:href="@{/marches/consultances/planning}">
+                                                <span>📑 Consultances</span>
                                             </a>
                                         </li>
                                     </ul>
-                                </li>
-                                
-                                <!-- Activités -->
-                                <li>
-                                    <a class="dropdown-item dropdown-toggle" href="#" id="activitesDropdown">
-                                        <span th:text="#{menu.activities}">Activités</span>
-                                    </a>
-                                    <ul class="submenu dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/planifications/activites}">
-                                                <span th:text="#{menu.activities}">Activités</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/planifications/formations}">
-                                                <span th:text="#{menu.training}">Formations</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                
-                                <!-- Résultats -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/planifications/resultats}">
-                                        <span th:text="#{menu.results}">Résultats</span>
-                                    </a>
                                 </li>
                             </ul>
                         </li>
                         
-                        <!-- Suivis -->
+                        <!-- SUIVIS PHYSIQUES-->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="suivisDropdown" role="button" 
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-chart-line me-1"></i>
-                                <span th:text="#{menu.monitoring}">Suivis</span>
+                                <span>Executions</span>
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="suivisDropdown">
+                                <li><a class="dropdown-item" th:href="@{/params/suivi-indicateurs}">📌 Indicateurs</a></li>
+                                <li><a class="dropdown-item" th:href="@{/formations/execution}">🧑‍🏫 Formations</a></li>
                                 <!-- Marchés -->
                                 <li>
                                     <a class="dropdown-item dropdown-toggle" href="#" id="suivisMarchesDropdown">
-                                        <span th:text="#{menu.markets}">Marchés</span>
+                                        <span>🤝 Marchés</span>
                                     </a>
                                     <ul class="submenu dropdown-menu">
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/suivis/marches/travaux}">
-                                                <span th:text="#{menu.works}">Travaux</span>
+                                            <a class="dropdown-item" th:href="@{/marches/travaux/execution}">
+                                                <span>🏗️Travaux</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/suivis/marches/fournitures}">
-                                                <span th:text="#{menu.supplies}">Fournitures</span>
+                                            <a class="dropdown-item" th:href="@{/marches/fournitures/execution}">
+                                                <span>🚜 Fournitures</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" th:href="@{/suivis/marches/consultances}">
-                                                <span th:text="#{menu.consultancies}">Consultances</span>
+                                            <a class="dropdown-item" th:href="@{/marches/consultances/execution}">
+                                                <span>📑 Consultances</span>
                                             </a>
                                         </li>
                                     </ul>
-                                </li>
-                                
-                                <!-- Activités -->
-                                <li>
-                                    <a class="dropdown-item dropdown-toggle" href="#" id="suivisActivitesDropdown">
-                                        <span th:text="#{menu.activities}">Activités</span>
-                                    </a>
-                                    <ul class="submenu dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/suivis/activites}">
-                                                <span th:text="#{menu.activities}">Activités</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/suivis/formations}">
-                                                <span th:text="#{menu.training}">Formations</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                
-                                <!-- Résultats -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/suivis/resultats}">
-                                        <span th:text="#{menu.results}">Résultats</span>
-                                    </a>
-                                </li>
-                                
-                                <!-- Décaissements -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/suivis/decaissements}">
-                                        <span th:text="#{menu.disbursements}">Décaissements</span>
-                                    </a>
                                 </li>
                             </ul>
                         </li>
 
-                        <!-- Parametrage -->
+                        <!-- SUIVIS FINANCIERS -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="paramsDropdown" role="button"
+                            <a class="nav-link dropdown-toggle" href="#" id="decDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-cogs me-1"></i>
-                                <span th:text="#{menu.params}">Paramétrages</span>
+                                <i class="fas fa-money-bill-wave me-1"></i>
+                                <span>Décaissements</span>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="paramsDropdown">
-                                <!-- Activites -->
+                            <ul class="dropdown-menu" aria-labelledby="decDropdown">
+                                <li><a class="dropdown-item" th:href="@{/formations/decaissement}">🧑‍🏫 Formations</a></li>
+                                <!-- MARCHES -->
                                 <li>
-                                    <a class="dropdown-item" th:href="@{/params/activites}">
-                                        <span th:text="#{menu.activite}">Activités</span>
+                                    <a class="dropdown-item dropdown-toggle" href="#" id="decMarchesDropdown">
+                                        <span>🤝 Marchés</span>
                                     </a>
-                                </li>
-                                <!-- Secteurs -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/params/secteurs}">
-                                        <span th:text="#{menu.secteur}">Secteurs</span>
-                                    </a>
-                                </li>
-                                <!-- Fournisseurs -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/params/fournisseurs}">
-                                        <span th:text="#{menu.fournis}">Fournisseurs</span>
-                                    </a>
-                                </li>
-                                <!-- Zones d'intervention -->
-                                <li>
-                                    <a class="dropdown-item" th:href="@{/params/zones}">
-                                        <span th:text="#{menu.zone}">Zones d'intervention</span>
-                                    </a>
+                                    <ul class="submenu dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/marches/travaux/decaissement}">
+                                                <span>🏗️Travaux</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/marches/fournitures/decaissement}">
+                                                <span>🚜 Fournitures</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/marches/consultances/decaissement}">
+                                                <span>📑 Consultances</span>
+                                            </a>
+                                        </li>
+                                    </ul>
                                 </li>
                             </ul>
                         </li>
@@ -270,13 +224,14 @@
     <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
         <div class="container text-center">
             <span class="text-muted">
-               <i class="text-danger">Copyright &copy; 2025 - Gestion Des Marchés  du PDZP/PNDL</i>
+               <i class="fw-bold">Copyright &copy; 2025 - Gestion Des Activités - PDZP/PNDL</i>
             </span>
         </div>
         
         <!-- Bootstrap JS -->
         <script th:src="@{/webjars/jquery/3.7.0/jquery.min.js}"></script>
         <script th:src="@{/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js}"></script>
+        <script th:src="@{/js/datatables.min.js}"></script>
         <!-- Chart.js -->
         <script th:src="@{/webjars/chartjs/4.1.2/chart.umd.js}"></script>
         <!-- Custom JS -->

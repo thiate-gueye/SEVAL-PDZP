@@ -1,15 +1,19 @@
 package com.gestion.app.controller;
 
 import com.gestion.app.model.passations.Fournisseurs;
-import com.gestion.app.model.passations.PPM;
+import com.gestion.app.model.projet.*;
 import com.gestion.app.repository.pamaretrages.FournisseursRepository;
+import com.gestion.app.repository.projet.*;
+import com.gestion.app.service.projet.*;
+import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.TransactionException;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -19,13 +23,224 @@ import java.util.List;
 public class PamaretragesController {
 
     private final FournisseursRepository fournisseursRepository;
+    @Autowired private PrestatairesService prestatairesService;
+    @Autowired private IndicateursService indicateursService;
+    @Autowired private StructureService structureService;
+    @Autowired private ResultatsService resultatsService;
+    @Autowired private ZonesInterventionsService zonesInterventionsService;
+
 
     public PamaretragesController(FournisseursRepository fournisseursRepository) {
         this.fournisseursRepository = fournisseursRepository;
     }
 
-    @GetMapping("/fournisseurs")
-    public String accueil(Model model){
+    @GetMapping("/composantes")
+    public String composantes(Model model){
+        List<Composantes> composantes = structureService.composantes();
+        model.addAttribute("composantes", composantes);
+
+        return "parametrages/composantes";
+    }
+
+    @GetMapping("/sous-composantes")
+    public String sous_composantes(Model model){
+        List<SousComposantes> sousComposantes = structureService.sous_composantes();
+        model.addAttribute("sous_composantes", sousComposantes);
+
+        return "parametrages/sous-composantes";
+    }
+
+    @GetMapping("/objectifs")
+    public String objectifs(Model model){
+        List<Objectifs> objectifs = structureService.objectifs();
+        model.addAttribute("objectifs", objectifs);
+
+        return "parametrages/objectifs";
+    }
+
+    @GetMapping("/resultats")
+    public String resultats(Model model){
+        Resultats resultat = new Resultats();
+        List<Resultats> resultats = resultatsService.resultats();
+
+        model.addAttribute("resultat", resultat);
+        model.addAttribute("resultats", resultats);
+        model.addAttribute("objectifs", structureService.objectifs());
+        model.addAttribute("sous_composantes", structureService.sous_composantes());
+
+        return "parametrages/resultats";
+    }
+
+    @PostMapping("/resultats/ajout")
+    public String add_resultat(@ModelAttribute Resultats resultat, RedirectAttributes redirectAttributes){
+        try{
+            resultatsService.add_resultat(resultat);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/params/resultats";
+    }
+
+    @PostMapping("/resultats/modif")
+    public String update_resultat(@RequestParam Long id, @RequestParam String code, @RequestParam String sous_composante,
+                                  @RequestParam String objectif, @RequestParam String niveau, @RequestParam String libelle,  RedirectAttributes redirectAttributes){
+        try{
+            resultatsService.update_resultat(id, code, sous_composante, objectif, niveau, libelle);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/resultats";
+    }
+
+    @PostMapping("/resultats/suppression")
+    public String delete_resultat(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            resultatsService.delete_resultat(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/params/resultats";
+    }
+
+    @GetMapping("/indicateurs")
+    public String indicateurs(Model model){
+        List<Indicateurs> indicateurs = indicateursService.indicateurs();
+        Indicateurs  indicateur= new Indicateurs();
+
+        model.addAttribute("indicateurs", indicateurs);
+        model.addAttribute("indicateur", indicateur);
+        model.addAttribute("resultats", resultatsService.resultats());
+
+        return "parametrages/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/ajout")
+    public String add_indicateur(@ModelAttribute Indicateurs indicateur, @RequestParam double c26,
+                                 @RequestParam double c28, @RequestParam double c30,  RedirectAttributes redirectAttributes){
+        try {
+            indicateursService.add_indicateur(indicateur, c26, c28, c30);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        }catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/params/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/modif")
+    public String update_indicateur(@RequestParam long id, @RequestParam String code, @RequestParam String libelle,
+                                    @RequestParam String codeResult, @RequestParam String description, @RequestParam String source,
+                                    @RequestParam String frequence, @RequestParam double c26, @RequestParam double c28,
+                                    @RequestParam double c30, @RequestParam String old,  RedirectAttributes redirectAttributes) throws TransactionException{
+        try {
+            indicateursService.update_indicateur(id, code, libelle, codeResult, description, source, frequence, c26, c28, c30, old);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        } catch (EntityNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/suppression")
+    public String delete_indicateur(@RequestParam String code, RedirectAttributes redirectAttributes){
+        try{
+            indicateursService.delete_indicateur(code);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+        return "redirect:/params/indicateurs";
+    }
+
+    @GetMapping("/prestataires")
+    public String prestataires(Model model){
+        Prestataires prestataire = new Prestataires();
+        List<Prestataires> prestataires = prestatairesService.prestataires();
+        
+        model.addAttribute("prestataires", prestataires);
+        model.addAttribute("prestataire", prestataire);
+
+        return "parametrages/prestataires";
+    }
+
+    @PostMapping("/prestataires/ajout")
+    public String add_prestataire(@ModelAttribute Prestataires prestataire, RedirectAttributes redirectAttributes){
+        try{
+            prestatairesService.add_prestataire(prestataire);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        }catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette référence est déjà utilisé.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/params/prestataires";
+    }
+
+    @PostMapping("/prestataires/modif")
+    public String update_prestataire(@RequestParam  Long id, @RequestParam String reference, @RequestParam String type,
+                                     @RequestParam String sigle, @RequestParam String prestataire, RedirectAttributes redirectAttributes) {
+        try {
+                prestatairesService.update_prestataire(id, reference, type, sigle, prestataire);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette référence est déjà utilisé.");
+        } catch (Exception e) {
+            System.out.println(e.getClass());
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/prestataires";
+    }
+
+    @PostMapping("/prestataires/suppression")
+    public String delete_prestataire(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            prestatairesService.delete_prestataire(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/params/prestataires";
+    }
+
+    @GetMapping("/zones")
+    public String zone(Model model){
+        ZonesInterventions zone = new ZonesInterventions();
+        List<ZonesInterventions> zones = zonesInterventionsService.zones();
+
+        model.addAttribute("zone", zone);
+        model.addAttribute("zones", zones);
+
+        return "parametrages/zones";
+    }
+
+    @GetMapping("/suivi-indicateurs")
+    public String suivi_indicateurs(Model model){
         Fournisseurs fournisseur = new Fournisseurs();
         List<Fournisseurs> fournisseurs = fournisseursRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "id")
@@ -34,18 +249,7 @@ public class PamaretragesController {
         model.addAttribute("fournisseurs", fournisseurs);
         model.addAttribute("new_fournisseur", fournisseur);
 
-        return "parametrages/fournisseurs";
+        return "parametrages/suivi_indicateurs";
     }
 
-    @PostMapping("/fournisseurs/ajout")
-    public String nouveau_planing(@ModelAttribute Fournisseurs fournisseurs, RedirectAttributes redirectAttributes){
-        try{
-            fournisseursRepository.save(fournisseurs);
-            redirectAttributes.addFlashAttribute("successMessage", "Fournisseur ajouté avec succès !");
-            return "redirect:/params/fournisseurs";
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Échec de l'ajout du fournisseur.");
-            return "redirect:/params/fournisseurs";
-        }
-    }
 }

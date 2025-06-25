@@ -1,9 +1,7 @@
 package com.gestion.app.model.planifications;
 
-import com.gestion.app.model.MarcheBase;
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 @Data
 @Entity
