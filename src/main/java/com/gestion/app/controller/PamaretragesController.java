@@ -16,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -186,6 +187,18 @@ public class PamaretragesController {
         return "parametrages/prestataires";
     }
 
+    @GetMapping("/prestatairesList")
+    @ResponseBody
+    public List<Prestataires> prestataires(@RequestParam String type){
+        List<Prestataires> prestataires = new ArrayList<>();
+        switch (type){
+            case "CONSULTANCES" -> prestataires = prestatairesService.prestatairesConsultances();
+            case "TRAVAUX" -> prestataires =  prestatairesService.prestatairesTravaux();
+            case "FOURNITURES" ->prestataires =  prestatairesService.prestatairesFournitures();
+        }
+        return prestataires;
+    }
+
     @PostMapping("/prestataires/ajout")
     public String add_prestataire(@ModelAttribute Prestataires prestataire, RedirectAttributes redirectAttributes){
         try{
@@ -237,6 +250,36 @@ public class PamaretragesController {
         model.addAttribute("zones", zones);
 
         return "parametrages/zones";
+    }
+
+    @PostMapping("/zones/modif")
+    public String update_zone(@RequestParam Long id, @RequestParam String region, @RequestParam String departement,
+                              @RequestParam String arrondissement, @RequestParam String commune, @RequestParam Double nbreLocalite,
+                              @RequestParam Double nbreMenage, @RequestParam Double nbreHomme, @RequestParam Double nbreFemme,
+                              @RequestParam Double nbreJeune, RedirectAttributes redirectAttributes){
+        try{
+            zonesInterventionsService.update_zone(id, region, departement, arrondissement, commune, nbreLocalite, nbreMenage, nbreHomme, nbreFemme, nbreJeune);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette zone existe déjà.");
+        } catch (Exception e) {
+            System.out.println(e.getClass());
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/zones";
+    }
+
+    @PostMapping("/zones/suppression")
+    public String delete_zone(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            zonesInterventionsService.delete_zone(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/params/zones";
     }
 
     @GetMapping("/suivi-indicateurs")

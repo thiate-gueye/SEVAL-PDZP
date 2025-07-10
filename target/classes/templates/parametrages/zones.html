@@ -125,7 +125,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(zones)}">
-                            <td colspan="10" class="text-center">Aucun zone disponible</td>
+                            <td colspan="10" class="text-center">Aucune zone disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -203,14 +203,14 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input name="id" th:value="${zone.id}" hidden="hidden" readonly required>
-                                        <input type="text" class="form-control" required readonly th:value="${zone.region}" placeholder="Région">
+                                        <input type="text" class="form-control" name="region" required th:value="${zone.region}" placeholder="Région">
                                         <label>Région</label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" required readonly th:value="${zone.departement}" placeholder="Département">
+                                        <input type="text" class="form-control" name="departement" required th:value="${zone.departement}" placeholder="Département">
                                         <label>Département</label>
                                     </div>
                                 </div>
@@ -221,14 +221,14 @@
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" required readonly th:value="${zone.arrondissement}" placeholder="Arrondissement">
+                                        <input type="text" class="form-control" required name="arrondissement" th:value="${zone.arrondissement}" placeholder="Arrondissement">
                                         <label>Arrondissement</label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" required readonly th:value="${zone.commune}" placeholder="Commune">
+                                        <input type="text" class="form-control" required name="commune" th:value="${zone.commune}" placeholder="Commune">
                                         <label>Commune</label>
                                     </div>
                                 </div>

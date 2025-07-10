@@ -24,6 +24,18 @@ public class PrestatairesService {
         );
     }
 
+    public List<Prestataires> prestatairesConsultances(){
+        return prestatairesRepo.findAllByType("CONSULTANT");
+    }
+
+    public List<Prestataires> prestatairesTravaux(){
+        return prestatairesRepo.findPrestatairesTravaux();
+    }
+
+    public List<Prestataires> prestatairesFournitures(){
+        return prestatairesRepo.findPrestatairesFournitures();
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_prestataire(Prestataires prestataire){
         prestatairesRepo.save(prestataire);

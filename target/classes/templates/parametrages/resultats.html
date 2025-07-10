@@ -102,15 +102,17 @@
                                 <span class="flex-grow-1" th:classappend="${resultat.getBadge()}" th:text="${resultat.niveau}"></span>
                             </td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${resultat.libelle}"></td>
-                            <td class="d-flex align-content-lg-end">
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${resultat.id}">
-                                    <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${resultat.id}">
-                                    <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${resultat.id}">
-                                    <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                            <td class="align-middle text-center">
+                                <div class="d-inline-flex gap-3">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${resultat.id}">
+                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${resultat.id}">
+                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${resultat.id}">
+                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                                    </div>
                                 </div>
                             </td>
                         </tr>

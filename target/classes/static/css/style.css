@@ -165,7 +165,6 @@ body {
     font-weight: bold;
 }
 
-.badge-planifie { background-color: #6c757d; }            /* Gris */
 .badge-preparation { background-color: #007bff; }          /* Bleu */
 .badge-lance { background-color: #17a2b8; }                 /* Cyan */
 .badge-plis { background-color: #6f42c1; }                  /* Violet */
@@ -173,13 +172,15 @@ body {
 .badge-provisoire { background-color: #fd7e14; }            /* Orange foncé */
 .badge-definitive { background-color: #28a745; }            /* Vert */
 .badge-os { background-color: #20c997; }                    /* Vert clair */
-.badge-execution { background-color: #1abc9c; }             /* Turquoise */
-.badge-acheve { background-color: #343a40; }                /* Gris foncé */
+
+.badge-planifie { background-color: #6c757d; }            /* Gris */
+.badge-execution { background-color: #007bff; }          /* Bleu */
+.badge-acheve { background-color: #28a745; }            /* Vert */
 .badge-annule { background-color: #dc3545; }                /* Rouge */
 
 .badge-travaux { background-color: #fd7e14; }                  /* Orange fort */
 .badge-fournitures { background-color: #007bff;}            /* Bleu */
-.badge-consultance { background-color: #2ecc71;}            /* Vert menthe */
+.badge-consultances { background-color: #2ecc71;}            /* Vert menthe */
 
 .badge-produit { background-color: #007bff;}            /* Bleu */
 .badge-effet { background-color: #2ecc71;}            /* Vert menthe */
@@ -209,12 +210,12 @@ body {
   pointer-events: none;
   transition: none;
   z-index: 1080;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    position: fixed;
-    transform: translateX(-50%);
-    animation-fill-mode: forwards;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: fixed;
+  transform: translateX(-50%);
+  animation-fill-mode: forwards;
 }
 
 /* Apparition */

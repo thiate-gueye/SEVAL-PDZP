@@ -15,5 +15,5 @@ public class ActivitesIndicateurs {
     private Activites activite;
     @ManyToOne
     private Indicateurs indicateur;
-    private String justification;
+    private double contribution=0;
 }

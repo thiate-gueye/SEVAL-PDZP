@@ -99,15 +99,17 @@
                                 <span class="flex-grow-1" th:classappend="${activite.getBadge()}" th:text="${activite.type}"></span>
                             </td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 260px;" th:text="${activite.libelle}"></td>
-                            <td class="d-flex align-content-lg-end">
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${activite.id}">
-                                    <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${activite.id}">
-                                    <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${activite.id}">
-                                    <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                            <td class="align-middle text-center">
+                                <div class="d-inline-flex gap-3">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${activite.id}">
+                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${activite.id}">
+                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${activite.id}">
+                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -148,6 +150,14 @@
                         <tr>
                             <td class="fw-bold col-md-4">Libellé</td>
                             <td th:text="${activite.libelle}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Indicateurs ratachés</td>
+                            <td>
+                                <span th:each="indicateur:${activite.indicateurs}">
+                                    <p th:text="${indicateur.code}+' : '+${indicateur.libelle}"></p>
+                                </span>
+                            </td>
                         </tr>
                     </table>
                 </div>
@@ -196,6 +206,17 @@
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control"  name="libelle" required th:value="${activite.libelle}" placeholder="Libellé">
                             <label>Libellé</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select name="indicateurList[]" th:id="${'select_'+activite.id}" id="indicateursMod" multiple>
+                                <option th:each="ind : ${activite.indicateurs}"
+                                        th:value="${ind.code}" th:text="${ind.libelle}" selected>
+                                </option>
+                                <option th:each="indicateur : ${indicateurs}"
+                                        th:value="${indicateur.code}" th:text="${indicateur.libelle}">
+                                </option>
+                            </select>
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
@@ -273,6 +294,14 @@
                             <label for="libelle">Libellé</label>
                         </div>
 
+                        <div class="form-floating mb-3">
+                            <select name="indicateurList[]" id="indicateurs" multiple>
+                                <option th:each="indicateur : ${indicateurs}"
+                                        th:value="${indicateur.code}" th:text="${indicateur.libelle}">
+                                </option>
+                            </select>
+                        </div>
+
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
                             <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
@@ -313,5 +342,17 @@
 /*]]>*/
 </script>
 <script th:src="@{/js/datatables.js}"></script>
+<script>
+    var tagSelector = new MultiSelectTag('indicateurs', {
+        placeholder: 'Sélectionnez les indicateurs liés :'
+    });
+
+    const selectTags = document.querySelectorAll("select[id^='select_']");
+    selectTags.forEach(select => {
+        new MultiSelectTag(select.id, {
+            placeholder: 'Sélectionnez les indicateurs liés :'
+        });
+    });
+</script>
 </body>
 </html>

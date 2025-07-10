@@ -9,4 +9,5 @@ import java.util.List;
 
 @Repository
 public interface ZonesInterventionsRepo extends JpaRepository<ZonesInterventions, Long> {
+    ZonesInterventions findByCommune(String commune);
 }
