@@ -113,7 +113,7 @@
                             <td class="flex-grow-1" th:text="${formation.formatBudget()}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${formation.sourceFinancement}"></td>
                             <td class="flex-grow-1" th:text="${formation.nbreJour}"></td>
-                            <td class="flex-grow-1" th:text="${formation.dateFormation}"></td>
+                            <td class="flex-grow-1" th:text="${#temporals.format(formation.dateFormation, 'dd/MM/yyyy')}"></td>
                             <td>
                                 <span class="align-middle flex-grow-1 text-truncate" th:classappend="${formation.getBadge()}" style="max-width: 120px;"
                                       th:text="${#strings.replace(formation.statut, '_',' ')}"></span>
@@ -134,7 +134,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(formations)}">
-                            <td colspan="11" class="text-center">Aucune formation disponible</td>
+                            <td colspan="11" class="text-center">Aucun planning disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -187,7 +187,7 @@
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date de la formation</td>
-                            <td th:text="${formation.dateFormation}"></td>
+                            <td th:text="${#temporals.format(formation.dateFormation, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Statut</td>
@@ -220,7 +220,7 @@
                                     <div class="form-floating mb-3">
                                         <input type="text" class="form-control" required name="code" th:value="${formation.code}" placeholder="Code">
                                         <input name="id" hidden="hidden" readonly th:value="${formation.id}">
-                                        <label>Code</label>
+                                        <label>Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
@@ -232,7 +232,7 @@
                                                     th:value="${zone.commune}" th:text="${zone.commune}">
                                             </option>
                                         </select>
-                                        <label>Lieu formation</label>
+                                        <label>Lieu de la formation <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
@@ -244,7 +244,7 @@
                                                     th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
                                             </option>
                                         </select>
-                                        <label>Statut</label>
+                                        <label>Statut <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -257,12 +257,12 @@
                                         th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
                                 </option>
                             </select>
-                            <label>Activité</label>
+                            <label>Activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control"  name="thematique" required th:value="${formation.thematique}" placeholder="Thématique">
-                            <label>Thématique</label>
+                            <label>Thématique <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
@@ -270,21 +270,21 @@
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
                                         <input pattern="^\d{1,4}?$"  class="form-control" required name="participants" th:value="${formation.participants}" placeholder="Participants">
-                                        <label>Participants</label>
+                                        <label>Participants <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
                                         <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required name="budget" th:value="${formation.budget}" placeholder="Budget">
-                                        <label>Budget</label>
+                                        <label>Budget <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
-                                        <input type="text" class="form-control" required name="financement" th:value="${formation.sourceFinancement}" placeholder="Source financement">
-                                        <label>Source financement</label>
+                                        <input type="text" class="form-control" required name="financement" th:value="${formation.sourceFinancement}" placeholder="Source de financement">
+                                        <label>Source de financement <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -294,20 +294,19 @@
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input pattern="^\d{1,4}?$"  class="form-control" required name="nbreJour" th:value="${formation.nbreJour}" placeholder="Nombre jour">
-                                        <label>Nombre jour</label>
+                                        <input pattern="^\d{1,4}?$"  class="form-control" required name="nbreJour" th:value="${formation.nbreJour}" placeholder="Nombre de jour">
+                                        <label>Nombre de jour <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date"  class="form-control" required name="dateFormation" th:value="${formation.dateFormation}" placeholder="Date formation">
-                                        <label>Date formation</label>
+                                        <input type="date"  class="form-control" required name="dateFormation" th:value="${formation.dateFormation}" placeholder="Date de la formation">
+                                        <label>Date de la formation <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
@@ -361,7 +360,7 @@
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
                                         <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
-                                        <label for="code">Code</label>
+                                        <label for="code">Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
@@ -372,7 +371,7 @@
                                                     th:value="${zone.commune}" th:text="${zone.commune}">
                                             </option>
                                         </select>
-                                        <label>Lieu formation</label>
+                                        <label>Lieu de la formation <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -384,12 +383,12 @@
                                         th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
                                 </option>
                             </select>
-                            <label>Activité</label>
+                            <label>Activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control" required id="thematique" th:field="*{thematique}" placeholder="Thématique">
-                            <label for="thematique">Thématique</label>
+                            <label for="thematique">Thématique <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
@@ -397,21 +396,21 @@
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
                                         <input pattern="^\d{1,4}?$"  class="form-control" required id="participants" th:field="*{participants}" placeholder="Participants">
-                                        <label for="participants">Participants</label>
+                                        <label for="participants">Participants <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
                                         <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required id="budget" th:field="*{budget}" placeholder="Budget">
-                                        <label for="budget">Budget</label>
+                                        <label for="budget">Budget <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
-                                        <input type="text" class="form-control" required id="financement" th:field="*{sourceFinancement}" placeholder="Source financement">
-                                        <label for="financement">Source financement</label>
+                                        <input type="text" class="form-control" required id="financement" th:field="*{sourceFinancement}" placeholder="Source de financement">
+                                        <label for="financement">Source de financement <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -421,15 +420,15 @@
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input pattern="^\d{1,4}?$"  class="form-control" required id="nbreJour" th:field="*{nbreJour}" placeholder="Nombre jour">
-                                        <label for="nbreJour">Nombre jour</label>
+                                        <input pattern="^\d{1,4}?$"  class="form-control" required id="nbreJour" th:field="*{nbreJour}" placeholder="Nombre de jour">
+                                        <label for="nbreJour">Nombrede  jour <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date"  class="form-control" required id="dateformation" th:field="*{dateFormation}" placeholder="Date formation">
-                                        <label for="dateformation">Date formation</label>
+                                        <input type="date"  class="form-control" required id="dateformation" th:field="*{dateFormation}" placeholder="Date de la formation">
+                                        <label for="dateformation">Date de la formation <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>

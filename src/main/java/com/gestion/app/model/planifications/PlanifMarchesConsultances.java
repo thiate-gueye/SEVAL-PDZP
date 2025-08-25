@@ -1,39 +1,46 @@
 package com.gestion.app.model.planifications;
 
+import com.gestion.app.model.activites.Marches;
 import jakarta.persistence.*;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 @Data
 @Entity
-@Table(name = "planif_marches_consultances", schema = "mch")
+@Table(name = "planning_marches_consultances", schema = "mch")
 public class PlanifMarchesConsultances {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "code", nullable = false, unique = true)
+    private String code;
+    @Column(name = "dp_demarrage")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dpd;
+    @Column(name = "dp_rom")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dnm;
+    @Column(name = "dp_provisoire")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private LocalDate drp;
+    @Column(name = "dp_definitive")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
+    private LocalDate drd;
+    private StatutPlanning statut = StatutPlanning.PLANIFIE;
+    @ManyToOne
+    private Marches marche;
+    @Transient
+    private String codeMarche;
 
-    @Column(name = "reference", nullable = false)
-    private String reference;
-    @Column(name = "designation", nullable = false)
-    private String designation;
+    public String getBadge() {
+        return switch (this.statut) {
+            case PLANIFIE -> "badge badge-planifie";
+            case EN_EXECUTION -> "badge badge-execution";
+            case ACHEVEE -> "badge badge-acheve";
+            case ANNULEE -> "badge badge-annule";
+        };
+    }
 
-    @Column(name = "bailleur", nullable = false)
-    private String bailleur;
-
-    @Column(name = "budget")
-    private Integer budget;
-
-    @Column(name = "duree")
-    private int duree;
-
-    @Column(name = "demarrage")
-    private String demarrage;
-
-    @Column(name = "rom")
-    private String rom;
-    @Column(name = "provisoire")
-    private String provisoire;
-
-    @Column(name = "definitive")
-    private String definitive;
 }

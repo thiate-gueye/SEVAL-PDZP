@@ -1,9 +1,7 @@
 package com.gestion.app.controller;
 
-import com.gestion.app.model.passations.Fournisseurs;
 import com.gestion.app.model.projet.*;
 import com.gestion.app.repository.pamaretrages.FournisseursRepository;
-import com.gestion.app.repository.projet.*;
 import com.gestion.app.service.projet.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.TransactionException;
@@ -23,17 +21,12 @@ import java.util.List;
 @RequestMapping("/params")
 public class PamaretragesController {
 
-    private final FournisseursRepository fournisseursRepository;
     @Autowired private PrestatairesService prestatairesService;
     @Autowired private IndicateursService indicateursService;
     @Autowired private StructureService structureService;
     @Autowired private ResultatsService resultatsService;
+    @Autowired private SuivisIndicateursService suivisIndicateursService;
     @Autowired private ZonesInterventionsService zonesInterventionsService;
-
-
-    public PamaretragesController(FournisseursRepository fournisseursRepository) {
-        this.fournisseursRepository = fournisseursRepository;
-    }
 
     @GetMapping("/composantes")
     public String composantes(Model model){
@@ -284,15 +277,56 @@ public class PamaretragesController {
 
     @GetMapping("/suivi-indicateurs")
     public String suivi_indicateurs(Model model){
-        Fournisseurs fournisseur = new Fournisseurs();
-        List<Fournisseurs> fournisseurs = fournisseursRepository.findAll(
-                Sort.by(Sort.Direction.DESC, "id")
-        );
-
-        model.addAttribute("fournisseurs", fournisseurs);
-        model.addAttribute("new_fournisseur", fournisseur);
+        SuivisIndicateurs suiviIndicateur  = new SuivisIndicateurs();
+        List<SuivisIndicateurs> suivisIndicateurs = suivisIndicateursService.suivisIndicateurs();
+        List<Indicateurs> indicateurs = indicateursService.indicateurs();
+        model.addAttribute("suiviIndicateur", suiviIndicateur);
+        model.addAttribute("indicateurs", indicateurs);
+        model.addAttribute("suivisIndicateurs", suivisIndicateurs);
 
         return "parametrages/suivi_indicateurs";
+    }
+
+    @PostMapping("/suivi-indicateurs/ajout")
+    public String add_suivi_indicateur(@ModelAttribute SuivisIndicateurs suiviIndicateur, RedirectAttributes redirectAttributes){
+        try{
+            suivisIndicateursService.add_suivi(suiviIndicateur);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        }catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet indicateur fait déjà l'objet d'un suivi mensuel.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/params/suivi-indicateurs";
+    }
+
+    @PostMapping("/suivi-indicateurs/modif")
+    public String update_suivi(@RequestParam Long id,  @RequestParam String codeInd, @RequestParam double valeur,
+                               @RequestParam String commentaire, RedirectAttributes redirectAttributes){
+        try{
+            suivisIndicateursService.update_suivi(id, codeInd, valeur, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le suivi de cet  indicateur  existe déjà.");
+        } catch (Exception e) {
+            System.out.println(e.getClass());
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/suivi-indicateurs";
+    }
+
+    @PostMapping("/suivi-indicateurs/suppression")
+    public String delete_suivi(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            suivisIndicateursService.delete_suivi(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/params/suivi-indicateurs";
     }
 
 }

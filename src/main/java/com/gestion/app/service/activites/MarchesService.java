@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -35,24 +36,31 @@ public class MarchesService {
         );
     }
 
+    public List<Marches> marchesByType(TypeMarches type){
+        return marchesRepo.findAllByTypeMarche(type);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_marche(Marches marche){
         Activites activite = activitesRepo.findByCode(marche.getCodeActivite());
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + marche.getCodeActivite());
-        ZonesInterventions zone = zonesRepo.findByCommune(marche.getCodeZone());
-        if(zone == null)
-            throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + marche.getCodeZone());
         marche.setActivite(activite);
-        marche.setZone(zone);
+
+        if(!marche.getCodeZone().equals("-1")){
+            ZonesInterventions zone = zonesRepo.findByCommune(marche.getCodeZone());
+            if(zone == null)
+                throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + marche.getCodeZone());
+            marche.setZone(zone);
+        }
         marchesRepo.save(marche);
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_marche(Long id, String code, TypeMarches typeMarche, String codeZone, String codeActivite,
-                              String designation, String modePassation, double montantEstime, double montantReel, String codePresta,
-                              String sourceFinancement, String delaisExecution, StatutMarches statut) {
+    public void update_marche(Long id, String code, Long codeBAD, TypeMarches typeMarche, String codeZone,
+                              String codeActivite, String designation, LocalDate ordreService, LocalDate cloture, double montant,
+                              String codePresta, String sourceFinancement, int delaisExecution, StatutMarches statut, String commentaire) {
 
         Marches marche = new Marches();
 
@@ -68,20 +76,24 @@ public class MarchesService {
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + codeActivite);
         marche.setActivite(activite);
 
-        ZonesInterventions zone = zonesRepo.findByCommune(codeZone);
-        if(zone == null)
-            throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + codeZone);
-        marche.setZone(zone);
+        if(!codeZone.equals("-1")){
+            ZonesInterventions zone = zonesRepo.findByCommune(codeZone);
+            if(zone == null)
+                throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + codeZone);
+            marche.setZone(zone);
+        }
 
         marche.setId(id);
         marche.setCode(code);
+        marche.setCodeBAD(codeBAD);
         marche.setTypeMarche(typeMarche);
         marche.setDesignation(designation);
-        marche.setMontantEstime(montantEstime);
-        marche.setMontantReel(montantReel);
-        marche.setModePassation(modePassation);
+        marche.setMontant(montant);
+        marche.setOrdreService(ordreService);
+        marche.setClocture(cloture);
         marche.setSourceFinancement(sourceFinancement);
         marche.setDelaisExecution(delaisExecution);
+        marche.setCommentaire(commentaire);
         marche.setStatut(statut);
         marchesRepo.save(marche);
         entityManager.flush();

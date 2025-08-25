@@ -78,14 +78,14 @@
                         <tr>
                             <th>Code</th>
                             <th>Résultat</th>
-                            <th style="min-width: 150px;">Niveau résultat</th>
+                            <th style="min-width: 130px;">Niveau résultat</th>
                             <th style="min-width: 200px;">Libellé</th>
                             <th style="min-width: 200px;">Description</th>
                             <th style="min-width: 200px;">Source vérification</th>
                             <th style="min-width: 130px;">Fréquence suivi</th>
-                            <th style="min-width: 120px;">Cible 2026</th>
-                            <th style="min-width: 120px;">Cible 2028</th>
-                            <th style="min-width: 120px;">Cible 2030</th>
+                            <th style="min-width: 120px;">Cible en 2026</th>
+                            <th style="min-width: 120px;">Cible en 2028</th>
+                            <th style="min-width: 120px;">Cible en 2030</th>
                             <th>Action</th>
                         </tr>
                         </thead>
@@ -93,14 +93,14 @@
                         <tr>
                             <th>Code</th>
                             <th>Résultat</th>
-                            <th style="min-width: 150px;">Niveau résultat</th>
+                            <th style="min-width: 130px;">Niveau résultat</th>
                             <th style="min-width: 200px;">Libellé</th>
                             <th style="min-width: 200px;">Description</th>
                             <th style="min-width: 200px;">Source vérification</th>
                             <th style="min-width: 130px;">Fréquence suivi</th>
-                            <th style="min-width: 120px;">Cible 2026</th>
-                            <th style="min-width: 120px;">Cible 2028</th>
-                            <th style="min-width: 120px;">Cible 2030</th>
+                            <th style="min-width: 120px;">Cible en 2026</th>
+                            <th style="min-width: 120px;">Cible en 2028</th>
+                            <th style="min-width: 120px;">Cible en 2030</th>
                         </tr>
                         </tfoot>
                         <tbody>
@@ -213,16 +213,24 @@
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/params/indicateurs/modif}" method="post">
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" name="code" required th:value="${indicateur.code}" placeholder="Code">
-                            <input required readonly hidden="hidden" name="id" th:value="${indicateur.id}">
-                            <input required readonly hidden="hidden" name="old" th:value="${indicateur.code}">
-                            <label>Code</label>
-                        </div>
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" name="code" required th:value="${indicateur.code}" placeholder="Code">
+                                        <input required readonly hidden="hidden" name="id" th:value="${indicateur.id}">
+                                        <input required readonly hidden="hidden" name="old" th:value="${indicateur.code}">
+                                        <label>Code <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="libelle" th:value="${indicateur.libelle}" placeholder="Libellé">
-                            <label>Libellé</label>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required name="frequence" th:value="${indicateur.frequence_suivi}" placeholder="Fréquence de suivi">
+                                        <label>Fréquence de suivi <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -232,44 +240,44 @@
                                     <option  th:value="${resultat.code}" th:text="${resultat.code+' : '+resultat.libelle}"></option>
                                 </div>
                             </select>
-                            <label>Résultat</label>
+                            <label>Résultat <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="description" th:value="${indicateur.description}" placeholder="Description">
-                            <label>Description</label>
+                            <input type="text" class="form-control" required name="libelle" th:value="${indicateur.libelle}" placeholder="Libellé de l'indicateur">
+                            <label>Libellé de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="source" th:value="${indicateur.source_verification}" placeholder="Source vérification">
-                            <label>Source vérification</label>
+                            <input type="text" class="form-control" required name="description" th:value="${indicateur.description}" placeholder="Description de l'indicateur">
+                            <label>Description de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="frequence" th:value="${indicateur.frequence_suivi}" placeholder="Fréquence suivi">
-                            <label>Fréquence suivi</label>
+                            <input type="text" class="form-control" required name="source" th:value="${indicateur.source_verification}" placeholder="Source de vérification">
+                            <label>Source de vérification <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(0).getValeur()}" name="c26" placeholder="Cible 2026">
-                                        <label>Cible 2026</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(0).getValeur()}" name="c26" placeholder="Cible en 2026">
+                                        <label>Cible en 2026 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(1).getValeur()}" name="c28" placeholder="Cible 2028">
-                                        <label>Cible 2028</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(1).getValeur()}" name="c28" placeholder="Cible en 2028">
+                                        <label>Cible en 2028 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(2).getValeur()}" name="c30" placeholder="Cible 2030">
-                                        <label>Cible 2030</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required th:value="${indicateur.ciblesIndicateurs.get(2).getValeur()}" name="c30" placeholder="Cible en 2030">
+                                        <label>Cible en 2030 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -320,9 +328,22 @@
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/params/indicateurs/ajout}" method="post" th:object="${indicateur}">
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
-                            <label for="code">Code</label>
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
+                                        <label for="code">Code <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required id="frequence" th:field="*{frequence_suivi}" placeholder="Fréquence de suivi">
+                                        <label for="frequence">Fréquence de suivi <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -331,49 +352,44 @@
                                         th:value="${resultat.code}" th:text="${resultat.code+' : '+resultat.libelle}">
                                 </option>
                             </select>
-                            <label>Résultat</label>
+                            <label>Résultat <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control" required id="libelle" th:field="*{libelle}" placeholder="Libellé">
-                            <label for="libelle">Libellé</label>
+                            <label for="libelle">Libellé de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control" required id="description" th:field="*{description}" placeholder="Description">
-                            <label for="description">Description</label>
+                            <label for="description">Description de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="source" th:field="*{source_verification}" placeholder="Source vérification">
-                            <label for="source">Source vérification</label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="frequence" th:field="*{frequence_suivi}" placeholder="Fréquence suivi">
-                            <label for="frequence">Fréquence suivi</label>
+                            <input type="text" class="form-control" required id="source" th:field="*{source_verification}" placeholder="Source de vérification">
+                            <label for="source">Source de vérification <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c26" name="c26" placeholder="Cible 2026">
-                                        <label for="c26">Cible 2026</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c26" name="c26" placeholder="Cible en 2026">
+                                        <label for="c26">Cible en 2026 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c28" name="c28" placeholder="Cible 2028">
-                                        <label for="c28">Cible 2028</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c28" name="c28" placeholder="Cible en 2028">
+                                        <label for="c28">Cible en 2028 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <div class="form-floating">
-                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c30" name="c30" placeholder="Cible 2030">
-                                        <label for="c30">Cible 2030</label>
+                                        <input pattern="^\d{1,7}([.]\d+)?$" class="form-control" required id="c30" name="c30" placeholder="Cible en 2030">
+                                        <label for="c30">Cible en 2030 <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>

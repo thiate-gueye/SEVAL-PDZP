@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="fragments/layout :: head">
+<html xmlns:th="http:/ /www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<header th:replace="fragments/layout :: header"></header>
+<header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="flex-grow-1">
     <div class="container py-4">
@@ -36,8 +36,8 @@
                         </li>
                     </ul>
                 </div>
-                <!-- Add new marché button -->
-                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau marché </a>
+                <!-- Add new button -->
+                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
             </div>
         </div>
 
@@ -48,7 +48,7 @@
                 <div class="icon-circle" aria-hidden="true">
                     <i class="fa fa-solid fa-check-double"></i>
                 </div>
-                <div class="message" th:text="${successMessage}"></div>
+                <div class="message text-center" th:text="${successMessage}"></div>
             </div>
             <div class="progress-bar">
                 <div class="progress"></div>
@@ -62,7 +62,7 @@
                 <div class="icon-circle" aria-hidden="true">
                     <i class="fa fa-solid fa-triangle-exclamation"></i>
                 </div>
-                <div class="message" th:text="${errorMessage}"></div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
             </div>
             <div class="progress-bar">
                 <div class="progress"></div>
@@ -71,36 +71,61 @@
 
         <!-- Table -->
         <div class="card dashboard-card">
-            <div class="card-body p-0">
+            <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0">
+                    <table id="multi-filter-select" class="table table-striped table-hover mb-0">
                         <thead class="text-primary">
                         <tr>
-                            <th>Référence</th>
-                            <th>Sigle</th>
-                            <th>Fournisseur</th>
-                            <th>Gestion</th>
+                            <th style="min-width: 100px;">Code</th>
+                            <th style="min-width: 120px;">Marché</th>
+                            <th style="min-width: 140px;">Commune</th>
+                            <th style="min-width: 150px;">Village</th>
+                            <th style="min-width: 140px;">Nature</th>
+                            <th style="min-width: 100px;">Quantité</th>
+                            <th style="min-width: 120px;">Statut</th>
+                            <th>Action</th>
                         </tr>
                         </thead>
+                        <tfoot class="text-primary">
+                        <tr>
+                            <th style="min-width: 100px;">Code</th>
+                            <th style="min-width: 120px;">Marché</th>
+                            <th style="min-width: 140px;">Commune</th>
+                            <th style="min-width: 150px;">Village</th>
+                            <th style="min-width: 150px;">Nature</th>
+                            <th style="min-width: 100px;">Quantité</th>
+                            <th style="min-width: 120px;">Statut</th>
+                        </tr>
+                        </tfoot>
                         <tbody>
-                        <tr class="text-dark" th:each="fournisseur:${fournisseurs}">
-                            <td class="flex-grow-1" th:text="${fournisseur.reference}"></td>
-                            <td class="flex-grow-1" th:text="${fournisseur.sigle}"></td>
-                            <td class="flex-grow-1" style="max-width: 200px;" th:text="${fournisseur.fournisseur}"></td>
-                            <td class="d-flex align-content-lg-end">
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${fournisseur.id}">
-                                    <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${fournisseur.id}">
-                                    <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                </div>
-                                <div class="mx-2" style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${fournisseur.id}">
-                                    <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                        <tr class="text-dark" th:each="marcheTravaux : ${marchesTravaux}">
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${marcheTravaux.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${marcheTravaux.marche.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${marcheTravaux.marche.zone.commune}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${marcheTravaux.village}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${marcheTravaux.nature}"></td>
+                            <td class="flex-grow-1" th:text="${marcheTravaux.formatNumber()}"></td>
+                            <td>
+                                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${marcheTravaux.getBadge()}" style="max-width: 120px;"
+                                      th:text="${#strings.replace(marcheTravaux.statut, '_',' ')}"></span>
+                            </td>
+
+                            <td class="align-middle text-center">
+                                <div class="d-inline-flex gap-3">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${marcheTravaux.id}">
+                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
+                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheTravaux.id}">
+                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(fournisseurs)}">
-                            <td colspan="9" class="text-center">Aucun fournisseur disponible</td>
+                        <tr th:if="${#lists.isEmpty(marchesTravaux)}">
+                            <td colspan="8" class="text-center">Aucun planning disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -109,27 +134,46 @@
         </div>
     </div>
     <!-- info Modal -->
-    <div class="modal fade" th:each="fournisseur : ${fournisseurs}" th:id="'info'+${fournisseur.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="marcheTravaux : ${marchesTravaux}" th:id="'info'+${marcheTravaux.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le fournisseur</h5>
+                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le planning</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Fournisseur : '+ ${fournisseur.reference}"></h4>
+                    <h4 class="fw-bold" th:text="'Activité : '+ ${marcheTravaux.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
-                            <td class="fw-bold col-md-4">Référence</td>
-                            <td th:text="${fournisseur.reference}"></td>
+                            <td class="fw-bold col-md-4">Code</td>
+                            <td th:text="${marcheTravaux.code}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Sigle</td>
-                            <td th:text="${fournisseur.sigle}"></td>
+                            <td class="fw-bold col-md-4">Marché</td>
+                            <td th:text="${marcheTravaux.marche.code+' : '+marcheTravaux.marche.designation}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Fournisseur</td>
-                            <td th:text="${fournisseur.fournisseur}"></td>
+                            <td class="fw-bold col-md-4">Commune</td>
+                            <td th:text="${marcheTravaux.marche.zone.commune}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Village</td>
+                            <td th:text="${marcheTravaux.village}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Nature de la réalisation</td>
+                            <td th:text="${marcheTravaux.nature}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Quantité</td>
+                            <td th:text="${marcheTravaux.formatNumber()}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Statut</td>
+                            <td>
+                                <span class="" th:classappend="${marcheTravaux.getBadge()}"
+                                      th:text="${#strings.replace(marcheTravaux.statut, '_',' ')}"></span>
+                            </td>
                         </tr>
                     </table>
                 </div>
@@ -140,33 +184,77 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade" th:each="fournisseur : ${fournisseurs}" th:id="'update'+${fournisseur.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" th:each="marcheTravaux : ${marchesTravaux}" th:id="'update'+${marcheTravaux.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du fournisseur '+${fournisseur.reference}"></h5>
+                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification de l’activité '+${marcheTravaux.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/params/fournisseurs/modif}" method="post">
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required th:value="${fournisseur.reference}" placeholder="Référence">
-                            <label>Référence</label>
+                    <form th:action="@{/marches/travaux/planning/modif}" method="post">
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-4">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required name="code" th:value="${marcheTravaux.code}" placeholder="Code">
+                                        <input name="id" hidden="hidden" readonly th:value="${marcheTravaux.id}">
+                                        <label>Code <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control"  name="village" th:value="${marcheTravaux.village}" placeholder="Village">
+                                        <label>Village</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" name="statut" required>
+                                            <option th:value="${marcheTravaux.statut}" th:text="${#strings.replace(marcheTravaux.statut, '_',' ')}"></option>
+                                            <option th:each="statut : ${T(com.gestion.app.model.planifications.StatutPlanning).values()}"
+                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                                            </option>
+                                        </select>
+                                        <label>Statut <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" th:value="${fournisseur.sigle}" placeholder="Sigle">
-                            <label>Sigle</label>
+                            <select class="form-select" name="codeMarche"  required>
+                                <option th:value="${marcheTravaux.marche.code}" th:text="${marcheTravaux.marche.designation}"></option>
+                                <option th:each="marche : ${marches}"
+                                        th:value="${marche.code}" th:text="${marche.designation}">
+                                </option>
+                            </select>
+                            <label>Marché <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required th:value="${fournisseur.fournisseur}" placeholder="Fournisseur">
-                            <label>Fournisseur</label>
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text"  class="form-control" required name="nature" th:value="${marcheTravaux.nature}" placeholder="Nature">
+                                        <label>Nature <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input pattern="^\d{1,3}?$"  class="form-control" required name="quantite" th:value="${marcheTravaux.formatNumber()}" placeholder="Quantité">
+                                        <label>Quantité <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                        <div class="modal-footer col-sm-12 d-flex justify-content-between">
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -174,19 +262,29 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="fournisseur : ${fournisseurs}" th:id="'delete'+${fournisseur.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="marcheTravaux : ${marchesTravaux}" th:id="'delete'+${marcheTravaux.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression de la planification '+${fournisseur.id}"></h5>
+                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${marcheTravaux.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h2>Suppression ?</h2>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-primary">Supprimer</button>
+                    <form class="text-center"
+                          th:action="@{/marches/travaux/planning/suppression}" method="post">
+                        <input hidden name="id"
+                               th:value="${marcheTravaux.id}"/>
+                        <div class="h5 text-danger fw-bold">Confirmation</div>
+                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
+                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        </div>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-between'>
+                                <button class='btn btn-primary' type='submit'>Supprimer</button>
+                                <button class='btn btn-danger' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -196,29 +294,59 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Ajouter un fournisseur</h5>
+                    <h5 class="modal-title">Planifier une marche de travaux</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/params/fournisseurs/ajout}" method="post" th:object="${new_fournisseur}">
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="reference" th:field="*{reference}" placeholder="Référence">
-                            <label for="reference">Référence</label>
+                    <form th:action="@{/marches/travaux/planning/ajout}" method="post" th:object="${marcheTravaux}">
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
+                                        <label for="code">Code <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="village" th:field="*{village}" placeholder="Village">
+                                        <label for="village">Village</label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" id="sigle" th:field="*{sigle}" placeholder="Sigle">
-                            <label for="sigle">Sigle</label>
+                            <select class="form-select" th:field="*{codeMarche}" required>
+                                <option th:each="marche : ${marches}"
+                                        th:value="${marche.code}" th:text="${marche.code+' : '+marche.designation}">
+                                </option>
+                            </select>
+                            <label>Marché <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="fournisseur" th:field="*{fournisseur}" placeholder="Fournisseur">
-                            <label for="fournisseur">Fournisseur</label>
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required id="nature" th:field="*{nature}" placeholder="Nature">
+                                        <label for="nature">Nature <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input pattern="^\d{1,3}?$"  class="form-control" required id="quantite" th:field="*{quantite}" placeholder="Quantité">
+                                        <label for="quantite">Quantité <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                        <div class="col-sm-12 d-flex justify-content-between modal-footer">
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -227,7 +355,7 @@
     </div>
 </main>
 
-<footer th:replace="fragments/layout :: footer"></footer>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/
   function showToast(id) {
@@ -255,5 +383,6 @@
   }
 /*]]>*/
 </script>
+<script th:src="@{/js/datatables.js}"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@ import com.gestion.app.model.projet.Prestataires;
 import com.gestion.app.model.projet.ZonesInterventions;
 import jakarta.persistence.*;
 import lombok.Data;
-
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.Locale;
 
 @Data
@@ -15,18 +15,18 @@ public class Marches {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "code", unique = true)
+    @Column(name = "code")
     private String code;
+    @Column(name = "code_bad",  unique = true)
+    private Long codeBAD;
     @ManyToOne
     private Activites activite;
     @Transient
     private String codeActivite;
     private String designation;
     private TypeMarches typeMarche;
-    private String modePassation;
-    private String delaisExecution;
-    private double montantEstime;
-    private double montantReel;
+    private int delaisExecution;
+    private double montant;
     @ManyToOne
     private Prestataires prestataire;
     @Transient
@@ -36,6 +36,9 @@ public class Marches {
     @Transient
     private String codeZone;
     private String sourceFinancement;
+    private LocalDate ordreService;
+    private LocalDate clocture;
+    private String commentaire;
     private StatutMarches statut = StatutMarches.NON_DU;
 
     public String formatNumber(double valeur) {
@@ -52,5 +55,17 @@ public class Marches {
             return "badge badge-consultances";
         else
             return "badge";
+    }
+
+    public String getBadge() {
+        return switch (this.statut) {
+            case PLANIFIE -> "badge badge-planifie";
+            case EN_EXECUTION -> "badge badge-execution";
+            case ACHEVE -> "badge badge-acheve";
+            case RESILIE -> "badge badge-annule";
+            case NON_DU -> "badge badge-non-du";
+            case EN_PASSATION -> "badge badge-passation";
+            case EN_RESILIATION -> "badge badge-resiliation";
+        };
     }
 }

@@ -4,6 +4,9 @@ import com.gestion.app.model.activites.Marches;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 @Data
 @Entity
 @Table(name = "planning_marches_travaux", schema = "mch")
@@ -15,7 +18,23 @@ public class PlanifMarchesTravaux {
     private String code;
     @ManyToOne
     private Marches marche;
+    @Transient
+    private String codeMarche;
     private String village;
     private String nature;
     private double quantite;
+    private StatutPlanning statut = StatutPlanning.PLANIFIE;
+
+    public String formatNumber() {
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);
+        return format.format(this.quantite);
+    }
+    public String getBadge() {
+        return switch (this.statut) {
+            case PLANIFIE -> "badge badge-planifie";
+            case EN_EXECUTION -> "badge badge-execution";
+            case ACHEVEE -> "badge badge-acheve";
+            case ANNULEE -> "badge badge-annule";
+        };
+    }
 }

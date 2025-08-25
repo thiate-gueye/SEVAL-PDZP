@@ -76,29 +76,29 @@
                     <table id="multi-filter-select" class="table table-striped table-hover mb-0">
                         <thead class="text-primary">
                         <tr>
-                            <th style="min-width: 150px;">Région</th>
-                            <th style="min-width: 200px;">Département</th>
+                            <th style="min-width: 130px;">Région</th>
+                            <th style="min-width: 150px;">Département</th>
                             <th style="min-width: 150px;">Arrondissement</th>
-                            <th style="min-width: 180px;">Commune</th>
-                            <th style="min-width: 180px;">Nombre localités</th>
-                            <th style="min-width: 180px;">Nombre ménages</th>
-                            <th style="min-width: 180px;">Nombre hommes</th>
-                            <th style="min-width: 180px;">Nombre femmes</th>
-                            <th style="min-width: 180px;">Nombre jeunes</th>
+                            <th style="min-width: 150px;">Commune</th>
+                            <th style="min-width: 160px;">Nombre de localités</th>
+                            <th style="min-width: 160px;">Nombre de ménages</th>
+                            <th style="min-width: 160px;">Nombre d'hommes</th>
+                            <th style="min-width: 160px;">Nombre de femmes</th>
+                            <th style="min-width: 160px;">Nombre de jeunes</th>
                             <th>Action</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
-                            <th style="min-width: 150px;">Région</th>
-                            <th style="min-width: 200px;">Département</th>
+                            <th style="min-width: 130px;">Région</th>
+                            <th style="min-width: 150px;">Département</th>
                             <th style="min-width: 150px;">Arrondissement</th>
-                            <th style="min-width: 180px;">Commune</th>
-                            <th style="min-width: 180px;">Nombre localités</th>
-                            <th style="min-width: 180px;">Nombre ménages</th>
-                            <th style="min-width: 180px;">Nombre hommes</th>
-                            <th style="min-width: 180px;">Nombre femmes</th>
-                            <th style="min-width: 180px;">Nombre jeunes</th>
+                            <th style="min-width: 150px;">Commune</th>
+                            <th style="min-width: 160px;">Nombre de localités</th>
+                            <th style="min-width: 160px;">Nombre de ménages</th>
+                            <th style="min-width: 160px;">Nombre d'hommes</th>
+                            <th style="min-width: 160px;">Nombre de femmes</th>
+                            <th style="min-width: 160px;">Nombre de jeunes</th>
                         </tr>
                         </tfoot>
                         <tbody>
@@ -204,14 +204,14 @@
                                     <div class="form-floating">
                                         <input name="id" th:value="${zone.id}" hidden="hidden" readonly required>
                                         <input type="text" class="form-control" name="region" required th:value="${zone.region}" placeholder="Région">
-                                        <label>Région</label>
+                                        <label>Région <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" name="departement" required th:value="${zone.departement}" placeholder="Département">
-                                        <label>Département</label>
+                                        <label>Département <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -222,14 +222,14 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required name="arrondissement" th:value="${zone.arrondissement}" placeholder="Arrondissement">
-                                        <label>Arrondissement</label>
+                                        <label>Arrondissement <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required name="commune" th:value="${zone.commune}" placeholder="Commune">
-                                        <label>Commune</label>
+                                        <label>Commune <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -330,14 +330,14 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required id="region" th:field="*{region}" placeholder="Région">
-                                        <label for="region">Région</label>
+                                        <label for="region">Région <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required id="departement" th:field="*{departement}" placeholder="Département">
-                                        <label for="departement">Département</label>
+                                        <label for="departement">Département <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -348,14 +348,14 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required id="arrondissement" th:field="*{arrondissement}" placeholder="Arrondissement">
-                                        <label for="arrondissement">Arrondissement</label>
+                                        <label for="arrondissement">Arrondissement <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <input type="text" class="form-control" required id="commune" th:field="*{commune}" placeholder="Commune">
-                                        <label for="commune">Commune</label>
+                                        <label for="commune">Commune <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>

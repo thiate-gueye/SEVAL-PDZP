@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="fragments/layout :: head">
+<head th:replace="~{fragments/layout :: head}">
     <title th:text="#{app.login}">Connexion</title>
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
 
-    <header th:replace="fragments/layout :: header"></header>
+    <header th:replace="~{fragments/layout :: header}"></header>
     
     <main class="flex-grow-1">
         <div class="container py-5">
@@ -68,7 +68,7 @@
         </div>
     </main>
     
-    <footer th:replace="fragments/layout :: footer"></footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
     
 </body>
 </html>

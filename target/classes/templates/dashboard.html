@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="fragments/layout :: head">
+<head th:replace="~{fragments/layout :: head}">
     <title th:text="#{menu.home}">Accueil</title>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    <header th:replace="fragments/layout :: header"></header>
+    <header th:replace="~{fragments/layout :: header}"></header>
     
     <main class="flex-grow-1">
         <div class="container py-4">
@@ -76,7 +76,7 @@
         </div>
     </main>
     
-    <footer th:replace="fragments/layout :: footer"></footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
     
 </body>
 </html>

@@ -41,7 +41,6 @@ public class FormationsService {
 
         formation.setActivite(activite);
         formation.setZone(zone);
-        formation.setStatut(StatutPlanning.PLANIFIE);
         planifFormationsRepo.save(formation);
         entityManager.flush();
     }

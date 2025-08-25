@@ -20,6 +20,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -130,14 +131,14 @@ public class ActivitesController {
     }
 
     @PostMapping("/marches/modif")
-    public String update_marche(@RequestParam Long id, @RequestParam String code, @RequestParam TypeMarches typeMarche,
-                                @RequestParam String codeZone, @RequestParam String codeActivite, @RequestParam String designation,
-                                @RequestParam String modePassation, @RequestParam double montantEstime, @RequestParam double montantReel,
-                                @RequestParam String codePresta, @RequestParam String sourceFinancement, @RequestParam String delaisExecution,
-                                @RequestParam StatutMarches statut, RedirectAttributes redirectAttributes){
+    public String update_marche(@RequestParam Long id, @RequestParam String code, @RequestParam(required = false) Long codeBAD, @RequestParam TypeMarches typeMarche,
+                                @RequestParam(required = false) String codeZone, @RequestParam String codeActivite, @RequestParam String designation,
+                                @RequestParam(required = false) LocalDate ordreService, @RequestParam(required = false) LocalDate cloture, @RequestParam double montant,
+                                @RequestParam String codePresta, @RequestParam String sourceFinancement, @RequestParam int delaisExecution,
+                                @RequestParam StatutMarches statut, @RequestParam(required = false) String commentaire, RedirectAttributes redirectAttributes){
         try{
-            marchesService.update_marche(id, code, typeMarche, codeZone, codeActivite, designation,modePassation,montantEstime,
-                                                                      montantReel,codePresta,sourceFinancement,delaisExecution,statut);
+            marchesService.update_marche(id, code, codeBAD, typeMarche, codeZone, codeActivite, designation,ordreService, cloture,
+                                                                      montant,codePresta,sourceFinancement,delaisExecution,statut, commentaire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

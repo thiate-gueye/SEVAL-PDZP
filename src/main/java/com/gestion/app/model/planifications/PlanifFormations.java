@@ -32,7 +32,7 @@ public class PlanifFormations {
     private String sourceFinancement;
     private int nbreJour;
     private LocalDate dateFormation;
-    private StatutPlanning statut;
+    private StatutPlanning statut = StatutPlanning.PLANIFIE;
 
     public String formatBudget() {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);

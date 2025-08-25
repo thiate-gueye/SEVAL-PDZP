@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import java.util.List;
 
 @Service
@@ -28,7 +27,7 @@ public class IndicateursService {
 
     public List<Indicateurs> indicateurs(){
         return indicateursRepo.findAll(
-                Sort.by(Sort.Direction.DESC, "id")
+                Sort.by(Sort.Direction.ASC, "id")
         );
     }
 
