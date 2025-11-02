@@ -1,9 +1,9 @@
 package com.gestion.app.service.projet;
 
-import com.gestion.app.model.projet.Objectifs;
+import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.Resultats;
 import com.gestion.app.model.projet.SousComposantes;
-import com.gestion.app.repository.projet.ObjectifsRepo;
+import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.projet.ResultatsRepo;
 import com.gestion.app.repository.projet.SousComposantesRepo;
 import jakarta.persistence.EntityManager;
@@ -20,8 +20,7 @@ import java.util.List;
 @Service
 public class ResultatsService {
     @Autowired private ResultatsRepo resultatsRepo;
-    @Autowired private ObjectifsRepo objectifsRepo;
-    @Autowired private SousComposantesRepo sousComposantesRepo;
+    @Autowired private IndicateursRepo indicateursRepo;
     @PersistenceContext private EntityManager entityManager;
 
     public List<Resultats> resultats() {
@@ -32,36 +31,29 @@ public class ResultatsService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_resultat(Resultats resultat)  {
-        Objectifs objectif = objectifsRepo.findByCode(resultat.getCodeObj());
-        SousComposantes sousComposante = sousComposantesRepo.findByCode(resultat.getCodeSC());
-        if (objectif == null)
-            throw new EntityNotFoundException("Aucun objectif trouvé avec le code : " + resultat.getCodeObj());
-        if(sousComposante == null)
-            throw new EntityNotFoundException("Aucune sous composante trouvée avec le code : " + resultat.getCodeSC());
-
-        resultat.setObjectif(objectif);
-        resultat.setSousComposante(sousComposante);
+        Indicateurs indicateur = indicateursRepo.findByCode(resultat.getCodeInd());
+        if (indicateur == null) {
+            throw new EntityNotFoundException("Aucun indicateur trouvé avec le code : " + resultat.getCodeInd());
+        }
+        resultat.setIndicateur(indicateur);
         resultatsRepo.save(resultat);
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_resultat(Long id, String code, String sous_composante, String objectif, String niveau, String libelle){
-        Resultats resultats = new Resultats();
-        resultats.setId(id);
-        resultats.setCode(code);
-        Objectifs objectifs = objectifsRepo.findByCode(objectif);
-        SousComposantes sousComposante = sousComposantesRepo.findByCode(sous_composante);
-        if (objectifs == null)
-            throw new EntityNotFoundException("Aucun objectif trouvé avec le code : " + objectif );
-        if(sousComposante == null)
-            throw new EntityNotFoundException("Aucune sous composante trouvée avec le code : " + sous_composante);
-
-        resultats.setSousComposante(sousComposante);
-        resultats.setObjectif(objectifs);
-        resultats.setNiveau(niveau);
-        resultats.setLibelle(libelle);
-        resultatsRepo.save(resultats);
+    public void update_resultat(Long id, String codeInd, String source, String methode,  String frequence, String responsable){
+        Resultats resultat = new Resultats();
+        Indicateurs indicateur = indicateursRepo.findByCode(codeInd);
+        if (indicateur == null) {
+            throw new EntityNotFoundException("Aucun indicateur trouvé avec le code : " + codeInd);
+        }
+        resultat.setId(id);
+        resultat.setIndicateur(indicateur);
+        resultat.setMethode(methode);
+        resultat.setFrequence(frequence);
+        resultat.setSource(source);
+        resultat.setResponsable(responsable);
+        resultatsRepo.save(resultat);
         entityManager.flush();
     }
 

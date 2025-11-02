@@ -10,7 +10,7 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 👥 Les prestataires du projet</h1>
+            <h1 class="h3"> 👥 Répertoire des partenaires d'exécution</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -184,11 +184,10 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <select class="form-select" name="type" required>
-                                            <option th:value="${prestataire.type}" th:text="${prestataire.type}"></option>
-                                            <option value="CONSULTANT">CONSULTANT</option>
-                                            <option value="MAÎTRE D'ŒUVRE">MAÎTRE D'ŒUVRE</option>
-                                            <option value="FOURNISSEUR">FOURNISSEUR</option>
-                                            <option value="MAÎTRE D'ŒUVRE/FOURNISSEUR">MAÎTRE D'ŒUVRE/FOURNISSEUR</option>
+                                            <option th:value="${prestataire.type}" th:text="${#strings.replace(prestataire.type, '_',' ')}"></option>
+                                            <option th:each="type : ${T(com.gestion.app.model.projet.TypePrestataires).values()}"
+                                                    th:value="${type}" th:text="${#strings.replace(type, '_',' ')}" >
+                                            </option>
                                         </select>
                                         <label>Acteur économique <span style="color: red;">*</span></label>
                                     </div>
@@ -265,10 +264,9 @@
                                 <div class="col-md-6">
                                     <div class="form-floating">
                                         <select class="form-select" th:field="*{type}" required>
-                                            <option value="CONSULTANT">CONSULTANT</option>
-                                            <option value="MAÎTRE D'ŒUVRE">MAÎTRE D'ŒUVRE</option>
-                                            <option value="FOURNISSEUR">FOURNISSEUR</option>
-                                            <option value="MAÎTRE D'ŒUVRE/FOURNISSEUR">MAÎTRE D'ŒUVRE/FOURNISSEUR</option>
+                                            <option th:each="type : ${T(com.gestion.app.model.projet.TypePrestataires).values()}"
+                                                    th:value="${type}" th:text="${#strings.replace(type, '_',' ')}" >
+                                            </option>
                                         </select>
                                         <label>Acteur économique <span style="color: red;">*</span></label>
                                     </div>

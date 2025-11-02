@@ -35,7 +35,7 @@ public class FormationsController {
         PlanifFormations formation = new PlanifFormations();
         List<PlanifFormations> formations  = formationsService.planifFormations();
         List<ZonesInterventions> zones = zonesService.zonesTrie();
-        List<Activites> activites = activitesService.activitesByType(TypeActivites.FORMATION);
+        List<Activites> activites = activitesService.activites();
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
@@ -99,6 +99,6 @@ public class FormationsController {
 
     @GetMapping("/decaissement")
     public String decaissement(Model modal){
-        return "formations/decaissement";
+        return "activites/ptba";
     }
 }

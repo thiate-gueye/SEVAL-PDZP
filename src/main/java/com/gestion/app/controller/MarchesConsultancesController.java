@@ -4,6 +4,7 @@ import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesConsultances;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.repository.planifications.PlanifMarchesConsultancesRepo;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesConsultancesService;
@@ -40,9 +41,9 @@ public class MarchesConsultancesController {
     }
 
     @PostMapping("/planning/ajout")
-    public String add_planing(@ModelAttribute PlanifMarchesConsultances marcheConsultance, RedirectAttributes redirectAttributes){
+    public String add_planing(@ModelAttribute PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
         try{
-            marchesConsultancesService.add_planning(marcheConsultance);
+            marchesConsultancesService.add_planning(planning);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -85,9 +86,60 @@ public class MarchesConsultancesController {
 
     @GetMapping("/execution")
     public String execution(Model model) {
-        PlanifMarchesConsultances marcheConsultance = new PlanifMarchesConsultances();
-        model.addAttribute("marcheConsultance", marcheConsultance);
+        SuiviMarchesConsultances suivi = new SuiviMarchesConsultances();
+        List<PlanifMarchesConsultances> plannings = marchesConsultancesService.planifMarchesConsultances();
+        List<SuiviMarchesConsultances> suivis = marchesConsultancesService.suiviMarchesConsultances();
+
+        model.addAttribute("plannings", plannings);
+        model.addAttribute("suivis", suivis);
+        model.addAttribute("suivi", suivi);
+
         return "marches/consultances/execution";
+    }
+
+    @PostMapping("/execution/ajout")
+    public String add_suivi(@ModelAttribute SuiviMarchesConsultances suivi, RedirectAttributes redirectAttributes){
+        try{
+            marchesConsultancesService.add_suivi(suivi);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+        return "redirect:/marches/consultances/execution";
+    }
+
+    @PostMapping("/execution/modif")
+    public String update_suivi(@RequestParam Long id, @RequestParam String codePlanning, @RequestParam LocalDate dd,
+                               @RequestParam(required = false) LocalDate dnm, @RequestParam(required = false) LocalDate drp,
+                               @RequestParam(required = false) LocalDate drd,@RequestParam(required = false) String commentaire,
+                               RedirectAttributes redirectAttributes){
+        try{
+            marchesConsultancesService.update_suivi(id, codePlanning, dd, dnm, drp, drd, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+        return "redirect:/marches/consultances/execution";
+    }
+
+    @PostMapping("/execution/suppression")
+    public String delete_suivi(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            marchesConsultancesService.delete_suivi(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+
+        return "redirect:/marches/consultances/execution";
     }
 
     @GetMapping("/decaissement")

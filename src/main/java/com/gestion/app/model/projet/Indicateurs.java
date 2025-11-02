@@ -14,14 +14,23 @@ public class Indicateurs {
     private  Long id;
     @Column(name = "code", nullable = false, unique = true)
     private String code;
-    @ManyToOne
-    private Resultats resultat;
-    @Transient
-    private String codeResult;
+    private Results resultat;
     private String libelle;
     private String description;
-    private String source_verification;
-    private String frequence_suivi;
     @OneToMany(mappedBy = "indicateur")
     private List<CiblesIndicateurs> ciblesIndicateurs;
+
+    public String getBadge(){
+         switch (this.resultat.getNiveau()){
+             case "PRODUIT" -> {
+                 return "badge badge-produit";
+             }
+             case "EFFET" -> {
+                 return "badge badge-effet";
+             }
+             default -> {
+                 return "badge";
+             }
+         }
+    }
 }

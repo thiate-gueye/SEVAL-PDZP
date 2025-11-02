@@ -7,5 +7,4 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ResultatsRepo extends JpaRepository<Resultats,Long> {
 
-    Resultats findByCode(String code);
 }

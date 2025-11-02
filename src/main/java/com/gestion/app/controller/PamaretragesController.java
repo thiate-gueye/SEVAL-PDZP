@@ -1,14 +1,12 @@
 package com.gestion.app.controller;
 
 import com.gestion.app.model.projet.*;
-import com.gestion.app.repository.pamaretrages.FournisseursRepository;
 import com.gestion.app.service.projet.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.TransactionException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -44,14 +42,6 @@ public class PamaretragesController {
         return "parametrages/sous-composantes";
     }
 
-    @GetMapping("/objectifs")
-    public String objectifs(Model model){
-        List<Objectifs> objectifs = structureService.objectifs();
-        model.addAttribute("objectifs", objectifs);
-
-        return "parametrages/objectifs";
-    }
-
     @GetMapping("/resultats")
     public String resultats(Model model){
         Resultats resultat = new Resultats();
@@ -59,8 +49,7 @@ public class PamaretragesController {
 
         model.addAttribute("resultat", resultat);
         model.addAttribute("resultats", resultats);
-        model.addAttribute("objectifs", structureService.objectifs());
-        model.addAttribute("sous_composantes", structureService.sous_composantes());
+        model.addAttribute("indicateurs", indicateursService.indicateurs());
 
         return "parametrages/resultats";
     }
@@ -71,7 +60,7 @@ public class PamaretragesController {
             resultatsService.add_resultat(resultat);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet indicateur est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -82,13 +71,13 @@ public class PamaretragesController {
     }
 
     @PostMapping("/resultats/modif")
-    public String update_resultat(@RequestParam Long id, @RequestParam String code, @RequestParam String sous_composante,
-                                  @RequestParam String objectif, @RequestParam String niveau, @RequestParam String libelle,  RedirectAttributes redirectAttributes){
+    public String update_resultat(@RequestParam Long id, @RequestParam String codeInd, @RequestParam String source,
+                                  @RequestParam String methode, @RequestParam String frequence,  @RequestParam String responsable,  RedirectAttributes redirectAttributes){
         try{
-            resultatsService.update_resultat(id, code, sous_composante, objectif, niveau, libelle);
+            resultatsService.update_resultat(id, codeInd, source, methode, frequence, responsable);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet indicateur est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -123,10 +112,10 @@ public class PamaretragesController {
     }
 
     @PostMapping("/indicateurs/ajout")
-    public String add_indicateur(@ModelAttribute Indicateurs indicateur, @RequestParam double c26,
-                                 @RequestParam double c28, @RequestParam double c30,  RedirectAttributes redirectAttributes){
+    public String add_indicateur(@ModelAttribute Indicateurs indicateur, @RequestParam double c26, @RequestParam double c27,
+                                 @RequestParam double c28, @RequestParam double c29, @RequestParam double c30,  RedirectAttributes redirectAttributes){
         try {
-            indicateursService.add_indicateur(indicateur, c26, c28, c30);
+            indicateursService.add_indicateur(indicateur, c26, c27, c28, c29, c30);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         }catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -141,17 +130,18 @@ public class PamaretragesController {
 
     @PostMapping("/indicateurs/modif")
     public String update_indicateur(@RequestParam long id, @RequestParam String code, @RequestParam String libelle,
-                                    @RequestParam String codeResult, @RequestParam String description, @RequestParam String source,
-                                    @RequestParam String frequence, @RequestParam double c26, @RequestParam double c28,
+                                    @RequestParam Results resultat, @RequestParam String description,
+                                     @RequestParam double c26, @RequestParam double c27, @RequestParam double c28, @RequestParam double c29,
                                     @RequestParam double c30, @RequestParam String old,  RedirectAttributes redirectAttributes) throws TransactionException{
         try {
-            indicateursService.update_indicateur(id, code, libelle, codeResult, description, source, frequence, c26, c28, c30, old);
+            indicateursService.update_indicateur(id, code, libelle, resultat, description, c26, c27, c28, c29, c30, old);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
         } catch (EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e) {
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
@@ -185,7 +175,7 @@ public class PamaretragesController {
     public List<Prestataires> prestataires(@RequestParam String type){
         List<Prestataires> prestataires = new ArrayList<>();
         switch (type){
-            case "CONSULTANCES" -> prestataires = prestatairesService.prestatairesConsultances();
+            case "CONSULTANCES" -> prestataires = prestatairesService.prestatairesConsultances(TypePrestataires.CONSULTANT_INDIVIDUEL);
             case "TRAVAUX" -> prestataires =  prestatairesService.prestatairesTravaux();
             case "FOURNITURES" ->prestataires =  prestatairesService.prestatairesFournitures();
         }
@@ -207,7 +197,7 @@ public class PamaretragesController {
     }
 
     @PostMapping("/prestataires/modif")
-    public String update_prestataire(@RequestParam  Long id, @RequestParam String reference, @RequestParam String type,
+    public String update_prestataire(@RequestParam  Long id, @RequestParam String reference, @RequestParam TypePrestataires type,
                                      @RequestParam String sigle, @RequestParam String prestataire, RedirectAttributes redirectAttributes) {
         try {
                 prestatairesService.update_prestataire(id, reference, type, sigle, prestataire);

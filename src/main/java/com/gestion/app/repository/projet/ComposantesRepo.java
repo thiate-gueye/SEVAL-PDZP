@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ComposantesRepo extends JpaRepository<Composantes,Long> {
+    Composantes findByCode(String code);
 }

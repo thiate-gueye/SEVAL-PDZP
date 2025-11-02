@@ -3,6 +3,7 @@ package com.gestion.app.service.projet;
 import com.gestion.app.model.projet.CiblesIndicateurs;
 import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.Resultats;
+import com.gestion.app.model.projet.Results;
 import com.gestion.app.repository.projet.CiblesIndicateursRepo;
 import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.projet.ResultatsRepo;
@@ -32,26 +33,19 @@ public class IndicateursService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_indicateur(Indicateurs indicateur, double c26, double c28, double c30){
-        Resultats resultat = resultatsRepo.findByCode(indicateur.getCodeResult());
-        if (resultat == null)
-            throw new EntityNotFoundException("Aucun indicateur trouvé avec le code : " + indicateur.getCodeResult());
-        indicateur.setResultat(resultat);
+    public void add_indicateur(Indicateurs indicateur, double c26, double c27, double c28, double c29, double c30){
         indicateur = indicateursRepo.save(indicateur);
         ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2026, c26));
+        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2027, c27));
         ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2028, c28));
+        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2029, c29));
         ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2030, c30));
 
         entityManager.flush();
     }
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_indicateur(long id, String code, String libelle, String codeResult, String description,
-                                   String source, String frequence, double c26, double c28, double c30, String old) {
-
-        Resultats resultat = resultatsRepo.findByCode(codeResult);
-        if (resultat == null) {
-            throw new EntityNotFoundException("Aucun résultat trouvé avec le code : " + codeResult);
-        }
+    public void update_indicateur(long id, String code, String libelle, Results resultat, String description,
+                                  double c26, double c27, double c28, double c29, double c30, String old) {
 
         Indicateurs indicateur = indicateursRepo.findByCode(old);
         if (indicateur == null) {
@@ -64,20 +58,28 @@ public class IndicateursService {
             ciblesIndicateur.setValeur(c26);
             ciblesIndicateursRepo.save(ciblesIndicateur);
         }
-        if (indicateur.getCiblesIndicateurs().get(1).getValeur() != c28) {
+        if (indicateur.getCiblesIndicateurs().get(1).getValeur() != c27) {
+            ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2027);
+            ciblesIndicateur.setValeur(c27);
+            ciblesIndicateursRepo.save(ciblesIndicateur);
+        }
+        if (indicateur.getCiblesIndicateurs().get(2).getValeur() != c28) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2028);
             ciblesIndicateur.setValeur(c28);
             ciblesIndicateursRepo.save(ciblesIndicateur);
         }
-        if (indicateur.getCiblesIndicateurs().get(2).getValeur() != c30) {
+        if (indicateur.getCiblesIndicateurs().get(3).getValeur() != c29) {
+            ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2029);
+            ciblesIndicateur.setValeur(c29);
+            ciblesIndicateursRepo.save(ciblesIndicateur);
+        }
+        if (indicateur.getCiblesIndicateurs().get(4).getValeur() != c30) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2030);
             ciblesIndicateur.setValeur(c30);
             ciblesIndicateursRepo.save(ciblesIndicateur);
         }
 
         indicateur.setResultat(resultat);
-        indicateur.setFrequence_suivi(frequence);
-        indicateur.setSource_verification(source);
         indicateur.setDescription(description);
         indicateur.setCode(code);
         indicateur.setLibelle(libelle);
@@ -93,6 +95,8 @@ public class IndicateursService {
         ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(0));
         ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(1));
         ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(2));
+        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(3));
+        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(4));
         indicateursRepo.delete(indicateur);
 
         entityManager.flush();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="fragments/layout :: head">
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -10,7 +10,7 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">📈 Les résultats du projet</h1>
+            <h1 class="h3">📊 Cadre de mesure des résultats du projet</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -77,31 +77,32 @@
                         <thead class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 100px;">Sous composante</th>
-                            <th>Objectif</th>
-                            <th>Niveau</th>
-                            <th style="min-width: 250px;">Libellé</th>
+                            <th style="min-width: 200px;">Indicateur</th>
+                            <th style="min-width: 150px;">Source données</th>
+                            <th style="min-width: 150px;">Méthode de collecte</th>
+                            <th style="min-width: 100px;">Fréquence</th>
+                            <th style="min-width: 100px;">Responsable</th>
                             <th>Action</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 100px;">Sous composante</th>
-                            <th>Objectif</th>
-                            <th>Niveau</th>
-                            <th style="min-width: 250px;">Libellé</th>
+                            <th style="min-width: 200px;">Indicateur</th>
+                            <th style="min-width: 150px;">Source données</th>
+                            <th style="min-width: 150px;">Méthode de collecte</th>
+                            <th style="min-width: 100px;">Fréquence</th>
+                            <th style="min-width: 100px;">Responsable</th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="resultat:${resultats}">
-                            <td class="flex-grow-1" th:text="${resultat.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${resultat.sousComposante.code}"></td>
-                            <td class="flex-grow-1" th:text="${resultat.objectif.code}"></td>
-                            <td>
-                                <span class="flex-grow-1" th:classappend="${resultat.getBadge()}" th:text="${resultat.niveau}"></span>
-                            </td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 250px;" th:text="${resultat.libelle}"></td>
+                            <td class="flex-grow-1" th:text="${resultat.indicateur.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${resultat.indicateur.libelle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${resultat.source}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${resultat.methode}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${resultat.frequence}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${resultat.responsable}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${resultat.id}">
@@ -117,7 +118,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(resultats)}">
-                            <td colspan="9" class="text-center">Aucun résultat disponible</td>
+                            <td colspan="7" class="text-center">Aucun résultat disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -130,33 +131,35 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le résultat</h5>
+                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le cadre de mesure</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Résultat : '+ ${resultat.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Cadre de mesure pour : '+ ${resultat.indicateur.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Code</td>
-                            <td th:text="${resultat.code}"></td>
+                            <td th:text="${resultat.indicateur.code}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Sous composante</td>
-                            <td th:text="${resultat.sousComposante.code+' : '+resultat.sousComposante.libelle}"></td>
+                            <td class="fw-bold col-md-4">Indicateur</td>
+                            <td th:text="${resultat.indicateur.libelle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Objectif</td>
-                            <td th:text="${resultat.objectif.code+' : '+resultat.objectif.libelle}"></td>
+                            <td class="fw-bold col-md-4">Source données</td>
+                            <td th:text="${resultat.source}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Niveau de résultat</td>
-                            <td>
-                                <span class="" th:classappend="${resultat.getBadge()}" th:text="${resultat.niveau}"></span>
-                            </td>
+                            <td class="fw-bold col-md-4">Méthode de collecte</td>
+                            <td th:text="${resultat.methode}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Libellé</td>
-                            <td th:text="${resultat.libelle}"></td>
+                            <td class="fw-bold col-md-4">Fréquence de la collecte</td>
+                            <td th:text="${resultat.frequence}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Responsable de la collecte</td>
+                            <td th:text="${resultat.responsable}"></td>
                         </tr>
                     </table>
                 </div>
@@ -171,7 +174,7 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du résultat '+${resultat.code}"></h5>
+                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du cadre de mesure pour '+${resultat.indicateur.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -179,49 +182,46 @@
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" name="code" required th:value="${resultat.code}" placeholder="Code">
-                                        <input name="id" hidden="hidden" readonly required th:value="${resultat.id}">
-                                        <label>Code <span style="color: red;">*</span></label>
+                                    <div class="form-floating mb-3">
+                                        <input  name="id" required readonly hidden="hidden" th:value="${resultat.id}">
+                                        <select class="form-select" name="codeInd" required>
+                                            <option th:value="${resultat.indicateur.code}" th:text="${resultat.indicateur.code+' : '+resultat.indicateur.libelle}"></option>
+                                            <option th:each="indicateur : ${indicateurs}"
+                                                    th:value="${indicateur.code}" th:text="${indicateur.code+' : '+indicateur.libelle}">
+                                            </option>
+                                        </select>
+                                        <label>Indicateur <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <select class="form-select" name="niveau" required>
-                                            <option th:value="${resultat.niveau}" th:text="${resultat.niveau}"></option>
-                                            <option value="PRODUIT" >PRODUIT</option>
-                                            <option value="EFFET" >EFFET</option>
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" name="frequence" required>
+                                            <option th:value="${resultat.frequence}" th:text="${resultat.frequence}"></option>
+                                            <option value="MENSUELLE">MENSUELLE</option>
+                                            <option value="TRIMESTRIELLE">TRIMESTRIELLE</option>
+                                            <option value="SEMESTRIELLE">SEMESTRIELLE</option>
+                                            <option value="ANNUELLE">ANNUELLE</option>
                                         </select>
-                                        <label>Niveau de résultat <span style="color: red;">*</span></label>
+                                        <label>Fréquence de la collecte <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" name="sous_composante" required>
-                                <option th:value="${resultat.sousComposante.code}" th:text="${resultat.sousComposante.code+' : '+resultat.sousComposante.libelle}"></option>
-                                <option th:each="sous_composante : ${sous_composantes}"
-                                        th:value="${sous_composante.code}" th:text="${sous_composante.code+' : '+sous_composante.libelle}">
-                                </option>
-                            </select>
-                            <label>Sous composante <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  name="source" required th:value="${resultat.source}" placeholder="Source de données">
+                            <label>Source de données<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" name="objectif" required>
-                                <option th:value="${resultat.objectif.code}" th:text="${resultat.objectif.code+' : '+resultat.objectif.libelle}"></option>
-                                <option th:each="objectif : ${objectifs}"
-                                        th:value="${objectif.code}" th:text="${objectif.code+' : '+objectif.libelle}">
-                                </option>
-                            </select>
-                            <label>Objectif <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  name="methode" required th:value="${resultat.methode}" placeholder="Méthode de collecte">
+                            <label>Méthode de collecte<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="libelle" required th:value="${resultat.libelle}" placeholder="Libellé">
-                            <label>Libellé du résultat <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  name="responsable" required th:value="${resultat.responsable}" placeholder="Responsable de la collecte">
+                            <label>Responsable de la collecte<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
@@ -238,7 +238,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du résultat '+${resultat.code}"></h5>
+                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du cadre de mesure pour '+${resultat.indicateur.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -274,45 +274,43 @@
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
-                                        <label for="code">Code <span style="color: red;">*</span></label>
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" th:field="*{codeInd}" required>
+                                            <option th:each="indicateur : ${indicateurs}"
+                                                    th:value="${indicateur.code}" th:text="${indicateur.code+' : '+indicateur.libelle}">
+                                            </option>
+                                        </select>
+                                        <label>Indicateur <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <select class="form-select" th:field="*{niveau}" required>
-                                            <option value="PRODUIT">PRODUIT</option>
-                                            <option value="EFFET">EFFET</option>
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" th:field="*{frequence}" required>
+                                            <option value="MENSUELLE">MENSUELLE</option>
+                                            <option value="TRIMESTRIELLE">TRIMESTRIELLE</option>
+                                            <option value="SEMESTRIELLE">SEMESTRIELLE</option>
+                                            <option value="ANNUELLE">ANNUELLE</option>
                                         </select>
-                                        <label>Niveau de résultat <span style="color: red;">*</span></label>
+                                        <label>Fréquence de la collecte <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{codeSC}" required>
-                                <option th:each="sous_composante : ${sous_composantes}"
-                                        th:value="${sous_composante.code}" th:text="${sous_composante.code+' : '+sous_composante.libelle}">
-                                </option>
-                            </select>
-                            <label>Sous composante <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  th:field="*{source}" required placeholder="Source de données">
+                            <label>Source de données<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{codeObj}" required>
-                                <option th:each="objectif : ${objectifs}"
-                                        th:value="${objectif.code}" th:text="${objectif.code+' : '+objectif.libelle}">
-                                </option>
-                            </select>
-                            <label>Objectif <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  th:field="*{methode}" required placeholder="Méthode de collecte">
+                            <label>Méthode de collecte<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="libelle" th:field="*{libelle}" placeholder="Libellé">
-                            <label for="libelle">Libellé du résultat <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control"  th:field="*{responsable}" required placeholder="Responsable de la collecte">
+                            <label>Responsable de la collecte<span style="color: red;">*</span></label>
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">

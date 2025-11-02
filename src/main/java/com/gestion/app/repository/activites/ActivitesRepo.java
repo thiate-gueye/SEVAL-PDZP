@@ -10,7 +10,5 @@ import java.util.List;
 @Repository
 public interface ActivitesRepo extends JpaRepository<Activites, Long> {
 
-    List<Activites> findActivitesByType(TypeActivites type);
-
     Activites findByCode(String code);
 }

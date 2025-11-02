@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3"> 🛠️ Plan de travail et de budget annuel du projet</h1>
+            <div class="d-flex gap-2">
+                <!-- Export buttons -->
+                <div class="dropdown">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>
+                        Exporter
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
+                                <i class="fas fa-file-excel me-1"></i> Excel
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
+                                <i class="fas fa-file-word me-1"></i> Word
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
+                                <i class="fas fa-file-csv me-1"></i> CSV
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Add new -->
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addPTBAModal"> <i class="fas fa-plus me-1"></i> Ajouter une activité</a>
+            </div>
+        </div>
+
+        <!-- Toast Succès -->
+        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-check-double"></i>
+                </div>
+                <div class="message text-center" th:text="${successMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Toast Danger -->
+        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card dashboard-card">
+            <div class="card-body pt-5 pb-5">
+                <div class="accordion" id="activitiesAccordion">
+                    <span th:each="activity, iterStat : ${ptbaList}">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" th:id="'heading' + ${activity.id}">
+                                <button class="accordion-button collapsed" type="button"
+                                        data-bs-toggle="collapse"
+                                        th:attr="data-bs-target='#collapse' + ${activity.id}"
+                                        aria-expanded="false">
+                                    <i class="fas fa-folder me-2"></i> <span th:text="${'Activité '+activity.activite.code+' : '+activity.activite.libelle}"></span>
+                                </button>
+                            </h2>
+                            <div th:id="'collapse' + ${activity.id}" class="accordion-collapse collapse"
+                                 th:attr="data-bs-parent='#activitiesAccordion'">
+                                <div class="accordion-body">
+                                    <div class="activity-description" th:if="${activity.description}">
+                                        <strong>Description : </strong> <span th:text="${activity.description}"></span>
+                                    </div>
+                                    <div class="activity-description d-inline-flex gap-5">
+                                        <div>
+                                            <strong>Budget : </strong> <span th:text="${activity.formatNumber()+' XOF'}"></span>
+                                        </div>
+                                        <div>
+                                            <strong>Financements : </strong> <span th:text="${activity.financements}"></span>
+                                        </div>
+                                        <div>
+                                            <strong>Parties associées : </strong> <span th:text="${activity.partiesAssocies}"></span>
+                                        </div>
+                                    </div>
+                                    <div class="">
+                                        <div class="d-inline-flex gap-5 mb-3 mt-3">
+                                            <div style="cursor: pointer" th:onclick="'addSubActivity(' + ${activity.id} + ')'">
+                                                <i class="fab btn-circle text-primary fa-plus fa-lg" title="Ajouter une sous-activité"></i> <strong>Ajouter une sous-activité</strong>
+                                            </div>
+                                            <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#updatePTBA'+${activity.id}">
+                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i> <strong>Modifier l'activité</strong>
+                                            </div>
+                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#deletePTBA'+${activity.id}">
+                                                <i class="fas btn-circle text-danger fa-trash fa-lg" title="Suppression"></i> <strong>Supprimer l'activité</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr class="my-2" th:if="${activity.description}">
+                                    <h5 class="mb-3"><i class="fas fa-list-ul"></i> Sous-activités</h5>
+                                    <!-- th:if="${!activity.subActivities.isEmpty()}" -->
+                                    <div>
+                                        <!-- th:each="subActivity : ${activity.subActivities}" -->
+                                        <div class="sub-activity-card" >
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th >Sous-activité</th>
+                                                        <th>Budget</th>
+                                                        <th>Financement</th>
+                                                        <th>Responsable</th>
+                                                        <th>Nombre de jour</th>
+                                                        <th>Date de début</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="flex-grow-1">
+                                                            <i class="fas fa-circle-check me-2"></i>
+                                                            <span>Sous-activité 1.1</span>
+                                                        </td>
+                                                        <td class="flex-grow-1">
+                                                            <span>1 000 000</span>
+                                                        </td>
+                                                        <td class="flex-grow-1" >
+                                                            <span>BAD</span>
+                                                        </td>
+                                                        <td class="flex-grow-1" >
+                                                            <span>Techniciens</span>
+                                                        </td>
+                                                        <td class="flex-grow-1" >
+                                                            <span>120j</span>
+                                                        </td>
+                                                        <td class="flex-grow-1" >
+                                                            <span>01/01/2026</span>
+                                                        </td>
+                                                        <td class="flew-grow-1">
+                                                            <div class="flex-grow-1 sub-activity-actions">
+                                                                <div class="align-middle text-center">
+                                                                    <div class="d-inline-flex gap-3">
+                                                                        <div style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#infoSousActivite">
+                                                                            <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                                                        </div>
+                                                                        <div style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#updateSousActivite">
+                                                                            <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                                                        </div>
+                                                                        <div style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#deleteSousActivite">
+                                                                            <i class="fas btn-circle text-danger fa-trash fa-lg" title="Suppression"></i>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <!-- th:if="${activity.subActivities.isEmpty()}" -->
+                                    <div th:if="${ptbaList.isEmpty()}" class="text-center py-4">
+                                        <i class="fas fa-inbox" style="font-size: 2rem; color: #dee2e6;"></i>
+                                        <p class="text-muted mt-2">Aucune sous-activité pour cette activité</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </span>
+                </div>
+                <div th:if="${ptbaList.isEmpty()}" class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>Aucune activité</h3>
+                    <p>Commencez par créer votre première activité</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- add sub activity modal -->
+    <div class="modal fade" id="addSubActivityModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus"></i> Ajouter une sous-activité</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addSubActivityForm" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="subActivityName" class="form-label">Nom de la sous-activité *</label>
+                            <input type="text" class="form-control" id="subActivityName" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subActivityDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="subActivityDescription" name="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-add">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- update sub activity modal -->
+    <div class="modal fade" id="updateSousActivite" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-pencil"></i> Modifier la Sous-activité</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editSubActivityForm" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="editSubActivityName" class="form-label">Nom de la sous-activité *</label>
+                            <input type="text" class="form-control" id="editSubActivityName" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editSubActivityDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="editSubActivityDescription" name="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-add">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- delete sub activity modal -->
+    <div class="modal fade" id="deleteSousActivite"  aria-labelledby="deleteSousActiviteLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5"  id="deleteSousActiviteLabel">Suppression de la sous-activité</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form class="text-center" action="#" method="post">
+                        <input hidden name="id" value="id"/>
+                        <div class="h5 text-danger fw-bold">Confirmation</div>
+                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
+                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        </div>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-between'>
+                                <button class='btn btn-add' type='submit'>Supprimer</button>
+                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- add activity modal -->
+    <div class="modal fade" id="addPTBAModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Ajouter une Activité</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/ptba/ajout}" method="post" th:object="${ptba}">
+
+                    <div class="form-floating mb-3">
+                        <select class="form-select" th:field="*{codeActivite}" required>
+                            <option th:each="activite : ${activites}"
+                                    th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
+                            </option>
+                        </select>
+                        <label>Activité <span style="color: red;">*</span></label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" required id="description" th:field="*{description}" placeholder="Description">
+                        <label for="description">Description <span style="color: red;">*</span></label>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required id="budget" th:field="*{montant}" placeholder="Budget">
+                                    <label for="budget">Budget <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" required id="partiesAssocies" th:field="*{partiesAssocies}" placeholder="Parties associées">
+                                    <label for="partiesAssocies">Parties associées <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <select required name="bailleurs[]" id="bailleurs" multiple>
+                            <option th:each="bailleur : ${T(com.gestion.app.model.activites.Bailleurs).values()}"
+                                    th:value="${bailleur}" th:text="${bailleur}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                        <button type="submit" class="btn btn-add">Enregistrer</button>
+                        <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- update activity modal -->
+    <div class="modal fade" th:each="activity, iterStat : ${ptbaList}" th:id="'updatePTBA'+${activity.id}" aria-labelledby="editLabel" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-pencil"></i> Modifier de l'activité</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/ptba/modif}" method="post">
+                        <div class="form-floating mb-3">
+                            <input name="id" th:value="${activity.id}" readonly hidden="hidden">
+                            <select class="form-select" name="codeActivite" required>
+                                <option th:value="${activity.activite.code}" th:text="${activity.activite.code+' : '+activity.activite.libelle}"></option>
+                                <option th:each="activite : ${activites}"
+                                        th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
+                                </option>
+                            </select>
+                            <label>Activité <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" required name="description" th:value="${activity.description}" placeholder="Description">
+                            <label>Description <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required name="budget" th:value="${activity.montant}" placeholder="Budget">
+                                        <label>Budget <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required name="partiesAssocies" th:value="${activity.partiesAssocies}" placeholder="Parties associées">
+                                        <label>Parties associées <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select required name="bailleurs[]" th:id="${'select_'+activity.id}" multiple>
+                                <option th:each="bailleur : ${activity.financements}"
+                                        th:value="${bailleur}" th:text="${bailleur}" selected>
+                                </option>
+                                <option th:each="bailleur : ${T(com.gestion.app.model.activites.Bailleurs).values()}"
+                                        th:value="${bailleur}" th:text="${bailleur}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- delete activity modal -->
+    <div class="modal fade" th:each="activity, iterStat : ${ptbaList}" th:id="'deletePTBA'+${activity.id}"  aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression de l’activité '+${activity.activite.code}+' du PTBA'"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form class="text-center" th:action="@{/ptba/suppression}" method="post">
+                        <input hidden name="id" th:value="${activity.id}"/>
+                        <div class="h5 text-danger fw-bold">Confirmation</div>
+                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
+                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        </div>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-between'>
+                                <button class='btn btn-add' type='submit'>Supprimer</button>
+                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+<script th:src="@{/js/datatables.js}"></script>
+<script>
+    var tagSelector = new MultiSelectTag('bailleurs', {
+        placeholder: 'Sélectionnez les sources de financement :'
+    });
+
+    const selectTags = document.querySelectorAll("select[id^='select_']");
+    selectTags.forEach(select => {
+        new MultiSelectTag(select.id, {
+            placeholder: 'Sélectionnez les sources de financement :'
+        });
+    });
+</script>
+</body>
+</html>

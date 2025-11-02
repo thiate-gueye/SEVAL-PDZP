@@ -1,10 +1,7 @@
 package com.gestion.app.controller;
 
 import com.gestion.app.model.activites.*;
-import com.gestion.app.model.projet.Indicateurs;
-import com.gestion.app.model.projet.Prestataires;
-import com.gestion.app.model.projet.SousComposantes;
-import com.gestion.app.model.projet.ZonesInterventions;
+import com.gestion.app.model.projet.*;
 import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.projet.IndicateursService;
@@ -36,6 +33,7 @@ public class ActivitesController {
     @GetMapping("/activites")
     public String activites(Model modal){
         List<Activites> activites = activitesService.activites();
+        List<Composantes> composantes = structureService.composantes();
         List<SousComposantes> sous_composantes = structureService.sous_composantes();
         List<Indicateurs> indicateurs = indicateursService.indicateurs();
         Activites activite = new Activites();
@@ -43,6 +41,7 @@ public class ActivitesController {
         modal.addAttribute("activite", activite);
         modal.addAttribute("activites", activites);
         modal.addAttribute("indicateurs", indicateurs);
+        modal.addAttribute("composantes", composantes);
         modal.addAttribute("sous_composantes", sous_composantes);
 
 
@@ -67,11 +66,11 @@ public class ActivitesController {
     }
 
     @PostMapping("/activites/modif")
-    public String update_activite(@RequestParam Long id, @RequestParam String code, @RequestParam String sous_composante,
-                                  @RequestParam TypeActivites type, @RequestParam String libelle, RedirectAttributes redirectAttributes,
+    public String update_activite(@RequestParam Long id, @RequestParam String code, @RequestParam(required = false) String sous_composante,
+                                  @RequestParam String codeComp, @RequestParam String libelle, RedirectAttributes redirectAttributes,
                                   @RequestParam(value = "indicateurList[]", required = false) List<String> indicateurList){
         try{
-            activitesService.update_activite(id, code, sous_composante, type, libelle, indicateurList);
+            activitesService.update_activite(id, code, sous_composante, codeComp, libelle, indicateurList);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -102,7 +101,7 @@ public class ActivitesController {
         Marches marche = new Marches();
         List<Marches> marches = marchesService.marches();
         List<ZonesInterventions> zones = zonesService.zonesTrie();
-        List<Activites> activites = activitesService.activitesByType(TypeActivites.MARCHE);
+        List<Activites> activites = activitesService.activites();
         List<Prestataires> prestataires = prestatairesService.prestataires();
 
         modal.addAttribute("zones", zones);

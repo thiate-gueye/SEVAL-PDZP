@@ -3,11 +3,13 @@ package com.gestion.app.service.activites;
 import com.gestion.app.model.activites.Activites;
 import com.gestion.app.model.activites.ActivitesIndicateurs;
 import com.gestion.app.model.activites.TypeActivites;
+import com.gestion.app.model.projet.Composantes;
 import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.IndicateursDTO;
 import com.gestion.app.model.projet.SousComposantes;
 import com.gestion.app.repository.activites.ActivitesIndicateursRepo;
 import com.gestion.app.repository.activites.ActivitesRepo;
+import com.gestion.app.repository.projet.ComposantesRepo;
 import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.projet.SousComposantesRepo;
 import jakarta.persistence.EntityManager;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
 @Service
 public class ActivitesService {
     @Autowired private ActivitesRepo activitesRepo;
+    @Autowired private ComposantesRepo composantesRepo;
     @Autowired private SousComposantesRepo sousComposantesRepo;
     @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private ActivitesIndicateursRepo activitesIndicateursRepo;
@@ -39,17 +42,20 @@ public class ActivitesService {
         return activites;
     }
 
-    public List<Activites> activitesByType(TypeActivites type){
-        return activitesRepo.findActivitesByType(type);
-    }
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_activite(Activites activite, List<String> indicateurList){
-        SousComposantes sousComposante = sousComposantesRepo.findByCode(activite.getCodeSC());
-        if(sousComposante == null)
-            throw new EntityNotFoundException("Aucune sous composante trouvée avec le code : " + activite.getCodeSC());
+        Composantes composante = composantesRepo.findByCode(activite.getCodeComp());
+        if(composante == null)
+            throw new EntityNotFoundException("Aucune composante trouvée avec le code : " + activite.getCodeComp());
+        activite.setComposante(composante);
 
-        activite.setSousComposante(sousComposante);
+        if(activite.getCodeSC() != null && !activite.getCodeSC().equals("")){
+            SousComposantes sousComposante = sousComposantesRepo.findByCode(activite.getCodeSC());
+            if(sousComposante == null)
+                throw new EntityNotFoundException("Aucune sous composante trouvée avec le code : " + activite.getCodeSC());
+            activite.setSousComposante(sousComposante);
+        }
+
         activitesRepo.save(activite);
         Indicateurs ind;
         ActivitesIndicateurs actInd;
@@ -66,17 +72,23 @@ public class ActivitesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_activite(Long id, String code, String sous_composante, TypeActivites type, String libelle,
+    public void update_activite(Long id, String code, String sous_composante, String codeComp, String libelle,
     List<String> indicateurList){
-       SousComposantes sousComposante = sousComposantesRepo.findByCode(sous_composante);
-        if(sousComposante == null)
-            throw new EntityNotFoundException("Aucune sous composante trouvée avec le code : " + sous_composante);
-
         Activites activite = new Activites();
+        Composantes composante = composantesRepo.findByCode(codeComp);
+        if(composante == null)
+            throw new EntityNotFoundException("Aucune composante trouvée avec le code : " + codeComp);
+        activite.setComposante(composante);
+
+        if(sous_composante != null && !sous_composante.equals("")){
+            SousComposantes sousComposante = sousComposantesRepo.findByCode(sous_composante);
+            if(sousComposante == null)
+                throw new EntityNotFoundException("Aucune sous-composante trouvée avec le code : " + sous_composante);
+            activite.setSousComposante(sousComposante);
+        }
+
         activite.setId(id);
         activite.setCode(code);
-        activite.setSousComposante(sousComposante);
-        activite.setType(type);
         activite.setLibelle(libelle);
         activitesRepo.save(activite);
         changeIndicateursActivites(activite, indicateurList);

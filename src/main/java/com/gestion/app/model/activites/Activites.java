@@ -1,5 +1,6 @@
 package com.gestion.app.model.activites;
 
+import com.gestion.app.model.projet.Composantes;
 import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.IndicateursDTO;
 import com.gestion.app.model.projet.SousComposantes;
@@ -18,19 +19,14 @@ public class Activites {
     @Column(name = "code", unique = true)
     private String code;
     @ManyToOne
+    private Composantes Composante;
+    @Transient
+    private String codeComp;
+    @ManyToOne
     private SousComposantes sousComposante;
     @Transient
     private String codeSC;
-    private TypeActivites type;
     private String libelle;
     @Transient
     private List<IndicateursDTO> indicateurs;
-    public String getBadge(){
-        if(this.type.equals(TypeActivites.MARCHE))
-            return "badge badge-marche";
-        else if (this.type.equals(TypeActivites.FORMATION))
-            return "badge badge-formation";
-        else
-            return "badge";
-    }
 }

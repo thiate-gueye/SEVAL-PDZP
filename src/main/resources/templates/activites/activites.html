@@ -77,28 +77,33 @@
                         <thead class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th>Sous composante</th>
-                            <th>Type d'activité</th>
-                            <th style="min-width: 260px;">Libellé</th>
+                            <th>Composante</th>
+                            <th>Sous-composante</th>
+                            <th style="min-width: 250px;">Libellé de l'activité</th>
+                            <th style="min-width: 100px;">Indicateurs rattachés</th>
                             <th>Action</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th>Sous composante</th>
-                            <th>Type d'activité</th>
-                            <th style="min-width: 260px;">Libellé</th>
+                            <th>Composante</th>
+                            <th>Sous-composante</th>
+                            <th style="min-width: 250px;">Libellé activité</th>
+                            <th style="min-width: 100px;">Indicateurs rattachés</th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="activite : ${activites}">
                             <td class="flex-grow-1" th:text="${activite.code}"></td>
-                            <td class="flex-grow-1" th:text="${activite.sousComposante.code}"></td>
-                            <td>
-                                <span class="flex-grow-1" th:classappend="${activite.getBadge()}" th:text="${activite.type}"></span>
-                            </td>
+                            <td class="flex-grow-1" th:text="${'Composante '+activite.composante.code}"></td>
+                            <td class="flex-grow-1" th:text="${activite.sousComposante != null ? 'Sous-composante '+activite.sousComposante.code : ''}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 260px;" th:text="${activite.libelle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;">
+                                <span th:each="indicateur:${activite.indicateurs}">
+                                    <span th:text="${indicateur.code}+'; '"></span>
+                                </span>
+                            </td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${activite.id}">
@@ -138,21 +143,19 @@
                             <td th:text="${activite.code}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Sous composante</td>
-                            <td th:text="${activite.sousComposante.code+' : '+activite.sousComposante.libelle}"></td>
+                            <td class="fw-bold col-md-4">Composante</td>
+                            <td th:text="${activite.composante.code+' : '+activite.composante.libelle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Type d'activité</td>
-                            <td>
-                                <span class="" th:classappend="${activite.getBadge()}" th:text="${activite.type}"></span>
-                            </td>
+                            <td class="fw-bold col-md-4">Sous-composante</td>
+                            <td th:text="${activite.sousComposante != null ? activite.sousComposante.code+' : '+activite.sousComposante.libelle : ''}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Libellé</td>
+                            <td class="fw-bold col-md-4">Libellé de l'activité</td>
                             <td th:text="${activite.libelle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Indicateurs ratachés</td>
+                            <td class="fw-bold col-md-4">Indicateurs rattachés</td>
                             <td>
                                 <span th:each="indicateur:${activite.indicateurs}">
                                     <p th:text="${indicateur.code}+' : '+${indicateur.libelle}"></p>
@@ -177,38 +180,31 @@
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/activites/activites/modif}" method="post">
-                        <div class="mb-3">
-                            <div class="row mb-2">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" name="code" required th:value="${activite.code}" placeholder="Code">
-                                        <input name="id" hidden="hidden" readonly required th:value="${activite.id}">
-                                        <label>Code <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <select class="form-select" name="type" required>
-                                            <option th:value="${activite.type}" th:text="${activite.type}"></option>
-                                            <option th:each="type : ${T(com.gestion.app.model.activites.TypeActivites).values()}"
-                                                    th:value="${type}" th:text="${type}">
-                                            </option>
-                                        </select>
-                                        <label>Type d'activité <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="code" required th:value="${activite.code}" placeholder="Code">
+                            <input name="id" hidden="hidden" readonly required th:value="${activite.id}">
+                            <label>Code <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" name="sous_composante" required>
-                                <option th:value="${activite.sousComposante.code}" th:text="${activite.sousComposante.code+' : '+activite.sousComposante.libelle}"></option>
+                            <select class="form-select" name="codeComp" required>
+                                <option th:value="${activite.composante.code}" th:text="${'Composante '+activite.composante.code+' : '+activite.composante.libelle}"></option>
+                                <option th:each="composante : ${composantes}"
+                                        th:value="${composante.code}" th:text="${composante.code+' : '+composante.libelle}">
+                                </option>
+                            </select>
+                            <label>Composante <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" name="sous_composante">
+                                <option th:value="${activite.sousComposante != null ? activite.sousComposante.code : ''}" th:text="${activite.sousComposante != null ? activite.sousComposante.code+' : '+activite.sousComposante.libelle : ''}"></option>
+                                <option value=""></option>
                                 <option th:each="sous_composante : ${sous_composantes}"
                                         th:value="${sous_composante.code}" th:text="${sous_composante.code+' : '+sous_composante.libelle}">
                                 </option>
                             </select>
-                            <label>Sous composante <span style="color: red;">*</span></label>
+                            <label>Sous-composante <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -274,35 +270,28 @@
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/activites/activites/ajout}" method="post" th:object="${activite}">
-                        <div class="mb-3">
-                            <div class="row mb-2">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
-                                        <label for="code">Code <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <select class="form-select" th:field="*{type}" required>
-                                            <option th:each="type : ${T(com.gestion.app.model.activites.TypeActivites).values()}"
-                                                    th:value="${type}" th:text="${type}">
-                                            </option>
-                                        </select>
-                                        <label>Type d'activité <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
+                            <label for="code">Code <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{codeSC}" required>
+                            <select class="form-select" th:field="*{codeComp}" required>
+                                <option th:each="composante : ${composantes}"
+                                        th:value="${composante.code}" th:text="${'Composante '+composante.code+' : '+composante.libelle}">
+                                </option>
+                            </select>
+                            <label>Sous composante <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{codeSC}">
+                                <option value=""></option>
                                 <option th:each="sous_composante : ${sous_composantes}"
                                         th:value="${sous_composante.code}" th:text="${sous_composante.code+' : '+sous_composante.libelle}">
                                 </option>
                             </select>
-                            <label>Sous composante <span style="color: red;">*</span></label>
+                            <label>Sous-composante <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">

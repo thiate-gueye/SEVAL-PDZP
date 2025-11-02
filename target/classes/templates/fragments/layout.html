@@ -4,7 +4,7 @@
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SERVAL PDZP</title>
+    <title>SPS-PDZP</title>
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
@@ -20,9 +20,9 @@
     <header th:fragment="header">
         <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
             <div class="container-fluid">
-                <a class="navbar-brand" th:href="@{/}">
+                <a class="navbar-brand" th:href="@{/dashboard}">
                     <i class="fas fa-chart-line me-2"></i>
-                    <span th:text="#{app.title}">Gestion Des Activités</span>
+                    <span th:text="#{app.title}">SPS-PDZP</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,34 +39,27 @@
 
                         <!-- PROJET -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="structureProjetDropdown" role="button"
+                            <a class="nav-link dropdown-toggle mr-2" href="#" id="structureProjetDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-project-diagram me-1"></i>
                                 <span th:text="#{menu.struct}"></span>
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="structureProjetDropdown">
                                 <li><a class="dropdown-item" th:href="@{/params/composantes}">🧩 Composantes</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/sous-composantes}">🧩 Sous composantes</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/objectifs}">🎯 Objectifs</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/resultats}">📈 Résultats</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/indicateurs}">📊 Indicateurs</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/sous-composantes}">🧩 Sous-composantes</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/indicateurs}">📈 Cadre de résultats</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/resultats}">📊 Cadre de mesure</a></li>
+                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Prestataires</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Partenaires d’exécution</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/zones}">🌍 Zones d'intervention</a></li>
                             </ul>
                         </li>
 
-                        <!-- ACTIVITÉS -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="activitesDropdown" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-tasks me-1"></i>
-                                <span>Activités</span>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/ptba/}" role="button">
+                                <i class="fas fa-solid fa-calendar-check me-1"></i><span>PTBA</span>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="activitesDropdown">
-                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
-                                <li><a class="dropdown-item" th:href="@{/activites/marches}">🤝 Marchés</a></li>
-                            </ul>
                         </li>
 
                         <!-- PLANNINGS -->
@@ -225,7 +218,7 @@
     <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
         <div class="container text-center">
             <span class="text-muted">
-               <i class="fw-bold">Copyright &copy; 2025 - Gestion Des Activités - PDZP/PNDL</i>
+               <i class="fw-bold">Copyright &copy; 2025 - SPS - PDZP/PNDL</i>
             </span>
         </div>
         

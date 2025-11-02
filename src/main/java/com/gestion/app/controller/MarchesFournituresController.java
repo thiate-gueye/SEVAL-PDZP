@@ -6,6 +6,7 @@ import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.suivis.SuiviMarchesFournitures;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesFournituresService;
 import jakarta.persistence.EntityNotFoundException;
@@ -80,6 +81,18 @@ public class MarchesFournituresController {
         }
 
         return "redirect:/marches/fournitures/planning";
+    }
+
+    @GetMapping("/execution")
+    public String suivi(Model model){
+        SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
+        List<SuiviMarchesFournitures> suivis = marchesFournituresService.suiviMarchesFournitures();
+        List<PlanifMarchesFournitures> plannings = marchesFournituresService.planifMarchesFournitures();
+
+        model.addAttribute("suivi", suivi);
+        model.addAttribute("suivis", suivis);
+        model.addAttribute("plannings", plannings);
+        return "marches/fournitures/execution";
     }
 
 }

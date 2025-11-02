@@ -4,8 +4,10 @@ import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.suivis.SuiviMarchesFournitures;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.planifications.PlanifMarchesFournituresRepo;
+import com.gestion.app.repository.suivis.SuiviMarchesFournituresRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
@@ -21,6 +23,7 @@ import java.util.List;
 @Service
 public class MarchesFournituresService {
     @Autowired private PlanifMarchesFournituresRepo planningRepo;
+    @Autowired private SuiviMarchesFournituresRepo suiviRepo;
     @Autowired private MarchesRepo marchesRepo;
     @PersistenceContext private EntityManager entityManager;
 
@@ -86,4 +89,11 @@ public class MarchesFournituresService {
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
     }
+
+    public List<SuiviMarchesFournitures> suiviMarchesFournitures(){
+        return suiviRepo.findAll(
+                Sort.by(Sort.Direction.DESC, "id")
+        );
+    }
+
 }

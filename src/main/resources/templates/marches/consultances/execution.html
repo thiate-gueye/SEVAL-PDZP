@@ -82,6 +82,10 @@
                             <th style="min-width: 120px;">Date note méthodologique</th>
                             <th style="min-width: 120px;">Date rapport provisoire</th>
                             <th style="min-width: 120px;">Date rapport définitive</th>
+                            <th>Année</th>
+                            <th>Mois</th>
+                            <th style="min-width: 130px;">Taux d'exécution</th>
+                            <th style="min-width: 100px;">Date de suivi</th>
                             <th style="min-width: 140px;">Commentaire</th>
                             <th>Action</th>
                         </tr>
@@ -94,35 +98,43 @@
                             <th style="min-width: 120px;">Date note méthodologique</th>
                             <th style="min-width: 120px;">Date rapport provisoire</th>
                             <th style="min-width: 120px;">Date rapport définitive</th>
+                            <th>Année</th>
+                            <th>Mois</th>
+                            <th style="min-width: 130px;">Taux d'exécution</th>
+                            <th style="min-width: 100px;">Date de suivi</th>
                             <th style="min-width: 140px;">Commentaire</th>
                         </tr>
                         </tfoot>
                         <tbody>
-                        <tr class="text-dark" th:each="marcheConsultance : ${marchesConsultances}">
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${marcheConsultance.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${marcheConsultance.marche.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.dpd, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.dnm, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.drp, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.drd, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${marcheConsultance.commentaire}"></td>
+                        <tr class="text-dark" th:each="suivi : ${suivis}">
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.planning.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.dd, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.dnm, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.drp, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.drd, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1" th:text="${suivi.annee}"></td>
+                            <td class="flex-grow-1" th:text="${suivi.mois}"></td>
+                            <td class="flex-grow-1" th:text="${suivi.tauxExecution}"></td>
+                            <td class="flex-grow-1" th:text="${#temporals.format(suivi.dateSuivi, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.commentaire}"></td>
 
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${marcheConsultance.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheConsultance.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheConsultance.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${suivi.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(marchesConsultances)}">
-                            <td colspan="8" class="text-center">Aucun suivi disponible</td>
+                        <tr th:if="${#lists.isEmpty(suivis)}">
+                            <td colspan="12" class="text-center">Aucun suivi disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -131,7 +143,7 @@
         </div>
     </div>
     <!-- info Modal -->
-    <div class="modal fade" th:each="marcheConsultance : ${marchesConsultances}" th:id="'info'+${marcheConsultance.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'info'+${suivi.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -139,35 +151,51 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Planning : '+ ${marcheConsultance.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Planning : '+ ${suivi.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Code</td>
-                            <td th:text="${marcheConsultance.code}"></td>
+                            <td th:text="${suivi.code}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Planning</td>
-                            <td th:text="${marcheConsultance.marche.code+' : '+marcheConsultance.marche.designation}"></td>
+                            <td th:text="${suivi.planning.code+' : '+suivi.planning.marche.designation}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date réelle de démarrage</td>
-                            <td th:text="${marcheConsultance.dpd}"></td>
+                            <td th:text="${#temporals.format(suivi.dd, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date réelle de reception du ROM</td>
-                            <td th:text="${marcheConsultance.dnm}"></td>
+                            <td th:text="${#temporals.format(suivi.dnm, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date réelle de réception provisoire</td>
-                            <td th:text="${marcheConsultance.drp}"></td>
+                            <td th:text="${#temporals.format(suivi.drp, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date réelle de réception définitive</td>
-                            <td th:text="${marcheConsultance.drd}"></td>
+                            <td th:text="${#temporals.format(suivi.drd, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Année</td>
+                            <td th:text="${suivi.annee}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Mois</td>
+                            <td th:text="${suivi.mois}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Taux d'exécution</td>
+                            <td th:text="${suivi.tauxExecution}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Date de suivi</td>
+                            <td th:text="${#temporals.format(suivi.dateSuivi, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commentaire</td>
-                            <td th:text="${marcheConsultance.commentaire}"></td>
+                            <td th:text="${suivi.commentaire}"></td>
                         </tr>
                     </table>
                 </div>
@@ -178,38 +206,36 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade" th:each="marcheConsultance : ${marchesConsultances}" th:id="'update'+${marcheConsultance.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du planning '+${marcheConsultance.code}"></h5>
+                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du planning '+${suivi.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/marches/consultances/planning/modif}" method="post">
-
+                    <form th:action="@{/marches/consultances/execution/modif}" method="post">
                         <div class="form-floating mb-3">
-                            <select class="form-select" name="codeMarche"  required>
-                                <option th:value="${marcheConsultance.marche.code}" th:text="${marcheConsultance.marche.designation}"></option>
-                                <option th:each="marche : ${marches}"
-                                        th:value="${marche.code}" th:text="${marche.designation}">
-                                </option>
+                            <select class="form-select" name="codePlanning" required>
+                                <option th:value="${suivi.codePlanning}" th:text="${suivi.planning.code+' : '+suivi.planning.marche.designation}"></option>
+                                <option th:each="planning : ${plannings}" th:value="${planning.code}" th:text="${planning.code+' : '+planning.marche.designation}"></option>
                             </select>
-                            <label>Marché <span style="color: red;">*</span></label>
+                            <label>Planning <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control"  name="dpd" required th:value="${marcheConsultance.dpd}" placeholder="Date de démarrage">
+                                        <input name="id" required th:value="${suivi.id}" readonly hidden="hidden">
+                                        <input type="date" class="form-control"  name="dd" required th:value="${suivi.dd}" placeholder="Date de démarrage">
                                         <label>Date de démarrage <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control"  name="dnm" th:value="${marcheConsultance.dnm}" placeholder="Date note méthodologique">
+                                        <input type="date" class="form-control"  name="dnm" th:value="${suivi.dnm}" placeholder="Date note méthodologique">
                                         <label>Date note méthodologique</label>
                                     </div>
                                 </div>
@@ -220,14 +246,14 @@
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control"  name="drp" th:value="${marcheConsultance.drp}" placeholder="Date rapport provisoire">
+                                        <input type="date" class="form-control"  name="drp" th:value="${suivi.drp}" placeholder="Date rapport provisoire">
                                         <label>Date rapport provisoire</label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control"  name="drd" th:value="${marcheConsultance.drd}" placeholder="Date rapport définitive">
+                                        <input type="date" class="form-control"  name="drd" th:value="${suivi.drd}" placeholder="Date rapport définitive">
                                         <label>Date rapport définitive</label>
                                     </div>
                                 </div>
@@ -235,7 +261,7 @@
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" name="commentaire" th:value="${marcheConsultance.commentaire}" placeholder="Commentaire">
+                            <input type="text" class="form-control" name="commentaire" th:value="${suivi.commentaire}" placeholder="Commentaire">
                             <label>Commentaire</label>
                         </div>
 
@@ -249,18 +275,18 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="marcheConsultance : ${marchesConsultances}" th:id="'delete'+${marcheConsultance.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'delete'+${suivi.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${marcheConsultance.code}"></h5>
+                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${suivi.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form class="text-center"
-                          th:action="@{/marches/consultances/planning/suppression}" method="post">
+                          th:action="@{/marches/consultances/execution/suppression}" method="post">
                         <input hidden name="id"
-                               th:value="${marcheConsultance.id}"/>
+                               th:value="${suivi.id}"/>
                         <div class="h5 text-danger fw-bold">Confirmation</div>
                         <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
                             <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
@@ -285,28 +311,28 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/marches/consultances/planning/ajout}" method="post" th:object="${marcheConsultance}">
+                    <form th:action="@{/marches/consultances/execution/ajout}" method="post" th:object="${suivi}">
                         <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{codeMarche}" required>
-                                <option th:each="marche : ${marches}"
-                                        th:value="${marche.code}" th:text="${marche.code+' : '+marche.designation}">
+                            <select class="form-select" th:field="*{codePlanning}" required>
+                                <option th:each="planning : ${plannings}"
+                                        th:value="${planning.code}" th:text="${planning.code+' : '+planning.marche.designation}">
                                 </option>
                             </select>
-                            <label>Marché <span style="color: red;">*</span></label>
+                            <label>Planning <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control" required id="dpd" th:field="*{dpd}" placeholder="Date de démarrage">
-                                        <label for="dpd">Date de démarrage <span style="color: red;">*</span></label>
+                                        <input type="date" class="form-control" required id="dd" th:field="*{dd}" placeholder="Date de démarrage">
+                                        <label for="dd">Date de démarrage <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="date" class="form-control" required id="dnm" th:field="*{dnm}" placeholder="Date note méthodologique">
+                                        <input type="date" class="form-control" id="dnm" th:field="*{dnm}" placeholder="Date note méthodologique">
                                         <label for="dnm">Date note méthodologique</label>
                                     </div>
                                 </div>
@@ -333,7 +359,7 @@
 
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control" id="commentaire" th:field="*{commentaire}" placeholder="Commentaire">
-                            <label for="commentaire">Commentaire <span style="color: red;">*</span></label>
+                            <label for="commentaire">Commentaire</label>
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">

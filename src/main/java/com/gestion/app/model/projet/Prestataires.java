@@ -14,19 +14,10 @@ public class Prestataires {
     @Column(name = "reference", unique = true)
     private String reference;
     @Column(name = "type",  nullable = false)
-    private String type;
+    private TypePrestataires type;
     @Column(name = "sigle")
     private String sigle;
     @Column(name = "prestataire", nullable = false)
     private String prestataire;
 
-    public String getBadge(){
-        return switch (this.type) {
-            case "CONSULTANT" -> "badge badge-consultant";
-            case "FOURNISSEUR" -> "badge badge-fournisseur";
-            case "MAÎTRE D'ŒUVRE" -> "badge badge-maitre";
-            case "MAÎTRE D'ŒUVRE/FOURNISSEUR" -> "badge badge-maitre-fournis";
-            default -> "badge";
-        };
-    }
 }

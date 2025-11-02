@@ -1,6 +1,7 @@
 package com.gestion.app.service.projet;
 
 import com.gestion.app.model.projet.Prestataires;
+import com.gestion.app.model.projet.TypePrestataires;
 import com.gestion.app.repository.projet.PrestatairesRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -24,8 +25,8 @@ public class PrestatairesService {
         );
     }
 
-    public List<Prestataires> prestatairesConsultances(){
-        return prestatairesRepo.findAllByType("CONSULTANT");
+    public List<Prestataires> prestatairesConsultances(TypePrestataires type){
+        return prestatairesRepo.findAllByType(type);
     }
 
     public List<Prestataires> prestatairesTravaux(){
@@ -43,7 +44,7 @@ public class PrestatairesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_prestataire(Long id, String reference, String type, String sigle, String prestataire){
+    public void update_prestataire(Long id, String reference, TypePrestataires type, String sigle, String prestataire){
         Prestataires prestataires = new Prestataires();
         prestataires.setId(id);
         prestataires.setReference(reference);
