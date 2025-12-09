@@ -10,11 +10,11 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 👥 Répertoire des partenaires d'exécution</h1>
+            <h1 class="h3"> 👥 Répertoire des prestataires du projet</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
                         Exporter
                     </button>
@@ -37,7 +37,7 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -77,17 +77,17 @@
                         <thead class="text-primary">
                         <tr>
                             <th>Référence</th>
-                            <th>Acteur économique</th>
-                            <th>Acronyme</th>
-                            <th>Prestataire</th>
+                            <th>Type</th>
+                            <th>Dénomination</th>
+                            <th>Sigle</th>
                             <th>Action</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
-                            <th>Référence</th>
-                            <th>Acteur économique</th>
-                            <th>Acronyme</th>
+                            <th>Type</th>
+                            <th>Dénomination</th>
+                            <th>Sigle</th>
                             <th>Prestataire</th>
                         </tr>
                         </tfoot>
@@ -96,10 +96,10 @@
                             <td class="flex-grow-1" th:text="${prestataire.reference}"></td>
                             <td>
                                 <!-- th:classappend="${prestataire.getBadge()}" -->
-                                <span class="flex-grow-1" th:text="${prestataire.type}"></span>
+                                <span class="flex-grow-1" th:text="${#strings.replace(prestataire.type, '_',' ')}"></span>
                             </td>
-                            <td class="flex-grow-1" th:text="${prestataire.sigle}"></td>
                             <td class="flex-grow-1" style="max-width: 200px;" th:text="${prestataire.prestataire}"></td>
+                            <td class="flex-grow-1" th:text="${prestataire.sigle}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${prestataire.id}">
@@ -156,7 +156,7 @@
                     </table>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </div>
@@ -206,8 +206,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -233,8 +233,8 @@
                         </div>
                         <div class="modal-footer">
                             <div class='col-sm-12 d-flex justify-content-between'>
-                                <button class='btn btn-primary' type='submit'>Supprimer</button>
-                                <button class='btn btn-danger' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                <button class='btn btn-add' type='submit'>Supprimer</button>
+                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
                         </div>
                     </form>
@@ -285,8 +285,8 @@
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

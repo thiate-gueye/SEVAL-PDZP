@@ -35,7 +35,7 @@ public class ActivitesService {
     @PersistenceContext private EntityManager entityManager;
 
     public List<Activites> activites(){
-        List<Activites> activites = activitesRepo.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        List<Activites> activites = activitesRepo.findAll();
         for (Activites act: activites) {
             act.setIndicateurs(activitesIndicateursRepo.findIndicateursByActiviteId(act.getId()));
         }
@@ -114,7 +114,6 @@ public class ActivitesService {
                 actInd.setIndicateur(indicateursRepo.findByCode(ne));
                 activitesIndicateursRepo.save(actInd);
             }
-
             for (String old: toRemove) {
                 activitesIndicateursRepo.delete(activitesIndicateursRepo.findByActiviteAndIndicateur(activite, indicateursRepo.findByCode(old)));
             }

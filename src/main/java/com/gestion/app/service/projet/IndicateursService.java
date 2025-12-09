@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -35,12 +36,13 @@ public class IndicateursService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_indicateur(Indicateurs indicateur, double c26, double c27, double c28, double c29, double c30){
         indicateur = indicateursRepo.save(indicateur);
-        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2026, c26));
-        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2027, c27));
-        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2028, c28));
-        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2029, c29));
-        ciblesIndicateursRepo.save(new CiblesIndicateurs(indicateur, 2030, c30));
-
+        List<CiblesIndicateurs> list = new ArrayList<>();
+        list.add(new CiblesIndicateurs(indicateur, 2026, c26));
+        list.add(new CiblesIndicateurs(indicateur, 2027, c27));
+        list.add(new CiblesIndicateurs(indicateur, 2028, c28));
+        list.add(new CiblesIndicateurs(indicateur, 2029, c29));
+        list.add(new CiblesIndicateurs(indicateur, 2030, c30));
+        ciblesIndicateursRepo.saveAll(list);
         entityManager.flush();
     }
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -53,32 +55,33 @@ public class IndicateursService {
         }
 
         CiblesIndicateurs ciblesIndicateur;
+        List<CiblesIndicateurs> list = new ArrayList<>();
         if (indicateur.getCiblesIndicateurs().get(0).getValeur() != c26) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2026);
             ciblesIndicateur.setValeur(c26);
-            ciblesIndicateursRepo.save(ciblesIndicateur);
+            list.add(ciblesIndicateur);
         }
         if (indicateur.getCiblesIndicateurs().get(1).getValeur() != c27) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2027);
             ciblesIndicateur.setValeur(c27);
-            ciblesIndicateursRepo.save(ciblesIndicateur);
+            list.add(ciblesIndicateur);
         }
         if (indicateur.getCiblesIndicateurs().get(2).getValeur() != c28) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2028);
             ciblesIndicateur.setValeur(c28);
-            ciblesIndicateursRepo.save(ciblesIndicateur);
+            list.add(ciblesIndicateur);
         }
         if (indicateur.getCiblesIndicateurs().get(3).getValeur() != c29) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2029);
             ciblesIndicateur.setValeur(c29);
-            ciblesIndicateursRepo.save(ciblesIndicateur);
+            list.add(ciblesIndicateur);
         }
         if (indicateur.getCiblesIndicateurs().get(4).getValeur() != c30) {
             ciblesIndicateur = ciblesIndicateursRepo.findCibleByIndicateurAndAnnee(id, 2030);
             ciblesIndicateur.setValeur(c30);
-            ciblesIndicateursRepo.save(ciblesIndicateur);
+            list.add(ciblesIndicateur);
         }
-
+        ciblesIndicateursRepo.saveAll(list);
         indicateur.setResultat(resultat);
         indicateur.setDescription(description);
         indicateur.setCode(code);
@@ -92,13 +95,8 @@ public class IndicateursService {
     public void delete_indicateur(String code) {
 
         Indicateurs indicateur = indicateursRepo.findByCode(code);
-        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(0));
-        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(1));
-        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(2));
-        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(3));
-        ciblesIndicateursRepo.delete(indicateur.getCiblesIndicateurs().get(4));
+        ciblesIndicateursRepo.deleteAll(indicateur.getCiblesIndicateurs());
         indicateursRepo.delete(indicateur);
-
         entityManager.flush();
     }
 }

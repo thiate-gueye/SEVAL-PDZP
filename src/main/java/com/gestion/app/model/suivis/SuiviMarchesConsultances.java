@@ -14,8 +14,6 @@ public class SuiviMarchesConsultances {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "code", unique = true, nullable = false)
-    private String code;
     @ManyToOne
     private PlanifMarchesConsultances planning;
     @Transient
@@ -33,8 +31,5 @@ public class SuiviMarchesConsultances {
     @DateTimeFormat(pattern = "dd/MM/yyyy")
     private LocalDate drd;
     private double tauxExecution;
-    private int annee;
-    private String mois;
-    private LocalDate dateSuivi;
     private String commentaire;
 }

@@ -21,10 +21,10 @@ public class UserService {
     public User registerNewUser(User user) {
         // Check if username or email already exists
         if (userRepository.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("Username already exists");
+            throw new RuntimeException("Nom d'utilisateur existe déjà");
         }
         if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new RuntimeException("Email existe déjà");
         }
 
         // Encode password

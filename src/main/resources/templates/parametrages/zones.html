@@ -14,7 +14,7 @@
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
                         Exporter
                     </button>
@@ -37,7 +37,7 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -145,45 +145,45 @@
                     <h4 class="fw-bold" th:text="'zone : '+ ${zone.commune}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
-                            <td class="fw-bold col-md-4">Région</td>
+                            <td class="fw-bold col-md-6">Région</td>
                             <td th:text="${zone.region}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Département</td>
+                            <td class="fw-bold col-md-6">Département</td>
                             <td th:text="${zone.departement}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Arrondissement</td>
+                            <td class="fw-bold col-md-6">Arrondissement</td>
                             <td th:text="${zone.arrondissement}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Commune</td>
+                            <td class="fw-bold col-md-6">Commune</td>
                             <td th:text="${zone.commune}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre de localités</td>
-                            <td th:text="${zone.nbreLocalite}"></td>
+                            <td class="fw-bold col-md-6">Nombre de localités</td>
+                            <td th:text="${zone.formatNumber(zone.nbreLocalite)}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre de ménages</td>
-                            <td th:text="${zone.nbreMenage}"></td>
+                            <td class="fw-bold col-md-6">Nombre de ménages</td>
+                            <td th:text="${zone.formatNumber(zone.nbreMenage)}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre d'hommes</td>
-                            <td th:text="${zone.nbreHomme}"></td>
+                            <td class="fw-bold col-md-6">Nombre d'hommes</td>
+                            <td th:text="${zone.formatNumber(zone.nbreHomme)}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre de femmes</td>
-                            <td th:text="${zone.nbreFemme}"></td>
+                            <td class="fw-bold col-md-6">Nombre de femmes</td>
+                            <td th:text="${zone.formatNumber(zone.nbreFemme)}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre de jeunes de moins 15 ans</td>
-                            <td th:text="${zone.nbreJeune}"></td>
+                            <td class="fw-bold col-md-6">Nombre de jeunes de moins 15 ans</td>
+                            <td th:text="${zone.formatNumber(zone.nbreJeune)}"></td>
                         </tr>
                     </table>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </div>
@@ -279,8 +279,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -306,8 +306,8 @@
                         </div>
                         <div class="modal-footer">
                             <div class='col-sm-12 d-flex justify-content-between'>
-                                <button class='btn btn-primary' type='submit'>Supprimer</button>
-                                <button class='btn btn-danger' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                <button class='btn btn-add' type='submit'>Supprimer</button>
+                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
                         </div>
                     </form>
@@ -405,8 +405,8 @@
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

@@ -5,6 +5,7 @@ import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
 import com.gestion.app.model.planifications.StatutPlanning;
 import com.gestion.app.model.suivis.SuiviMarchesTravaux;
+import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesTravauxService;
 import jakarta.persistence.EntityNotFoundException;
@@ -26,6 +27,7 @@ import java.util.List;
 public class MarchesTravauxController {
     @Autowired private MarchesTravauxService marchesTravauxService;
     @Autowired private MarchesService marchesService;
+    @Autowired private TachesRepo tachesRepo;
 
     @GetMapping("/planning")
     public String planning_travaux(Model model){

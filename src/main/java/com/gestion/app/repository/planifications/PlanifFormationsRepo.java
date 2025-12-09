@@ -1,9 +1,17 @@
 package com.gestion.app.repository.planifications;
 
 import com.gestion.app.model.planifications.PlanifFormations;
+import com.gestion.app.model.planifications.StatutPlanning;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface PlanifFormationsRepo extends JpaRepository<PlanifFormations, Long> {
+    @Transactional
+    @Modifying
+    @Query("UPDATE PlanifFormations pf SET pf.statut = ?1 where pf.id = ?2")
+    void changeStatutPlanning(StatutPlanning statut, Long id);
 }

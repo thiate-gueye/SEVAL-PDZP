@@ -19,7 +19,7 @@ public class Activites {
     @Column(name = "code", unique = true)
     private String code;
     @ManyToOne
-    private Composantes Composante;
+    private Composantes composante;
     @Transient
     private String codeComp;
     @ManyToOne

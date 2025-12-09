@@ -4,6 +4,11 @@ import lombok.Getter;
 
 @Getter
 public enum TypeActivites {
+    ETUDE,
+    ATELIER,
+    TRAVAUX,
     FORMATION,
-    MARCHE
+    FOURNITURE
 }
+
+

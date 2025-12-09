@@ -1,6 +1,7 @@
 package com.gestion.app.model.planifications;
 
 import com.gestion.app.model.activites.Activites;
+import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.projet.ZonesInterventions;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -19,25 +20,19 @@ public class PlanifFormations {
     @Column(name = "code", unique = true, nullable = false)
     private String code;
     @ManyToOne
-    private Activites activite;
+    private Taches tache;
     @Transient
-    private String codeActivite;
+    private Long codeTache;
     private String thematique;
     @ManyToOne
     private ZonesInterventions zone;
+    private String lieu;
     @Transient
     private String codeZone;
     private int participants;
-    private double budget;
-    private String sourceFinancement;
     private int nbreJour;
-    private LocalDate dateFormation;
+    private LocalDate datePlanning;
     private StatutPlanning statut = StatutPlanning.PLANIFIE;
-
-    public String formatBudget() {
-        NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);
-        return format.format(this.budget);
-    }
 
     public String getBadge() {
         return switch (this.statut) {

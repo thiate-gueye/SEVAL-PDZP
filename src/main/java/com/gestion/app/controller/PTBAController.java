@@ -1,8 +1,6 @@
 package com.gestion.app.controller;
 
-import com.gestion.app.model.activites.Activites;
-import com.gestion.app.model.activites.Bailleurs;
-import com.gestion.app.model.activites.PTBA;
+import com.gestion.app.model.activites.*;
 import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.PTBAService;
 import jakarta.persistence.EntityNotFoundException;
@@ -14,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -26,12 +25,19 @@ public class PTBAController {
     public String ptba(Model modal) {
         List<PTBA> ptbaList = ptbaService.ptbaList();
         List<Activites> activites = activitesService.activites();
-        PTBA ptba = new PTBA();
 
-        modal.addAttribute("ptba", ptba);
+        modal.addAttribute("tache", new Taches());
+        modal.addAttribute("ptba", new PTBA());
         modal.addAttribute("ptbaList", ptbaList);
         modal.addAttribute("activites", activites);
         return "activites/ptba";
+    }
+
+    @GetMapping("/suivis")
+    public String suivis_ptba(Model modal) {
+        List<SuiviPTBA> suivisPTBA = ptbaService.suiviPTBAList();
+        modal.addAttribute("suivisPTBA", suivisPTBA);
+        return "activites/suivi-ptba";
     }
 
     @PostMapping("/ajout")
@@ -54,9 +60,9 @@ public class PTBAController {
     @PostMapping("/modif")
     public String update_ptba(@RequestParam Long id, @RequestParam String codeActivite, @RequestParam String description,
                               @RequestParam int budget, @RequestParam String partiesAssocies,  RedirectAttributes redirectAttributes,
-                                  @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs){
+                              @RequestParam TypeActivites type,  @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs){
         try{
-            ptbaService.update_ptba(id, codeActivite, description, budget, partiesAssocies, bailleurs);
+            ptbaService.update_ptba(id, codeActivite, description, budget, partiesAssocies, type, bailleurs);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -74,10 +80,72 @@ public class PTBAController {
         try{
             ptbaService.delete_ptba(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cette activité est associée à au moins une planification");
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
+        return "redirect:/ptba/";
+    }
 
+    @PostMapping("/taches/ajout")
+    public String add_tache_ptba(@RequestParam Long codePTBA, @RequestParam String tache, @RequestParam LocalDate dateDebut,
+                                 @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam boolean suivi, @RequestParam String responsable,
+                                 @RequestParam int taux, @RequestParam TypeActivites type, @RequestParam String resultat, RedirectAttributes redirectAttributes){
+        try{
+            ptbaService.add_tache_ptba(codePTBA, type, suivi, tache, dateDebut, dateFin, budget, responsable, taux, resultat);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+        return "redirect:/ptba/";
+    }
+
+    @PostMapping("/taches/modif")
+    public String update_tache_ptba(@RequestParam Long id, @RequestParam String tache, @RequestParam LocalDate dateDebut,
+                                    @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam int oldBudget,
+                                    @RequestParam String responsable, RedirectAttributes redirectAttributes){
+        try{
+            ptbaService.update_tache_ptba(id, tache, dateDebut, dateFin, budget, oldBudget, responsable);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+        return "redirect:/ptba/";
+    }
+
+    @PostMapping("/taches/suivi")
+    public String suivi_ptba(@RequestParam Long id, @RequestParam(required = false) String commentaire, @RequestParam StatutPTBA statut,
+                                        RedirectAttributes redirectAttributes){
+        try{
+            ptbaService.suivi_ptba(id, statut, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+        return "redirect:/ptba/suivis";
+    }
+
+    @PostMapping("/taches/suppression")
+    public String delete_tache_ptba(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            ptbaService.delete_tache_ptba(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
         return "redirect:/ptba/";
     }
 }

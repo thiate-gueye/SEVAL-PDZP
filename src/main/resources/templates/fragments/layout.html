@@ -49,51 +49,36 @@
                                 <li><a class="dropdown-item" th:href="@{/params/sous-composantes}">🧩 Sous-composantes</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/indicateurs}">📈 Cadre de résultats</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/resultats}">📊 Cadre de mesure</a></li>
-                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Partenaires d’exécution</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/zones}">🌍 Zones d'intervention</a></li>
                             </ul>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/ptba/}" role="button">
-                                <i class="fas fa-solid fa-calendar-check me-1"></i><span>PTBA</span>
+                        <!-- PROJET -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle mr-2" href="#" id="activitesDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-solid fa-list-check me-1"></i> Activités
                             </a>
+                            <ul class="dropdown-menu" aria-labelledby="activitesDropdown">
+                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
+                                <li><a class="dropdown-item" th:href="@{/ptba/}" role="button"><span> 🗓️ PTBA </span></a></li>
+                                <li><a class="dropdown-item" th:href="@{/activites/marches}">🤝 Marchés</a></li>
+                            </ul>
                         </li>
 
                         <!-- PLANNINGS -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="planningsDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-calendar-alt me-1"></i>
-                                Plannings
+                                <i class="fas fa-calendar-alt me-1"></i> Planifications
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="planningsDropdown">
-                                <li><a class="dropdown-item" th:href="@{/formations/planning}">🧑‍🏫 Formations</a></li>
-                                <!-- MARCHES -->
-                                <li>
-                                    <a class="dropdown-item dropdown-toggle" href="#" id="marchesDropdown">
-                                        <span>🤝 Marchés</span>
-                                    </a>
-                                    <ul class="submenu dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/travaux/planning}">
-                                                <span>🏗️ Travaux</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/fournitures/planning}">
-                                                <span>🚜 Fournitures</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/consultances/planning}">
-                                                <span>📑 Consultances</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
+                                <li><a class="dropdown-item" th:href="@{/formations/planning}">🧑‍🏫 Ateliers/Formationss</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/travaux/planning}">🏗️ Marchés travaux</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/fournitures/planning}">🚜 Marchés fournitures</a> </li>
+                                <li><a class="dropdown-item" th:href="@{/marches/consultances/planning}">📑 Marchés consultances</a></li>
                             </ul>
                         </li>
                         
@@ -101,35 +86,15 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="suivisDropdown" role="button" 
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-chart-line me-1"></i>
-                                <span>Executions</span>
+                                <i class="fas fa-chart-line me-1"></i> Suivis
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="suivisDropdown">
                                 <li><a class="dropdown-item" th:href="@{/params/suivi-indicateurs}">📌 Indicateurs</a></li>
-                                <li><a class="dropdown-item" th:href="@{/formations/execution}">🧑‍🏫 Formations</a></li>
-                                <!-- Marchés -->
-                                <li>
-                                    <a class="dropdown-item dropdown-toggle" href="#" id="suivisMarchesDropdown">
-                                        <span>🤝 Marchés</span>
-                                    </a>
-                                    <ul class="submenu dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/travaux/execution}">
-                                                <span>🏗️Travaux</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/fournitures/execution}">
-                                                <span>🚜 Fournitures</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/consultances/execution}">
-                                                <span>📑 Consultances</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
+                                <li><a class="dropdown-item" th:href="@{/ptba/suivis}">🗓️ PTBA</a></li>
+                                <li><a class="dropdown-item" th:href="@{/formations/execution}">🧑‍🏫 Ateliers/Formations</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/travaux/execution}">🏗️ Marchés travaux</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/fournitures/execution}">🚜 Marchés fournitures</a> </li>
+                                <li><a class="dropdown-item" th:href="@{/marches/consultances/execution}">📑 Marchés consultances</a></li>
                             </ul>
                         </li>
 
@@ -137,34 +102,13 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="decDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-money-bill-wave me-1"></i>
-                                <span>Décaissements</span>
+                                <i class="fas fa-money-bill-wave me-1"></i>Décaissements
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="decDropdown">
-                                <li><a class="dropdown-item" th:href="@{/formations/decaissement}">🧑‍🏫 Formations</a></li>
-                                <!-- MARCHES -->
-                                <li>
-                                    <a class="dropdown-item dropdown-toggle" href="#" id="decMarchesDropdown">
-                                        <span>🤝 Marchés</span>
-                                    </a>
-                                    <ul class="submenu dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/travaux/decaissement}">
-                                                <span>🏗️Travaux</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/fournitures/decaissement}">
-                                                <span>🚜 Fournitures</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" th:href="@{/marches/consultances/decaissement}">
-                                                <span>📑 Consultances</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
+                                <li><a class="dropdown-item" th:href="@{/formations/decaissement}">🧑‍🏫 Ateliers/Formations</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/travaux/decaissement}">🏗️ Marchés travaux</a></li>
+                                <li><a class="dropdown-item" th:href="@{/marches/fournitures/decaissement}">🚜 Marchés fournitures</a> </li>
+                                <li><a class="dropdown-item" th:href="@{/marches/consultances/decaissement}">📑 Marchés consultances</a></li>
                             </ul>
                         </li>
                     </ul>

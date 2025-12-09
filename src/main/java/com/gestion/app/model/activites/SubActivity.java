@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Entity
+
 @Table(name = "sub_activities")
 @Data
 @NoArgsConstructor

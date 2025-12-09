@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments/layout :: head">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="fragments/layout :: header"></header>
+
+<main class="flex-grow-1">
+  <div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h3"> 📋 Suivi du PTBA du projet</h1>
+      <div class="d-flex gap-2">
+        <!-- Export buttons -->
+        <div class="dropdown">
+          <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-download me-1"></i>
+            Exporter
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+            <li>
+              <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
+                <i class="fas fa-file-excel me-1"></i> Excel
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
+                <i class="fas fa-file-word me-1"></i> Word
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
+                <i class="fas fa-file-csv me-1"></i> CSV
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Succès -->
+    <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+      <div class="content">
+        <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+        <div class="icon-circle" aria-hidden="true">
+          <i class="fa fa-solid fa-check-double"></i>
+        </div>
+        <div class="message text-center" th:text="${successMessage}"></div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress"></div>
+      </div>
+    </div>
+
+    <!-- Toast Danger -->
+    <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+      <div class="content">
+        <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+        <div class="icon-circle" aria-hidden="true">
+          <i class="fa fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="message text-center" th:text="${errorMessage}"></div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress"></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card dashboard-card">
+      <div class="card-body pt-5 pb-5">
+        <div class="table-responsive">
+          <table id="multi-filter-select" class="table table-striped table-hover mb-0">
+            <thead class="text-primary">
+            <tr>
+              <th>Code</th>
+              <th>Composante</th>
+              <th style="min-width: 140px;">Sous-composante</th>
+              <th>Activité</th>
+              <th style="min-width: 200px;">Description</th>
+              <th style="min-width: 200px;">Sous-activité</th>
+              <th style="min-width: 200px;">Extrant</th>
+              <th style="min-width: 120px;">Responsable</th>
+              <th style="min-width: 100px;">Echéance</th>
+              <th style="min-width: 100px;">Poids</th>
+              <th style="min-width: 120px;">Statut</th>
+              <th style="min-width: 150px;">Commentaire</th>
+              <th>Action</th>
+            </tr>
+            </thead>
+            <tfoot class="text-primary">
+            <tr>
+              <th>Code</th>
+              <th>Composante</th>
+              <th style="min-width: 140px;">Sous-composante</th>
+              <th>Activité</th>
+              <th style="min-width: 200px;">Description</th>
+              <th style="min-width: 200px;">Sous-activité</th>
+              <th style="min-width: 200px;">Extrant</th>
+              <th style="min-width: 120px;">Responsable</th>
+              <th style="min-width: 100px;">Echéance</th>
+              <th style="min-width: 100px;">Poids</th>
+              <th style="min-width: 120px;">Statut</th>
+              <th style="min-width: 150px;">Commentaire</th>
+            </tr>
+            </tfoot>
+            <tbody>
+            <tr class="text-dark" th:each="suivi : ${suivisPTBA}">
+              <td class="flex-grow-1" th:text="${suivi.tache.code}"></td>
+              <td class="flex-grow-1"  th:text="'Composante '+${suivi.tache.ptba.activite.composante.code}"></td>
+              <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="'Sous-composante '+${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
+              <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.tache}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 200;"  th:text="${suivi.tache.resultat}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.tache.taux}+' %'"></td>
+              <td>
+                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
+                      th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+              </td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.commentaire}"></td>
+
+              <td class="align-middle text-center">
+                <div class="d-inline-flex gap-3">
+                  <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
+                    <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                  </div>
+                  <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                    <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(suivisPTBA)}">
+              <td colspan="12" class="text-center">Aucun suivi disponible</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- info Modal -->
+  <div class="modal fade" th:each="suivi : ${suivisPTBA}" th:id="'info'+${suivi.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fs-5" id="infoLabel">Detail sur le suivi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.code}"></h4>
+          <table class="table table-bordered w-100">
+            <tr>
+              <td class="fw-bold col-md-4">Code</td>
+              <td th:text="${suivi.tache.code}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Composante</td>
+              <td th:text="${suivi.tache.ptba.activite.composante.code+ ' : '+suivi.tache.ptba.activite.composante.libelle}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Sous-composante</td>
+              <td th:text="${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code+' : '+suivi.tache.ptba.activite.sousComposante.libelle : ''}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Activité</td>
+              <td th:text="${suivi.tache.ptba.activite.code+' : '+suivi.tache.ptba.activite.libelle}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Description de l'activité</td>
+              <td th:text="${suivi.tache.ptba.description}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Sous-activité</td>
+              <td th:text="${suivi.tache.code+' : '+suivi.tache.tache}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Responsable</td>
+              <td th:text="${suivi.tache.responsable}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Echéance</td>
+              <td th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Contribution</td>
+              <td th:text="${suivi.tache.taux+' %'}"></td>
+            </tr>
+            <tr>
+            <tr>
+              <td class="fw-bold col-md-4">Statut</td>
+              <td>
+                <span class="" th:classappend="${suivi.getBadge()}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+              </td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Commentaire</td>
+              <td th:text="${suivi.commentaire}"></td>
+            </tr>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- update Modal -->
+  <div class="modal fade" th:each="suivi : ${suivisPTBA}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Suivi de la sous-activité '+${suivi.tache.code}"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form th:action="@{/ptba/taches/suivi}" method="post">
+
+            <div class="form-floating mb-3">
+              <select class="form-select" name="statut" required>
+                <option th:value="${suivi.statut}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></option>
+                <option th:each="statut : ${T(com.gestion.app.model.activites.StatutPTBA).values()}"
+                        th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                </option>
+              </select>
+              <label>Statut <span style="color: red;">*</span></label>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input name="id" th:value="${suivi.id}" readonly hidden="hidden">
+              <input type="text" class="form-control"  name="commentaire" th:value="${suivi.commentaire}" placeholder="Commentaire">
+              <label>Commentaire</label>
+            </div>
+
+            <div class="modal-footer col-sm-12 d-flex justify-content-between">
+              <button type="submit" class="btn btn-add">Enregistrer</button>
+              <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="fragments/layout :: footer"></footer>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+<script th:src="@{/js/datatables.js}"></script>
+</body>
+</html>

@@ -17,15 +17,14 @@ public class Marches {
     private Long id;
     @Column(name = "code")
     private String code;
-    @Column(name = "code_bad",  unique = true)
+    @Column(unique = true)
     private Long codeBAD;
     @ManyToOne
-    private Activites activite;
+    private Taches tache;
     @Transient
-    private String codeActivite;
-    private String designation;
-    private TypeMarches typeMarche;
+    private Long codeTache;
     private int delaisExecution;
+    private TypeMarches typeMarche;
     private double montant;
     @ManyToOne
     private Prestataires prestataire;
@@ -35,7 +34,6 @@ public class Marches {
     private ZonesInterventions zone;
     @Transient
     private String codeZone;
-    private String sourceFinancement;
     private LocalDate ordreService;
     private LocalDate clocture;
     private String commentaire;

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -32,10 +33,14 @@ public class MarchesFournituresController {
         PlanifMarchesFournitures marcheFourniture = new PlanifMarchesFournitures();
         List<PlanifMarchesFournitures> marchesFournitures = marchesFournituresService.planifMarchesFournitures();
         List<Marches> marches = marchesService.marchesByType(TypeMarches.FOURNITURES);
+        List<StatutPlanning> statuts = new ArrayList<>();
+        statuts.add(StatutPlanning.EN_EXECUTION);
+        statuts.add(StatutPlanning.ANNULEE);
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);
         model.addAttribute("marches", marches);
+        model.addAttribute("statuts", statuts);
         return "marches/fournitures/planning";
     }
 
@@ -50,6 +55,8 @@ public class MarchesFournituresController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+            System.out.println(e.getClass());
+            System.out.println(e.getMessage());
         }
         return "redirect:/marches/fournitures/planning";
     }
@@ -93,6 +100,20 @@ public class MarchesFournituresController {
         model.addAttribute("suivis", suivis);
         model.addAttribute("plannings", plannings);
         return "marches/fournitures/execution";
+    }
+
+    @PostMapping("/execution/suivi")
+    public String update_suivi(@RequestParam Long id, @RequestParam String lieuReception, @RequestParam LocalDate dateReception,
+                               @RequestParam(required = false) String commentaire, RedirectAttributes redirectAttributes){
+        try{
+            marchesFournituresService.update_suivi(id, lieuReception, dateReception, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+        return "redirect:/marches/fournitures/execution";
     }
 
 }

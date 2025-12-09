@@ -175,7 +175,10 @@ public class PamaretragesController {
     public List<Prestataires> prestataires(@RequestParam String type){
         List<Prestataires> prestataires = new ArrayList<>();
         switch (type){
-            case "CONSULTANCES" -> prestataires = prestatairesService.prestatairesConsultances(TypePrestataires.CONSULTANT_INDIVIDUEL);
+            case "CONSULTANCES" -> {
+                prestataires = prestatairesService.prestatairesConsultances(TypePrestataires.CONSULTANT_INDIVIDUEL);
+                prestataires.addAll(prestatairesService.prestatairesConsultances(TypePrestataires.CABINET));
+            }
             case "TRAVAUX" -> prestataires =  prestatairesService.prestatairesTravaux();
             case "FOURNITURES" ->prestataires =  prestatairesService.prestatairesFournitures();
         }

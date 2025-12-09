@@ -14,7 +14,7 @@
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
                         Exporter
                     </button>
@@ -37,7 +37,7 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -164,7 +164,7 @@
                     </table>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </div>
@@ -225,8 +225,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -252,8 +252,8 @@
                         </div>
                         <div class="modal-footer">
                             <div class='col-sm-12 d-flex justify-content-between'>
-                                <button class='btn btn-primary' type='submit'>Supprimer</button>
-                                <button class='btn btn-danger' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                <button class='btn btn-add' type='submit'>Supprimer</button>
+                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
                         </div>
                     </form>
@@ -314,8 +314,8 @@
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">
-                            <button type="submit" class="btn btn-primary">Enregistrer</button>
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

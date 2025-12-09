@@ -1,10 +1,7 @@
 package com.gestion.app.service.activites;
 
-import com.gestion.app.model.activites.Activites;
-import com.gestion.app.model.activites.Bailleurs;
-import com.gestion.app.model.activites.PTBA;
-import com.gestion.app.repository.activites.ActivitesRepo;
-import com.gestion.app.repository.activites.PTBARepo;
+import com.gestion.app.model.activites.*;
+import com.gestion.app.repository.activites.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
@@ -13,17 +10,32 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class PTBAService {
     @Autowired private PTBARepo ptbaRepo;
+    @Autowired private SuiviPTBARepo suiviPTBARepo;
+    @Autowired private TachesRepo tachesRepo;
     @Autowired private ActivitesRepo activitesRepo;
+    @Autowired private MarchesRepo marchesRepo;
     @PersistenceContext EntityManager entityManager;
 
     public List<PTBA> ptbaList(){
         return ptbaRepo.findAll();
+    }
+
+    public List<SuiviPTBA> suiviPTBAList() {
+        return suiviPTBARepo.findAll();
+    }
+
+    public List<Taches> tachesFormations() {
+        List<Taches> formations = tachesRepo.findAllByTypeAndSuivi(TypeActivites.FORMATION, true);
+        List<Taches> ateliers = tachesRepo.findAllByTypeAndSuivi(TypeActivites.ATELIER, true);
+        formations.addAll(ateliers);
+        return formations;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -33,21 +45,57 @@ public class PTBAService {
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
         ptba.setActivite(activite);
         ptba.setFinancements(bailleurs);
+
+        List<TachesActivites> taches = null;
+        List<Taches> tacheList = new ArrayList<>();
+        List<SuiviPTBA> suiviPTBAList = new ArrayList<>();
+
+        switch (ptba.getType()){
+            case ETUDE -> {taches = TachesActivites.etude();}
+            case ATELIER -> {taches = TachesActivites.atelier();}
+            case TRAVAUX -> {taches = TachesActivites.travaux();}
+            case FORMATION -> {taches = TachesActivites.formation();}
+            case FOURNITURE -> {taches = TachesActivites.fourniture();}
+        }
+
+        for (TachesActivites t: taches) {
+            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), LocalDate.now(), LocalDate.now(), 0, "", t.getTaux(), t.getResultat());
+            tacheList.add(th);
+            suiviPTBAList.add(new SuiviPTBA(th));
+        }
+        ptba.setTaches(tacheList);
         ptbaRepo.save(ptba);
+        List<Taches> savedTaches = tachesRepo.saveAll(tacheList);
+        suiviPTBARepo.saveAll(suiviPTBAList);
+
+        for (Taches th : savedTaches) {
+            if(th.isSuivi() && (th.getType().equals(TypeActivites.TRAVAUX) || th.getType().equals(TypeActivites.ETUDE) || th.getType().equals(TypeActivites.FOURNITURE)))
+            {
+                createMarche(th);
+            }
+        }
+
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_ptba(Long id, String codeActivite, String description, int budget, String partiesAssocies, List<Bailleurs> bailleurs) {
+    public void update_ptba(Long id, String codeActivite, String description, int budget, String partiesAssocies, TypeActivites type, List<Bailleurs> bailleurs) {
         PTBA ptba = ptbaRepo.getReferenceById(id);
 
         Activites activite = activitesRepo.findByCode(codeActivite);
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + codeActivite);
         ptba.setActivite(activite);
-        ptba.setMontant(budget);
+        int montant = 0;
+        for (Taches t: ptba.getTaches()) {
+            montant+=t.getBudget();
+        }
+        if(montant > budget)
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+        ptba.setBudget(budget);
         ptba.setDescription(description);
         ptba.setPartiesAssocies(partiesAssocies);
+        ptba.setType(type);
         ptba.setFinancements(bailleurs.stream().distinct().toList());
         ptbaRepo.save(ptba);
         entityManager.flush();
@@ -55,7 +103,139 @@ public class PTBAService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_ptba(Long id) {
+        List<Taches> taches = ptbaRepo.getReferenceById(id).getTaches();
+        for (Taches tache: taches){
+            marchesRepo.deleteAll(marchesRepo.findAllByTache(tache));
+            suiviPTBARepo.deleteAll(suiviPTBARepo.findAllByTache(tache));
+            tachesRepo.delete(tache);
+        }
         ptbaRepo.deleteById(id);
+        entityManager.flush();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void add_tache_ptba(Long codePTBA, TypeActivites type, boolean suivi, String tache, LocalDate dateDebut, LocalDate dateFin, int budget,
+                               String responsable, int taux, String resultat) {
+        PTBA ptba = ptbaRepo.getReferenceById(codePTBA);
+        Taches taches = createTache("", ptba, type, suivi, tache, dateDebut, dateFin, budget, responsable, taux, resultat);
+        tachesRepo.save(taches);
+        ptba.getTaches().add(taches);
+        ptbaRepo.save(ptba);
+    }
+
+    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget,
+                               String responsable, int taux, String resultat){
+        int montant = 0;
+        if(ptba.getTaches() != null){
+            for (Taches t: ptba.getTaches()) {
+                montant+=t.getBudget();
+            }
+        }
+
+        if(montant+budget > ptba.getBudget())
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+        if(dateDebut.isAfter(dateFin))
+            throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
+
+        if(ptba.getDateDebut() == null)
+            ptba.setDateDebut(dateDebut);
+        if(ptba.getDateFin() == null)
+            ptba.setDateFin(dateFin);
+        if(ptba.getDateDebut().isAfter(dateDebut))
+            ptba.setDateDebut(dateDebut);
+        if(dateFin.isAfter(ptba.getDateFin()))
+            ptba.setDateFin(dateFin);
+
+        Taches taches = new Taches();
+        taches.setCode(ptba.getCodeActivite()+"."+code);
+        taches.setPtba(ptba);
+        taches.setBudget(budget);
+        taches.setTache(tache);
+        taches.setTaux(taux);
+        taches.setSuivi(suivi);
+        taches.setType(type);
+        taches.setResultat(resultat);
+        taches.setResponsable(responsable);
+        taches.setDateDebut(dateDebut);
+        taches.setDateFin(dateFin);
+
+        return taches;
+    }
+
+    private void createMarche(Taches th) {
+        Marches marche = new Marches();
+        marche.setTache(th);
+        marche.setCodeZone("-1");
+        marche.setMontant(th.getBudget());
+        marche.setCode(th.getCode());
+        switch (th.getType()){
+            case TRAVAUX -> marche.setTypeMarche(TypeMarches.TRAVAUX);
+            case ETUDE -> marche.setTypeMarche(TypeMarches.CONSULTANCES);
+            case FOURNITURE -> marche.setTypeMarche(TypeMarches.FOURNITURES);
+        }
+        marchesRepo.save(marche);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void update_tache_ptba(Long id, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int oldBudget,  String responsable) {
+        Taches taches = tachesRepo.getReferenceById(id);
+        PTBA ptba = taches.getPtba();
+        int montant = 0;
+        for (Taches t: ptba.getTaches()) {
+            montant+=t.getBudget();
+        }
+        if(montant+budget-oldBudget > ptba.getBudget())
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+        if(dateDebut.isAfter(dateFin))
+            throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
+
+        if(ptba.getDateDebut() == null)
+            ptba.setDateDebut(dateDebut);
+        if(ptba.getDateFin() == null)
+            ptba.setDateFin(dateFin);
+        if(ptba.getDateDebut().isAfter(dateDebut))
+            ptba.setDateDebut(dateDebut);
+        if(dateFin.isAfter(ptba.getDateFin()))
+            ptba.setDateFin(dateFin);
+
+        taches.setBudget(budget);
+        taches.setTache(tache);
+        taches.setResponsable(responsable);
+        taches.setDateDebut(dateDebut);
+        taches.setDateFin(dateFin);
+        tachesRepo.save(taches);
+
+        ptba.getTaches().add(taches);
+       // ptba.setDuree(ChronoUnit.DAYS.between(dateDebut, dateFin));
+        ptbaRepo.save(ptba);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void delete_tache_ptba(Long id) {
+        tachesRepo.deleteById(id);
+        entityManager.flush();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void suivi_ptba(Long id, StatutPTBA statut, String commentaire) {
+        SuiviPTBA suiviPTBA = suiviPTBARepo.getReferenceById(id);
+        if(suiviPTBA.getTache().getResponsable() == null || suiviPTBA.getTache().getResponsable().equals(""))
+            throw new EntityNotFoundException("Un responsable pour cette sous-activité requise pour poursuivre");
+        if(suiviPTBA.getTache().isSuivi()){
+            if(suiviPTBA.getTache().getType().equals(TypeActivites.FORMATION))
+                throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des formations");
+            if(suiviPTBA.getTache().getType().equals(TypeActivites.ATELIER))
+                throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des ateliers");
+            if(suiviPTBA.getTache().getType().equals(TypeActivites.TRAVAUX))
+                throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des marchés de travaux");
+            if(suiviPTBA.getTache().getType().equals(TypeActivites.FOURNITURE))
+                throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des marchés de fournitures");
+            if(suiviPTBA.getTache().getType().equals(TypeActivites.ETUDE))
+                throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des marchés de consultances");
+        }
+        suiviPTBA.setCommentaire(commentaire);
+        suiviPTBA.setStatut(statut);
+        suiviPTBARepo.save(suiviPTBA);
         entityManager.flush();
     }
 

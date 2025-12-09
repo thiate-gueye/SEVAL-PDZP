@@ -2,6 +2,7 @@ package com.gestion.app.repository.activites;
 
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
+import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.activites.TypeMarches;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,6 +16,7 @@ import java.util.List;
 public interface MarchesRepo extends JpaRepository<Marches, Long> {
 
     List<Marches> findAllByTypeMarche(TypeMarches typeMarche);
+    List<Marches> findAllByTache(Taches tache);
     Marches findByCode(String code);
 
     @Transactional

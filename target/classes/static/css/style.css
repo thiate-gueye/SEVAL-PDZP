@@ -349,12 +349,12 @@ body {
 
 /* === Toast Danger === */
 .toast-danger {
-  background: #e74c3c;
+  background: #d63131;
   color: white;
 }
 
 .toast-danger .icon-circle {
-  color: #e74c3c;
+  color: #d63131;
   background: white;
 }
 
@@ -574,8 +574,8 @@ body {
     }
 
     .form-control, .form-control:focus {
-        border-radius: 10px;
-        padding: 12px;
+        border-radius: 8px;
+        padding: 10px;
     }
 
     .empty-state {

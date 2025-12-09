@@ -1,12 +1,9 @@
 package com.gestion.app.service.activites;
 
-import com.gestion.app.model.activites.Activites;
-import com.gestion.app.model.activites.Marches;
-import com.gestion.app.model.activites.StatutMarches;
-import com.gestion.app.model.activites.TypeMarches;
+import com.gestion.app.model.activites.*;
 import com.gestion.app.model.projet.Prestataires;
 import com.gestion.app.model.projet.ZonesInterventions;
-import com.gestion.app.repository.activites.ActivitesRepo;
+import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.projet.PrestatairesRepo;
 import com.gestion.app.repository.projet.ZonesInterventionsRepo;
@@ -25,7 +22,7 @@ import java.util.List;
 @Service
 public class MarchesService {
     @Autowired private MarchesRepo marchesRepo;
-    @Autowired private ActivitesRepo activitesRepo;
+    @Autowired private TachesRepo tachesRepo;
     @Autowired private ZonesInterventionsRepo zonesRepo;
     @Autowired private PrestatairesRepo prestatairesRepo;
     @PersistenceContext  private EntityManager entityManager;
@@ -42,10 +39,8 @@ public class MarchesService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_marche(Marches marche){
-        Activites activite = activitesRepo.findByCode(marche.getCodeActivite());
-        if(activite == null)
-            throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + marche.getCodeActivite());
-        marche.setActivite(activite);
+        Taches tache = tachesRepo.getReferenceById(marche.getCodeTache());
+        marche.setTache(tache);
 
         if(!marche.getCodeZone().equals("-1")){
             ZonesInterventions zone = zonesRepo.findByCommune(marche.getCodeZone());
@@ -58,11 +53,11 @@ public class MarchesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_marche(Long id, String code, Long codeBAD, TypeMarches typeMarche, String codeZone,
-                              String codeActivite, String designation, LocalDate ordreService, LocalDate cloture, double montant,
-                              String codePresta, String sourceFinancement, int delaisExecution, StatutMarches statut, String commentaire) {
+    public void update_marche(Long id, String code, Long codeBAD,String codeZone, Long codeTache,
+                              LocalDate ordreService, LocalDate cloture, double montant, String codePresta,
+                              int delaisExecution, StatutMarches statut, String commentaire) {
 
-        Marches marche = new Marches();
+        Marches marche =marchesRepo.getReferenceById(id);
 
         if(!codePresta.equals("-1")){
             Prestataires prestataire = prestatairesRepo.findByReference(codePresta);
@@ -71,34 +66,33 @@ public class MarchesService {
             marche.setPrestataire(prestataire);
         }
 
-        Activites activite = activitesRepo.findByCode(codeActivite);
-        if(activite == null)
-            throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + codeActivite);
-        marche.setActivite(activite);
+        Taches tache = tachesRepo.getReferenceById(codeTache);
+        marche.setTache(tache);
 
-        if(!codeZone.equals("-1")){
+        if(!codeZone.equals("-1") && !codeZone.equals("")){
             ZonesInterventions zone = zonesRepo.findByCommune(codeZone);
             if(zone == null)
                 throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + codeZone);
             marche.setZone(zone);
+        }else {
+            marche.setZone(null);
         }
 
-        marche.setId(id);
         marche.setCode(code);
         marche.setCodeBAD(codeBAD);
-        marche.setTypeMarche(typeMarche);
-        marche.setDesignation(designation);
         marche.setMontant(montant);
-        marche.setOrdreService(ordreService);
+        if(ordreService != null){
+            if(ordreService.isAfter(LocalDate.now()))
+                throw new EntityNotFoundException("La date d'ordre de service ne peut pas être postérieure à la date du jour");
+            marche.setOrdreService(ordreService);
+        }
         marche.setClocture(cloture);
-        marche.setSourceFinancement(sourceFinancement);
         marche.setDelaisExecution(delaisExecution);
         marche.setCommentaire(commentaire);
         marche.setStatut(statut);
         marchesRepo.save(marche);
         entityManager.flush();
     }
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_marche(Long id) {
         marchesRepo.deleteById(id);

@@ -2,10 +2,12 @@ package com.gestion.app.service.marches;
 
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
+import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.StatutPlanning;
 import com.gestion.app.model.suivis.SuiviMarchesFournitures;
 import com.gestion.app.repository.activites.MarchesRepo;
+import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.planifications.PlanifMarchesFournituresRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesFournituresRepo;
 import jakarta.persistence.EntityManager;
@@ -24,6 +26,7 @@ import java.util.List;
 public class MarchesFournituresService {
     @Autowired private PlanifMarchesFournituresRepo planningRepo;
     @Autowired private SuiviMarchesFournituresRepo suiviRepo;
+    @Autowired private SuiviPTBARepo suiviPTBARepo;
     @Autowired private MarchesRepo marchesRepo;
     @PersistenceContext private EntityManager entityManager;
 
@@ -54,11 +57,19 @@ public class MarchesFournituresService {
         Marches marche = marchesRepo.findByCode(planning.getCodeMarche());
         if(marche == null)
             throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + planning.getCodeMarche());
+        if(marche.getZone() == null)
+            throw new EntityNotFoundException("Commune porteuse du marché requise pour poursuivre");
+        if(marche.getTache().getResponsable() == null || marche.getTache().getResponsable().equals(""))
+            throw new EntityNotFoundException("Responsable de cette sous-activité requis au niveau du PTBA");
         planning.setMarche(marche);
         planning.setNature(planning.getNature().toUpperCase());
         planning.setLieuLivraison(planning.getLieuLivraison().toUpperCase());
-        planningRepo.save(planning);
+        PlanifMarchesFournitures p = planningRepo.save(planning);
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
+
+        SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
+        suivi.setPlanning(p);
+        suiviRepo.save(suivi);
         entityManager.flush();
     }
 
@@ -67,7 +78,8 @@ public class MarchesFournituresService {
         Marches marche = marchesRepo.findByCode(codeMarche);
         if(marche == null)
             throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + codeMarche);
-
+        if(marche.getZone() == null)
+            throw new EntityNotFoundException("Commune porteuse du marché requise pour poursuivre");
         PlanifMarchesFournitures planning = new PlanifMarchesFournitures();
         planning.setMarche(marche);
         planning.setId(id);
@@ -85,6 +97,7 @@ public class MarchesFournituresService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_planning(Long id) {
         PlanifMarchesFournitures planning = planningRepo.getReferenceById(id);
+        suiviRepo.delete(suiviRepo.findByPlanning(planning));
         planningRepo.deleteById(id);
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
@@ -96,4 +109,31 @@ public class MarchesFournituresService {
         );
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void update_suivi(Long id, String lieuReception, LocalDate dateReception, String commentaire) {
+        SuiviMarchesFournitures suivi = suiviRepo.getReferenceById(id);
+        if(suivi.getPlanning().getMarche().getMontant() <= 0)
+            throw new EntityNotFoundException("Le montant du marché requise pour poursuivre");
+        if(suivi.getPlanning().getMarche().getPrestataire() == null)
+            throw new EntityNotFoundException("L'attributaire du marché requise pour poursuivre");
+        if(suivi.getPlanning().getMarche().getDelaisExecution() <=0)
+            throw new EntityNotFoundException("Le délai d'exécution du marché requise pour poursuivre");
+        if(suivi.getPlanning().getMarche().getOrdreService() == null)
+            throw new EntityNotFoundException("La date d'ordre de service du marché requise pour poursuivre");
+        if(dateReception.isAfter(LocalDate.now()))
+            throw new EntityNotFoundException("La date de réception des matériels doit précéder la date du jour");
+        if(dateReception.isBefore(suivi.getPlanning().getMarche().getOrdreService()))
+            throw new EntityNotFoundException("La date de réception doit succéder la date d'ordre de service du marché");
+
+        suivi.setDateReception(dateReception);
+        suivi.setCommentaire(commentaire);
+        suivi.setLieuReception(lieuReception);
+        suivi.setTauxExecution(100);
+        suivi.getPlanning().setStatut(StatutPlanning.ACHEVEE);
+        suiviRepo.save(suivi);
+        planningRepo.save(suivi.getPlanning());
+        marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
+        suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
+        entityManager.flush();
+    }
 }
