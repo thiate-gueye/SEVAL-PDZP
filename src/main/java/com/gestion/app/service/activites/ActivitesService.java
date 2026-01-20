@@ -2,21 +2,19 @@ package com.gestion.app.service.activites;
 
 import com.gestion.app.model.activites.Activites;
 import com.gestion.app.model.activites.ActivitesIndicateurs;
-import com.gestion.app.model.activites.TypeActivites;
+import com.gestion.app.model.projet.CRM;
 import com.gestion.app.model.projet.Composantes;
-import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.IndicateursDTO;
 import com.gestion.app.model.projet.SousComposantes;
 import com.gestion.app.repository.activites.ActivitesIndicateursRepo;
 import com.gestion.app.repository.activites.ActivitesRepo;
+import com.gestion.app.repository.projet.CRMRepo;
 import com.gestion.app.repository.projet.ComposantesRepo;
-import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.projet.SousComposantesRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +27,8 @@ import java.util.stream.Collectors;
 public class ActivitesService {
     @Autowired private ActivitesRepo activitesRepo;
     @Autowired private ComposantesRepo composantesRepo;
+    @Autowired private CRMRepo crmRepo;
     @Autowired private SousComposantesRepo sousComposantesRepo;
-    @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private ActivitesIndicateursRepo activitesIndicateursRepo;
     @PersistenceContext private EntityManager entityManager;
 
@@ -57,14 +55,14 @@ public class ActivitesService {
         }
 
         activitesRepo.save(activite);
-        Indicateurs ind;
+        CRM crm;
         ActivitesIndicateurs actInd;
         if (indicateurList != null && !indicateurList.isEmpty()){
             for (String indicateur: indicateurList) {
-                ind = indicateursRepo.findByCode(indicateur);
+                crm = crmRepo.findByCode(indicateur);
                 actInd = new ActivitesIndicateurs();
                 actInd.setActivite(activite);
-                actInd.setIndicateur(ind);
+                actInd.setCrm(crm);
                 activitesIndicateursRepo.save(actInd);
             }
         }
@@ -96,26 +94,28 @@ public class ActivitesService {
     }
 
     private void changeIndicateursActivites(Activites activite, List<String> indicateurList){
-        if(indicateurList != null && !indicateurList.isEmpty()){
+        List<String> oldInd = activitesIndicateursRepo.findIndicateursByActiviteId(activite.getId()).stream()
+                .map(IndicateursDTO::getCode)
+                .toList();
+        List<String> toRemove = new ArrayList<>(oldInd);
+        if(indicateurList == null){
+            for (String old: toRemove) {
+                activitesIndicateursRepo.delete(activitesIndicateursRepo.findByActiviteAndCrm(activite, crmRepo.findByCode(old)));
+            }
+        }else{
             List<String> newInd = new ArrayList<>(indicateurList);
-            List<String> oldInd = activitesIndicateursRepo.findIndicateursByActiviteId(activite.getId()).stream()
-                    .map(IndicateursDTO::getCode)
-                    .toList();
-            List<String> toRemove = new ArrayList<>(oldInd);
             toRemove.removeAll(newInd);
-
             List<String> toAdd = new ArrayList<>(newInd);
             toAdd.removeAll(oldInd);
-
             ActivitesIndicateurs actInd;
-            for (String ne: toAdd) {
+            for (String ne : toAdd) {
                 actInd = new ActivitesIndicateurs();
                 actInd.setActivite(activite);
-                actInd.setIndicateur(indicateursRepo.findByCode(ne));
+                actInd.setCrm(crmRepo.findByCode(ne));
                 activitesIndicateursRepo.save(actInd);
             }
             for (String old: toRemove) {
-                activitesIndicateursRepo.delete(activitesIndicateursRepo.findByActiviteAndIndicateur(activite, indicateursRepo.findByCode(old)));
+                activitesIndicateursRepo.delete(activitesIndicateursRepo.findByActiviteAndCrm(activite, crmRepo.findByCode(old)));
             }
         }
     }

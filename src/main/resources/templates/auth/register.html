@@ -1,87 +1,119 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head}">
-    <title th:text="#{app.register}">Inscription</title>
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
-
     <header th:replace="~{fragments/layout :: header}"></header>
     
     <main class="flex-grow-1">
-        <div class="container py-5">
+        <div class="container py-4">
+            <!-- Toast Succès -->
+            <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+                <div class="content">
+                    <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                    <div class="icon-circle" aria-hidden="true">
+                        <i class="fa fa-solid fa-check-double"></i>
+                    </div>
+                    <div class="message text-center" th:text="${successMessage}"></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+            </div>
+
+            <!-- Toast Danger -->
+            <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+                <div class="content">
+                    <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                    <div class="icon-circle" aria-hidden="true">
+                        <i class="fa fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="message text-center" th:text="${errorMessage}"></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+            </div>
+
             <div class="auth-container fade-in">
                 <div class="auth-logo">
-                    <i class="fas fa-user-plus"></i>
+                    <i class="fas fa-user-gear"></i>
                 </div>
                 
-                <h2 class="text-center mb-4" th:text="#{app.register}">Inscription</h2>
-                
-                <div th:if="${errorMessage}" class="alert alert-danger">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    <span th:text="${errorMessage}">Erreur</span>
-                </div>
-                
-                <form th:action="@{/register}" method="post" th:object="${user}" class="needs-validation" novalidate>
-                    <div class="mb-3">
-                        <label for="fullName" class="form-label">Nom complet</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input type="text" id="fullName" th:field="*{fullName}" class="form-control" required>
-                        </div>
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">
-                            Veuillez entrer votre nom complet.
-                        </div>
+                <h2 class="text-center mb-4">Mise à jour du profil</h2>
+
+                <form th:action="@{/users/update_profile}" method="post">
+                    <div class="form-floating mb-3">
+                        <input type="text" name="fullName" th:value="${user.fullName}" class="form-control"
+                               placeholder="Prénom et Nom" required>
+                        <input name="id" th:value="${user.id}" required readonly hidden="hidden">
+                        <label>Prénom et Nom <span style="color: red;">*</span></label>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Nom d'utilisateur</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user-tag"></i></span>
-                            <input type="text" id="username" th:field="*{username}" class="form-control" required>
-                        </div>
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">
-                            Veuillez choisir un nom d'utilisateur.
-                        </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="email" name="username" readonly th:value="${user.username}" class="form-control"
+                               required placeholder="Email">
+                        <label>Email <span style="color: red;">*</span></label>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                            <input type="email" id="email" th:field="*{email}" class="form-control" required>
-                        </div>
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
-                            Veuillez entrer une adresse email valide.
-                        </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="text" name="phone" th:value="${user.phone}" class="form-control" required
+                               pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
+                               title="Format attendu : +221 77 123 45 67" placeholder="Contact">
+                        <label>Contact <span style="color: red;">*</span></label>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Mot de passe</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            <input type="password" id="password" th:field="*{password}" class="form-control" required>
-                        </div>
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
-                            Veuillez choisir un mot de passe.
-                        </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" required name="oldPass" placeholder="Mot de passe actuel">
+                        <label>Mot de passe actuel <span style="color: red;">*</span></label>
                     </div>
-                    
-                    <div class="d-grid mb-3">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-user-plus me-2"></i>
-                            <span th:text="#{app.register}">S'inscrire</span>
-                        </button>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" required name="newPass" placeholder="Nouveau mot de passe">
+                        <label>Nouveau mot de passe <span style="color: red;">*</span></label>
+                    </div>
+
+                    <div class="modal-footer col-sm-12 d-flex justify-content-between">
+                        <button type="submit" class="btn btn-add">Enregistrer</button>
+                        <button type="button" class="btn btn-delete" onclick="goBack()">Annuler</button>
                     </div>
                 </form>
-                
-                <div class="text-center mt-3">
-                    <p>Vous avez déjà un compte? <a th:href="@{/login}" class="text-primary">Connectez-vous</a></p>
-                </div>
             </div>
         </div>
     </main>
     
     <footer th:replace="~{fragments/layout :: footer}"></footer>
-    
+    <script>
+      function goBack() {
+        window.history.back();
+      }
+    </script>
+    <script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
 </body>
 </html>

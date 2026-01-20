@@ -5,10 +5,8 @@ import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesConsultances;
 import com.gestion.app.model.planifications.StatutPlanning;
 import com.gestion.app.model.suivis.SuiviMarchesConsultances;
-import com.gestion.app.repository.planifications.PlanifMarchesConsultancesRepo;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesConsultancesService;
-import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -47,7 +45,7 @@ public class MarchesConsultancesController {
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
+        }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
@@ -64,7 +62,7 @@ public class MarchesConsultancesController {
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
+        }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
@@ -98,20 +96,17 @@ public class MarchesConsultancesController {
     }
 
     @PostMapping("/execution/suivi")
-    public String update_suivi(@RequestParam Long id, @RequestParam LocalDate dd, @RequestParam(required = false) LocalDate dnm,
-                               @RequestParam(required = false) LocalDate drp, @RequestParam(required = false) LocalDate drd,
+    public String update_suivi(@RequestParam Long id, @RequestParam LocalDate dateReelle, @RequestParam String etape,
                                @RequestParam(required = false) String commentaire, RedirectAttributes redirectAttributes){
         try{
-            marchesConsultancesService.update_suivi(id, dd, dnm, drp, drd, commentaire);
+            marchesConsultancesService.update_suivi(id, dateReelle, etape, commentaire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
+        }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
-            System.out.println(e.getMessage());
         }
         return "redirect:/marches/consultances/execution";
     }

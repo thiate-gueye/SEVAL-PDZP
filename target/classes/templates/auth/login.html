@@ -11,32 +11,31 @@
         <div class="container py-5">
             <div class="auth-container fade-in">
                 <div class="auth-logo">
-                    <i class="fas fa-chart-line"></i>
+                    <i class="fas fa-user"></i>
                 </div>
                 
                 <h2 class="text-center mb-4" th:text="#{app.login}">Connexion</h2>
-                
                 <div th:if="${param.error}" class="alert alert-danger">
                     <i class="fas fa-exclamation-circle me-2"></i>
-                    <span th:text="#{error.login}">Nom d'utilisateur ou mot de passe incorrect.</span>
+                    <span> Nom d'utilisateur ou mot de passe incorrect</span>
+                </div>
+
+                <div th:if="${param.inactif}" class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span> Compte en cours d'activation</span>
                 </div>
                 
                 <div th:if="${param.logout}" class="alert alert-success">
                     <i class="fas fa-check-circle me-2"></i>
-                    Vous avez été déconnecté avec succès.
-                </div>
-                
-                <div th:if="${param.registered}" class="alert alert-success">
-                    <i class="fas fa-check-circle me-2"></i>
-                    Inscription réussie. Vous pouvez maintenant vous connecter.
+                    <span>Vous avez été déconnecté avec succès </span>
                 </div>
                 
                 <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
                     <div class="mb-3">
-                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                        <label for="username" class="form-label">Email d'utilisateur</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input type="text" id="username" name="username" class="form-control" required autofocus>
+                            <input type="email" id="username" name="username" class="form-control" required autofocus>
                         </div>
                     </div>
                     
@@ -60,15 +59,9 @@
                         </button>
                     </div>
                 </form>
-                
-                <div class="text-center mt-3">
-                    <p>Vous n'avez pas de compte? <a th:href="@{/register}" class="text-primary">Inscrivez-vous</a></p>
-                </div>
             </div>
         </div>
     </main>
-    
     <footer th:replace="~{fragments/layout :: footer}"></footer>
-    
 </body>
 </html>

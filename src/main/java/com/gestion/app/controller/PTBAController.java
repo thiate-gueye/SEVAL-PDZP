@@ -1,6 +1,8 @@
 package com.gestion.app.controller;
 
+import com.gestion.app.model.User;
 import com.gestion.app.model.activites.*;
+import com.gestion.app.service.UserService;
 import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.PTBAService;
 import jakarta.persistence.EntityNotFoundException;
@@ -20,16 +22,19 @@ import java.util.List;
 public class PTBAController {
     @Autowired private PTBAService ptbaService;
     @Autowired private ActivitesService activitesService;
+    @Autowired private UserService userService;
 
     @GetMapping("/")
     public String ptba(Model modal) {
         List<PTBA> ptbaList = ptbaService.ptbaList();
         List<Activites> activites = activitesService.activites();
+        List<User> responsables = userService.users(0L);
 
         modal.addAttribute("tache", new Taches());
         modal.addAttribute("ptba", new PTBA());
         modal.addAttribute("ptbaList", ptbaList);
         modal.addAttribute("activites", activites);
+        modal.addAttribute("responsables", responsables);
         return "activites/ptba";
     }
 
@@ -90,10 +95,10 @@ public class PTBAController {
 
     @PostMapping("/taches/ajout")
     public String add_tache_ptba(@RequestParam Long codePTBA, @RequestParam String tache, @RequestParam LocalDate dateDebut,
-                                 @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam boolean suivi, @RequestParam String responsable,
-                                 @RequestParam int taux, @RequestParam TypeActivites type, @RequestParam String resultat, RedirectAttributes redirectAttributes){
+                                 @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam boolean suivi, @RequestParam int taux,
+                                 @RequestParam TypeActivites type, @RequestParam String resultat, RedirectAttributes redirectAttributes){
         try{
-            ptbaService.add_tache_ptba(codePTBA, type, suivi, tache, dateDebut, dateFin, budget, responsable, taux, resultat);
+            ptbaService.add_tache_ptba(codePTBA, type, suivi, tache, dateDebut, dateFin, budget, taux, resultat);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -108,9 +113,9 @@ public class PTBAController {
     @PostMapping("/taches/modif")
     public String update_tache_ptba(@RequestParam Long id, @RequestParam String tache, @RequestParam LocalDate dateDebut,
                                     @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam int oldBudget,
-                                    @RequestParam String responsable, RedirectAttributes redirectAttributes){
+                                    @RequestParam Long idUser, RedirectAttributes redirectAttributes){
         try{
-            ptbaService.update_tache_ptba(id, tache, dateDebut, dateFin, budget, oldBudget, responsable);
+            ptbaService.update_tache_ptba(id, tache, dateDebut, dateFin, budget, oldBudget, idUser);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

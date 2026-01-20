@@ -1,9 +1,12 @@
 package com.gestion.app.model.activites;
 
+import com.gestion.app.model.suivis.StatutEcarts;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 
 @Data
 @Entity
@@ -17,6 +20,9 @@ public class SuiviPTBA {
     @ManyToOne
     private Taches tache;
     private StatutPTBA statut = StatutPTBA.NON_DU;
+    @Transient
+    private StatutEcarts statutAlert;
+    private LocalDate dateRealise;
     private String commentaire;
 
     public SuiviPTBA(Taches th) {
@@ -27,8 +33,16 @@ public class SuiviPTBA {
         return switch (this.statut) {
             case EN_COURS -> "badge badge-passation";
             case REALISEE -> "badge badge-acheve";
-            case REPORTEE -> "badge badge-annule";
             case NON_DU -> "badge badge-non-du";
+        };
+    }
+
+    public String getBadgeAlert(){
+        return switch (this.statutAlert) {
+            case A_PREPARER -> "badge badge-passation";
+            case CRITIQUE, RETARD -> "badge badge-annule";
+            case CONFORME -> "badge badge-acheve";
+            case SURVEILLANCE -> "badge badge-provisoire";
         };
     }
 }

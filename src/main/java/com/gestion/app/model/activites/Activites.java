@@ -1,7 +1,6 @@
 package com.gestion.app.model.activites;
 
 import com.gestion.app.model.projet.Composantes;
-import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.IndicateursDTO;
 import com.gestion.app.model.projet.SousComposantes;
 import jakarta.persistence.*;

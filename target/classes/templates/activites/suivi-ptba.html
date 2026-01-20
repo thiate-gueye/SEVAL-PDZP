@@ -82,7 +82,9 @@
               <th style="min-width: 200px;">Sous-activité</th>
               <th style="min-width: 200px;">Extrant</th>
               <th style="min-width: 120px;">Responsable</th>
-              <th style="min-width: 100px;">Echéance</th>
+              <th style="min-width: 120px;">Date échéance</th>
+              <th style="min-width: 120px;">Date réelle</th>
+              <th style="min-width: 130px;">Niveau d'alerte</th>
               <th style="min-width: 100px;">Poids</th>
               <th style="min-width: 120px;">Statut</th>
               <th style="min-width: 150px;">Commentaire</th>
@@ -99,7 +101,9 @@
               <th style="min-width: 200px;">Sous-activité</th>
               <th style="min-width: 200px;">Extrant</th>
               <th style="min-width: 120px;">Responsable</th>
-              <th style="min-width: 100px;">Echéance</th>
+              <th style="min-width: 120px;">Date échéance</th>
+              <th style="min-width: 120px;">Date réelle</th>
+              <th style="min-width: 130px;">Niveau d'alerte</th>
               <th style="min-width: 100px;">Poids</th>
               <th style="min-width: 120px;">Statut</th>
               <th style="min-width: 150px;">Commentaire</th>
@@ -114,8 +118,12 @@
               <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
               <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.tache}"></td>
               <td class="flex-grow-1 text-truncate" style="max-width: 200;"  th:text="${suivi.tache.resultat}"></td>
-              <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable}"></td>
-              <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ') : ''}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.dateRealise, 'dd/MM/yyyy')}"></td>
+              <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
+                <span th:classappend="${suivi.getBadgeAlert()}"  th:text="${suivi.statutAlert != null ? #strings.replace(suivi.statutAlert, '_',' ') : ''}"></span>
+              </td>
               <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.tache.taux}+' %'"></td>
               <td>
                 <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
@@ -135,7 +143,7 @@
               </td>
             </tr>
             <tr th:if="${#lists.isEmpty(suivisPTBA)}">
-              <td colspan="12" class="text-center">Aucun suivi disponible</td>
+              <td colspan="14" class="text-center">Aucun suivi disponible</td>
             </tr>
             </tbody>
           </table>
@@ -180,14 +188,24 @@
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Responsable</td>
-              <td th:text="${suivi.tache.responsable}"></td>
+              <td th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ')+' : '+ suivi.tache.responsable.fullName : ''}"></td>
             </tr>
             <tr>
-              <td class="fw-bold col-md-4">Echéance</td>
+              <td class="fw-bold col-md-4">Date échéance</td>
               <td th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
             </tr>
             <tr>
-              <td class="fw-bold col-md-4">Contribution</td>
+              <td class="fw-bold col-md-4">Date réelle</td>
+              <td th:text="${#temporals.format(suivi.dateRealise, 'dd/MM/yyyy')}"></td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Niveau d'alerte</td>
+              <td>
+                <span class="" th:classappend="${suivi.getBadgeAlert()}" th:text="${#strings.replace(suivi.statutAlert, '_',' ')}"></span>
+              </td>
+            </tr>
+            <tr>
+              <td class="fw-bold col-md-4">Poids</td>
               <td th:text="${suivi.tache.taux+' %'}"></td>
             </tr>
             <tr>

@@ -5,7 +5,7 @@ import com.gestion.app.model.projet.*;
 import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.activites.PTBAService;
-import com.gestion.app.service.projet.IndicateursService;
+import com.gestion.app.service.projet.CRMService;
 import com.gestion.app.service.projet.PrestatairesService;
 import com.gestion.app.service.projet.StructureService;
 import com.gestion.app.service.projet.ZonesInterventionsService;
@@ -31,19 +31,19 @@ public class ActivitesController {
     @Autowired private PTBAService ptbaService;
     @Autowired private StructureService structureService;
     @Autowired private PrestatairesService prestatairesService;
-    @Autowired private IndicateursService indicateursService;
+    @Autowired private CRMService crmService;
     @Autowired private ZonesInterventionsService zonesService;
     @GetMapping("/activites")
     public String activites(Model modal){
         List<Activites> activites = activitesService.activites();
         List<Composantes> composantes = structureService.composantes();
         List<SousComposantes> sous_composantes = structureService.sous_composantes();
-        List<Indicateurs> indicateurs = indicateursService.indicateurs();
+        List<CRM> crms = crmService.crms();
         Activites activite = new Activites();
 
         modal.addAttribute("activite", activite);
         modal.addAttribute("activites", activites);
-        modal.addAttribute("indicateurs", indicateurs);
+        modal.addAttribute("crms", crms);
         modal.addAttribute("composantes", composantes);
         modal.addAttribute("sous_composantes", sous_composantes);
 

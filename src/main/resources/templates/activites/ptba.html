@@ -133,7 +133,7 @@
                                                         <th>Date de début</th>
                                                          <th>Date de fin</th>
                                                          <th>Budget</th>
-                                                        <th style="min-width: 100px;">Responsable</th>
+                                                        <th style="min-width: 120px;">Responsable</th>
                                                         <th></th>
                                                     </tr>
                                                 </thead>
@@ -153,10 +153,10 @@
                                                         <span th:text="${#temporals.format(tache.dateFin, 'dd/MM/yyyy')}"></span>
                                                     </td>
                                                     <td class="flex-grow-1" >
-                                                        <span th:text="${tache.formatBudget}+' XOF'"></span>
+                                                        <span th:text="${tache.formatBudget+' TTC'}"></span>
                                                     </td>
-                                                    <td class="flex-grow-1 text-truncate" style="max-width: 100px;">
-                                                        <span th:text="${tache.responsable}"></span>
+                                                    <td class="flex-grow-1 text-truncate" style="max-width: 120px;">
+                                                        <span th:text="${tache.responsable != null ? #strings.replace(tache.responsable.role, '_',' ') : ''}"></span>
                                                     </td>
                                                     <td class="flew-grow-1">
                                                         <div class="flex-grow-1 sub-activity-actions">
@@ -237,7 +237,7 @@
                             </tr>
                             <tr>
                                 <td class="fw-bold col-md-4">Responsable</td>
-                                <td th:text="${tache.responsable}"></td>
+                                <td th:text="${tache.responsable != null ? #strings.replace(tache.responsable.role, '_',' ')+' : '+ tache.responsable.fullName : ''}"></td>
                             </tr>
                         </table>
                     </div>
@@ -293,7 +293,11 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-floating mb-3">
-                                            <input type="text" class="form-control" required th:value="${tache.responsable}" name="responsable" placeholder="Responsable">
+                                            <select class="form-select" name="idUser" required>
+                                                <option th:value="${tache.responsable != null ? tache.responsable.id : null}" th:text="${tache.responsable != null ? #strings.replace(tache.responsable.role, '_',' ')+' : '+ tache.responsable.fullName : ''}"></option>
+                                                <option th:each="responsable : ${responsables}"
+                                                        th:value="${responsable.id}" th:text="${#strings.replace(responsable.role, '_',' ')+' : '+ responsable.fullName}" ></option>
+                                            </select>
                                             <label>Responsable <span style="color: red;">*</span></label>
                                         </div>
                                     </div>

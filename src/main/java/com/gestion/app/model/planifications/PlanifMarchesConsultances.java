@@ -39,7 +39,6 @@ public class PlanifMarchesConsultances {
             case PLANIFIE -> "badge badge-planifie";
             case EN_EXECUTION -> "badge badge-execution";
             case ACHEVEE -> "badge badge-acheve";
-            case ANNULEE -> "badge badge-annule";
         };
     }
 

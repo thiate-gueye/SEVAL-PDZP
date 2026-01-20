@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3">🧑‍🔧⚙️ Gestion des comptes d'utilisateurs</h1>
+            <div class="d-flex gap-2">
+                <!-- Add new button -->
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Ajouter un utilisateur </a>
+            </div>
+        </div>
+
+        <!-- Toast Succès -->
+        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-check-double"></i>
+                </div>
+                <div class="message text-center" th:text="${successMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Toast Danger -->
+        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <div class="user-container" id="userContainer">
+            <div class="flip-card" th:each="user : ${users}">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <span th:text="${user.fullName}"></span>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="user-info"><i class="fas fa-solid fa-user-gear"></i><span th:text="' : '+ ${#strings.replace(user.role, '_',' ')}"></span></div>
+                        <div class="user-info"><i class="fas fa-solid fa-at"></i><span th:text="' : '+ ${user.username}"></span></div>
+                        <div class="user-info"><i class="fas fa-solid fa-phone"></i><span th:text="' : '+ ${user.phone}"></span></div>
+                        <div class="user-info"><span class="statusText" th:text="'Statut : '+ ${user.actif ? '✅ Actif' : '❌ Inactif'}"></span></div>
+                        <div class="actions">
+                            <button class="btn-user btn-edit">
+                                <div data-bs-toggle="modal" th:attr="data-bs-target='#update'+${user.id}">Modifier</div>
+                            </button>
+                            <button type="button" class="btn-user btn-primary statusBtn" th:attr="data-user-id=${user.id}, data-user-active=${user.actif}">
+                                <span class="actionText" th:text="${user.actif ? 'Désactiver' : 'Activer'}"></span>
+                            </button>
+                            <button class="btn-user btn-delete">
+                                <div data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${user.id}">Supprimer</div>
+                            </button>
+                            <div>
+                                <a class="text-primary nav-link" style="cursor:pointer;" data-bs-toggle="modal" th:attr="data-bs-target='#reset'+${user.id}">Réinitialiser le mot de passe ? </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- delete modal -->
+    <div class="modal fade" th:each="user : ${users}" th:id="'reset'+${user.id}" aria-labelledby="resetLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <!-- Header -->
+                <div class="modal-header  text-white">
+                    <h5 class="modal-title fw-bold" id="resetLabel">Réinitialisation du mot de passe</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <!-- Body -->
+                <div class="modal-body text-center">
+                    <form class="text-center" th:action="@{/users/reset}" method="post">
+                        <input hidden name="id" th:value="${user.id}"/>
+                        <div class="h5 text-danger fw-bold">Confirmation</div>
+                        <div class="h6">Êtes-vous sûr de vouloir réinitialiser ce mot de passe ?
+                            <br><span class="text-danger fw-bold">Notation !</span> mot de passe par défaut : <span class="text-primary fw-bold">Passer123</span>
+                        </div>
+                        <!-- Footer -->
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-add px-4">Réinitialiser</button>
+                            <button type="button" class="btn btn-delete px-4" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- delete modal -->
+    <div class="modal fade" th:each="user : ${users}" th:id="'delete'+${user.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <!-- Header -->
+                <div class="modal-header  text-white">
+                    <h5 class="modal-title fw-bold" id="deleteLabel">Suppression de l'utilisateur</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <!-- Body -->
+                <div class="modal-body text-center">
+                    <form class="text-center" th:action="@{/users/suppression}" method="post">
+                        <input hidden name="id" th:value="${user.id}"/>
+                        <div class="h5 text-danger fw-bold">Confirmation</div>
+                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet utilisateur ?
+                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        </div>
+                        <!-- Footer -->
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-add px-4">Supprimer</button>
+                            <button type="button" class="btn btn-delete px-4" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- update Modal -->
+    <div class="modal fade" th:each="user : ${users}" th:id="'update'+${user.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5" id="updateLabel">Modification de l'utilisateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/users/modif}" method="post">
+                        <div class="form-floating mb-3">
+                            <input type="text" name="fullName" th:value="${user.fullName}" class="form-control" required placeholder="Prénom et Nom">
+                            <input name="id" th:value="${user.id}" readonly hidden="hidden">
+                            <label>Prénom et Nom <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" name="username" th:value="${user.username}" class="form-control" required placeholder="Email">
+                            <label>Email <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="phone" th:value="${user.phone}" class="form-control" required
+                                   pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
+                                   title="Format attendu : +221 77 123 45 67">
+                            <label>Contact <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" name="role" required>
+                                <option th:value="${user.role}" th:text="${#strings.replace(user.role, '_',' ')}"></option>
+                                <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
+                                        th:value="${role}" th:text="${#strings.replace(role, '_',' ')}" ></option>
+                            </select>
+                            <label>Fonction <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="modal-footer col-sm-12 d-flex justify-content-between">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- add Modal -->
+    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajout d'un utilisateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/register}" method="post" th:object="${user}">
+                        <div class="form-floating mb-3">
+                            <input type="text" th:field="*{fullName}" class="form-control" required placeholder="Prénom et Nom">
+                            <label>Prénom et Nom <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" th:field="*{username}" class="form-control" required placeholder="Email">
+                            <label>Email <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" th:field="*{phone}" class="form-control" required placeholder="+221 77 123 45 67"
+                                   pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
+                                   title="Format attendu : +221 77 123 45 67">
+                            <label>Contact <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{role}" required>
+                                <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
+                                        th:value="${role}" th:text="${#strings.replace(role, '_',' ')}" ></option>
+                            </select>
+                            <label>Fonction <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" th:value="Passer123" readonly class="form-control" required>
+                            <label>Mot de passe par défaut <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".statusBtn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                let userId = this.dataset.userId;
+                let statut = btn.dataset.userActive === "true";
+                const newStatut = !statut;
+
+                $.ajax({
+                    type: 'GET',
+                    url: '/changestatus',
+                    data: {
+                        actif: newStatut,
+                        id: userId
+                    },
+                    success: function (res) {
+                        btn.dataset.userActive = res.actif;
+                        btn.querySelector(".actionText").textContent = res.label;
+                        btn.closest(".flip-card")
+                            .querySelector(".statusText").textContent = res.status;
+                    },
+                    error: function (xhr, status, error) {
+                        console.log("échec");
+                        console.error(error);
+                    }
+                });
+            });
+        });
+    });
+</script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+<script th:src="@{/js/datatables.js}"></script>
+</body>
+</html>

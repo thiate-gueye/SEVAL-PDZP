@@ -1,6 +1,6 @@
 package com.gestion.app.model.activites;
 
-import com.gestion.app.model.projet.Indicateurs;
+import com.gestion.app.model.projet.CRM;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,6 +14,6 @@ public class ActivitesIndicateurs {
     @ManyToOne
     private Activites activite;
     @ManyToOne
-    private Indicateurs indicateur;
+    private CRM crm;
     private double contribution=0;
 }

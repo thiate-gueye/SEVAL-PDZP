@@ -217,8 +217,8 @@
                                 <option th:each="ind : ${activite.indicateurs}"
                                         th:value="${ind.code}" th:text="${ind.libelle}" selected>
                                 </option>
-                                <option th:each="indicateur : ${indicateurs}"
-                                        th:value="${indicateur.code}" th:text="${indicateur.libelle}">
+                                <option th:each="crm : ${crms}"
+                                        th:value="${crm.pse.code}" th:text="${crm.pse.indicateur}">
                                 </option>
                             </select>
                         </div>
@@ -301,8 +301,8 @@
 
                         <div class="form-floating mb-3">
                             <select name="indicateurList[]" id="indicateurs" multiple>
-                                <option th:each="indicateur : ${indicateurs}"
-                                        th:value="${indicateur.code}" th:text="${indicateur.libelle}">
+                                <option th:each="crm : ${crms}"
+                                        th:value="${crm.pse.code}" th:text="${crm.pse.indicateur}">
                                 </option>
                             </select>
                         </div>

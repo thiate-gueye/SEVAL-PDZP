@@ -43,7 +43,6 @@ public class FormationsController {
         List<StatutPlanning> status = new ArrayList<>();
         status.add(StatutPlanning.PLANIFIE);
         status.add(StatutPlanning.EN_EXECUTION);
-        status.add(StatutPlanning.ANNULEE);
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
@@ -53,28 +52,12 @@ public class FormationsController {
         return "formations/planning";
     }
 
-    @PostMapping("/planning/ajout")
-    public String add_planning(PlanifFormations formation, RedirectAttributes redirectAttributes){
-        try{
-            formationsService.add_formation(formation);
-            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
-        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
-        }
-
-        return "redirect:/formations/planning";
-    }
-
     @PostMapping("/planning/modif")
     public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam String codeZone,
-                                  @RequestParam Long codeTache, @RequestParam String thematique, @RequestParam StatutPlanning statut,  @RequestParam String lieu,
-                                  @RequestParam int participants,  @RequestParam LocalDate datePlanning, @RequestParam int nbreJour, RedirectAttributes redirectAttributes){
+                                  @RequestParam StatutPlanning statut,  @RequestParam String lieu, @RequestParam int participants,
+                                  @RequestParam LocalDate datePlanning, @RequestParam int nbreJour, RedirectAttributes redirectAttributes){
         try{
-            formationsService.update_formation(id, code, statut, thematique, codeTache, codeZone, lieu, nbreJour, participants, datePlanning);
+            formationsService.update_formation(id, code, statut, codeZone, lieu, nbreJour, participants, datePlanning);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

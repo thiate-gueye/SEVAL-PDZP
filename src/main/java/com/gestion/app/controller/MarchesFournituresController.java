@@ -35,7 +35,6 @@ public class MarchesFournituresController {
         List<Marches> marches = marchesService.marchesByType(TypeMarches.FOURNITURES);
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.EN_EXECUTION);
-        statuts.add(StatutPlanning.ANNULEE);
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);

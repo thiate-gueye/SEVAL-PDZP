@@ -78,7 +78,9 @@
                             <th style="min-width: 140px;">Nature</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Lieu réception</th>
+                            <th style="min-width: 120px;">Date échéance</th>
                             <th style="min-width: 120px;">Date réception</th>
+                            <th style="min-width: 130px;">Niveau d'alerte</th>
                             <th style="min-width: 150px;">Commentaire</th>
                             <th>Action</th>
                         </tr>
@@ -89,7 +91,9 @@
                             <th style="min-width: 140px;">Nature</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Lieu réception</th>
+                            <th style="min-width: 120px;">Date échéance</th>
                             <th style="min-width: 120px;">Date réception</th>
+                            <th style="min-width: 130px;">Niveau d'alerte</th>
                             <th style="min-width: 150px;">Commentaire</th>
                         </tr>
                         </tfoot>
@@ -99,7 +103,11 @@
                             <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.planning.nature}"></td>
                             <td class="flex-grow-1" th:text="${suivi.planning.formatNumber()}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.lieuReception}"></td>
+                            <td class="flex-grow-1" th:text="${#temporals.format(suivi.planning.dateLivraison, 'dd/MM/yyyy')}"></td>
                             <td class="flex-grow-1" th:text="${#temporals.format(suivi.dateReception, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
+                                <span th:classappend="${suivi.getBadge()}"  th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                            </td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.commentaire}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
@@ -113,7 +121,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(suivis)}">
-                            <td colspan="7" class="text-center">Aucun suivi disponible</td>
+                            <td colspan="9" class="text-center">Aucun suivi disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -155,6 +163,12 @@
                         <tr>
                             <td class="fw-bold col-md-4">Date de reception</td>
                             <td th:text="${#temporals.format(suivi.dateReception, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Niveau d'alerte</td>
+                            <td>
+                                <span class="" th:classappend="${suivi.getBadge()}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                            </td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commentaire</td>

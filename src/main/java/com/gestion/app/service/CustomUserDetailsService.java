@@ -1,6 +1,5 @@
 package com.gestion.app.service;
 
-import com.gestion.app.model.Role;
 import com.gestion.app.model.User;
 import com.gestion.app.repository.UserRepository;
 import org.springframework.security.core.GrantedAuthority;
@@ -9,6 +8,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,22 +30,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé: " + username));
 
-        List<GrantedAuthority> authorities = user.getRoles().stream()
-                .map(Role::getName)
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                .collect(Collectors.toList());
-
         // Update last login time
         userService.updateLastLogin(user);
 
         return new org.springframework.security.core.userdetails.User(
-                user.getFullName(),
+                user.getUsername(),
                 user.getPassword(),
-                user.isEnabled(),
-                true, // account non-expired
-                true, // credentials non-expired
-                true, // account non-locked
-                authorities
+                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().toString()))
         );
     }
 }

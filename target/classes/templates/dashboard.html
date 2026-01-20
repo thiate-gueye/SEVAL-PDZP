@@ -10,6 +10,34 @@
     
     <main class="flex-grow-1">
         <div class="container py-4">
+            <!-- Toast Succès -->
+            <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+                <div class="content">
+                    <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                    <div class="icon-circle" aria-hidden="true">
+                        <i class="fa fa-solid fa-check-double"></i>
+                    </div>
+                    <div class="message text-center" th:text="${successMessage}"></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+            </div>
+
+            <!-- Toast Danger -->
+            <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+                <div class="content">
+                    <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                    <div class="icon-circle" aria-hidden="true">
+                        <i class="fa fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="message text-center" th:text="${errorMessage}"></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+            </div>
+
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h3">
                     <i class="fas fa-tachometer-alt me-2"></i>
@@ -21,9 +49,9 @@
             <div class="alert alert-primary fade-in" role="alert" sec:authorize="isAuthenticated()">
                 <h4 class="alert-heading">
                     <i class="fas fa-hand-wave me-2"></i>
-                    Bienvenue, <span sec:authentication="name">utilisateur</span> !
+                    Bienvenue, <span th:text="${session.username}">utilisateur</span> !
                 </h4>
-                <p class="mb-0">Retrouvez ici une vue d'ensemble de l'état des marchés, activités et résultats de l'organisation.</p>
+                <p class="mb-0">Retrouvez ici une vue d'ensemble de l'état actuel des activités du projet.</p>
             </div>
             
             <!-- Stats overview -->
@@ -75,8 +103,33 @@
             </div>
         </div>
     </main>
-    
     <footer th:replace="~{fragments/layout :: footer}"></footer>
-    
+    <script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
 </body>
 </html>

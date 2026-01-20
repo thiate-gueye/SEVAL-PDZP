@@ -7,5 +7,4 @@ public enum StatutPTBA {
     NON_DU,
     EN_COURS,
     REALISEE,
-    REPORTEE
 }

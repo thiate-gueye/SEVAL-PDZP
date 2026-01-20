@@ -4,5 +4,4 @@ public enum StatutPlanning {
     PLANIFIE,
     EN_EXECUTION,
     ACHEVEE,
-    ANNULEE
 }

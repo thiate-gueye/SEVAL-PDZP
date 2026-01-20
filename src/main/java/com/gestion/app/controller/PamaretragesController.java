@@ -20,9 +20,9 @@ import java.util.List;
 public class PamaretragesController {
 
     @Autowired private PrestatairesService prestatairesService;
-    @Autowired private IndicateursService indicateursService;
+    @Autowired private CRMService crmService;
     @Autowired private StructureService structureService;
-    @Autowired private ResultatsService resultatsService;
+    @Autowired private PSEService pseService;
     @Autowired private SuivisIndicateursService suivisIndicateursService;
     @Autowired private ZonesInterventionsService zonesInterventionsService;
 
@@ -42,102 +42,80 @@ public class PamaretragesController {
         return "parametrages/sous-composantes";
     }
 
-    @GetMapping("/resultats")
-    public String resultats(Model model){
-        Resultats resultat = new Resultats();
-        List<Resultats> resultats = resultatsService.resultats();
+    @GetMapping("/pse")
+    public String pses(Model model){
+        PSE pse = new PSE();
+        List<PSE> pses = pseService.pses();
 
-        model.addAttribute("resultat", resultat);
-        model.addAttribute("resultats", resultats);
-        model.addAttribute("indicateurs", indicateursService.indicateurs());
-
-        return "parametrages/resultats";
+        model.addAttribute("pse", pse);
+        model.addAttribute("pses", pses);
+        return "parametrages/pse";
     }
 
-    @PostMapping("/resultats/ajout")
-    public String add_resultat(@ModelAttribute Resultats resultat, RedirectAttributes redirectAttributes){
+    @PostMapping("/pse/ajout")
+    public String add_pse(@ModelAttribute PSE pse, RedirectAttributes redirectAttributes){
         try{
-            resultatsService.add_resultat(resultat);
+            pseService.add_pse(pse);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet indicateur est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code "+ pse.getCode() +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
 
-        return "redirect:/params/resultats";
+        return "redirect:/params/pse";
     }
 
-    @PostMapping("/resultats/modif")
-    public String update_resultat(@RequestParam Long id, @RequestParam String codeInd, @RequestParam String source,
-                                  @RequestParam String methode, @RequestParam String frequence,  @RequestParam String responsable,  RedirectAttributes redirectAttributes){
+    @PostMapping("/pse/modif")
+    public String update_pse(@RequestParam Long id, @RequestParam String source, @RequestParam String code,
+                             @RequestParam Results resultat, @RequestParam String indicateur, @RequestParam String description,
+                             @RequestParam int anneeRef, @RequestParam double valeurRef, @RequestParam String methode,
+                             @RequestParam String frequence,  @RequestParam String responsable,  RedirectAttributes redirectAttributes){
         try{
-            resultatsService.update_resultat(id, codeInd, source, methode, frequence, responsable);
+            pseService.update_pse(id, code, resultat, indicateur, description, anneeRef, valeurRef, source, methode, frequence, responsable);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet indicateur est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet code"+ code +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
-        return "redirect:/params/resultats";
+        return "redirect:/params/pse";
     }
 
-    @PostMapping("/resultats/suppression")
-    public String delete_resultat(@RequestParam Long id, RedirectAttributes redirectAttributes){
+    @PostMapping("/pse/suppression")
+    public String delete_pse(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
-            resultatsService.delete_resultat(id);
+            pseService.delete_pse(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
 
-        return "redirect:/params/resultats";
+        return "redirect:/params/pse";
     }
 
-    @GetMapping("/indicateurs")
-    public String indicateurs(Model model){
-        List<Indicateurs> indicateurs = indicateursService.indicateurs();
-        Indicateurs  indicateur= new Indicateurs();
+    @GetMapping("/cmr")
+    public String cmrs(Model model){
+        List<CRM> crms = crmService.crms();
+        CRM  crm= new CRM();
 
-        model.addAttribute("indicateurs", indicateurs);
-        model.addAttribute("indicateur", indicateur);
-        model.addAttribute("resultats", resultatsService.resultats());
+        model.addAttribute("crms", crms);
+        model.addAttribute("crm", crm);
 
-        return "parametrages/indicateurs";
+        return "parametrages/cmr";
     }
 
-    @PostMapping("/indicateurs/ajout")
-    public String add_indicateur(@ModelAttribute Indicateurs indicateur, @RequestParam double c26, @RequestParam double c27,
-                                 @RequestParam double c28, @RequestParam double c29, @RequestParam double c30,  RedirectAttributes redirectAttributes){
+    @PostMapping("/cmr/modif")
+    public String update_crm(@RequestParam long id, @RequestParam double c26, @RequestParam double c27, @RequestParam double c28,
+                             @RequestParam double c29, @RequestParam double c30, RedirectAttributes redirectAttributes){
         try {
-            indicateursService.add_indicateur(indicateur, c26, c27, c28, c29, c30);
-            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
-        }catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
-        }
-
-        return "redirect:/params/indicateurs";
-    }
-
-    @PostMapping("/indicateurs/modif")
-    public String update_indicateur(@RequestParam long id, @RequestParam String code, @RequestParam String libelle,
-                                    @RequestParam Results resultat, @RequestParam String description,
-                                     @RequestParam double c26, @RequestParam double c27, @RequestParam double c28, @RequestParam double c29,
-                                    @RequestParam double c30, @RequestParam String old,  RedirectAttributes redirectAttributes) throws TransactionException{
-        try {
-            indicateursService.update_indicateur(id, code, libelle, resultat, description, c26, c27, c28, c29, c30, old);
+            crmService.update_crm(id, c26, c27, c28, c29, c30);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
-        } catch (ConstraintViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
         } catch (EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e) {
@@ -145,18 +123,7 @@ public class PamaretragesController {
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
-        return "redirect:/params/indicateurs";
-    }
-
-    @PostMapping("/indicateurs/suppression")
-    public String delete_indicateur(@RequestParam String code, RedirectAttributes redirectAttributes){
-        try{
-            indicateursService.delete_indicateur(code);
-            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
-        }
-        return "redirect:/params/indicateurs";
+        return "redirect:/params/cmr";
     }
 
     @GetMapping("/prestataires")
@@ -272,7 +239,7 @@ public class PamaretragesController {
     public String suivi_indicateurs(Model model){
         SuivisIndicateurs suiviIndicateur  = new SuivisIndicateurs();
         List<SuivisIndicateurs> suivisIndicateurs = suivisIndicateursService.suivisIndicateurs();
-        List<Indicateurs> indicateurs = indicateursService.indicateurs();
+        List<CRM> indicateurs = crmService.crms();
         model.addAttribute("suiviIndicateur", suiviIndicateur);
         model.addAttribute("indicateurs", indicateurs);
         model.addAttribute("suivisIndicateurs", suivisIndicateurs);

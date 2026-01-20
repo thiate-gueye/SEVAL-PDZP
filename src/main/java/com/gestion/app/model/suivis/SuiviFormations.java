@@ -24,6 +24,8 @@ public class SuiviFormations {
     private int membreHommes;
     private int membreFemmes;
     private int membreJeunes;
+    @Transient
+    private StatutEcarts statut;
     private LocalDate dateFormation;
     private double taux;
     private String commentaire;
@@ -31,5 +33,14 @@ public class SuiviFormations {
     public String formatNumber(int nombre) {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);
         return format.format(nombre);
+    }
+
+    public String getBadge(){
+        return switch (this.statut) {
+            case A_PREPARER -> "badge badge-passation";
+            case CRITIQUE, RETARD -> "badge badge-annule";
+            case CONFORME -> "badge badge-acheve";
+            case SURVEILLANCE -> "badge badge-provisoire";
+        };
     }
 }

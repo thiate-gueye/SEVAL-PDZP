@@ -14,6 +14,9 @@
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 </head>
 <body>
     <!-- Header -->
@@ -47,8 +50,8 @@
                             <ul class="dropdown-menu" aria-labelledby="structureProjetDropdown">
                                 <li><a class="dropdown-item" th:href="@{/params/composantes}">🧩 Composantes</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/sous-composantes}">🧩 Sous-composantes</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/indicateurs}">📈 Cadre de résultats</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/resultats}">📊 Cadre de mesure</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/pse}"> 📊 Plan de suivi-évaluation</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/cmr}">📈 Cadre de mesure (CMR)</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Partenaires d’exécution</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/zones}">🌍 Zones d'intervention</a></li>
@@ -119,12 +122,17 @@
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-user me-1"></i>
-                                <span sec:authentication="name">Utilisateur</span>
+                                <span th:text=${session.username}>Utilisateur</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                 <li>
-                                    <a class="dropdown-item" th:href="@{/profile}">
+                                    <a class="dropdown-item" th:href="@{/register}">
                                         <i class="fas fa-id-card me-1"></i> Profil
+                                    </a>
+                                </li>
+                                <li th:if="${param.inactif == null && (session.admin || session.role == T(com.gestion.app.model.Roles).COORDONNATEUR)}">
+                                    <a class="dropdown-item" th:href="@{/users}">
+                                        <i class="fas fa-solid fa-user-gear me-1"></i>Utilisateurs
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
@@ -137,19 +145,13 @@
                             </ul>
                         </li>
                     </ul>
-                    
+
                     <!-- Login/Register actions -->
                     <ul class="navbar-nav" sec:authorize="!isAuthenticated()">
                         <li class="nav-item">
                             <a class="nav-link" th:href="@{/login}">
                                 <i class="fas fa-sign-in-alt me-1"></i>
                                 <span th:text="#{app.login}">Connexion</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/register}">
-                                <i class="fas fa-user-plus me-1"></i>
-                                <span th:text="#{app.register}">Inscription</span>
                             </a>
                         </li>
                     </ul>
@@ -193,6 +195,7 @@
                 });
             });
         </script>
+        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     </footer>
 </body>
 </html>

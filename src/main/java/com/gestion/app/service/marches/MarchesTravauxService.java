@@ -46,8 +46,6 @@ public class MarchesTravauxService {
             return StatutMarches.EN_EXECUTION;
         else if (status.contains(StatutPlanning.ACHEVEE))
             return StatutMarches.ACHEVE;
-        else if (status.contains(StatutPlanning.ANNULEE))
-            return StatutMarches.EN_RESILIATION;
         else
             return StatutMarches.NON_DU;
     }

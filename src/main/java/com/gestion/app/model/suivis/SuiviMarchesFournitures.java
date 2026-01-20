@@ -21,6 +21,17 @@ public class SuiviMarchesFournitures {
     private String codePlanning;
     private LocalDate dateReception;
     private String lieuReception;
+    @Transient
+    private StatutEcarts statut;
     private double tauxExecution;
     private String commentaire;
+
+    public String getBadge(){
+        return switch (this.statut) {
+            case A_PREPARER -> "badge badge-passation";
+            case CRITIQUE, RETARD -> "badge badge-annule";
+            case CONFORME -> "badge badge-acheve";
+            case SURVEILLANCE -> "badge badge-provisoire";
+        };
+    }
 }

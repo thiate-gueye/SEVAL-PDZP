@@ -10,6 +10,6 @@ import java.util.List;
 @Repository
 public interface CiblesIndicateursRepo extends JpaRepository<CiblesIndicateurs, Long> {
 
-    @Query("SELECT ci FROM CiblesIndicateurs ci where ci.indicateur.id = ?1 and ci.annee = ?2")
-    CiblesIndicateurs findCibleByIndicateurAndAnnee(Long id, int annee);
+    @Query("SELECT ci FROM CiblesIndicateurs ci where ci.crm.id = ?1 and ci.annee = ?2")
+    CiblesIndicateurs findCibleByCrmAndAnnee(Long id, int annee);
 }

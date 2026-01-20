@@ -15,9 +15,7 @@ public class SuivisIndicateurs {
     @Column(unique = true, nullable = false)
     private String code;
     @ManyToOne
-    private Indicateurs indicateur;
-    @Transient
-    private String codeInd;
+    private CRM crm;
     private double valeur;
     private double taux;
     private int annee;

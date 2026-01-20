@@ -23,7 +23,6 @@ public class PlanifFormations {
     private Taches tache;
     @Transient
     private Long codeTache;
-    private String thematique;
     @ManyToOne
     private ZonesInterventions zone;
     private String lieu;
@@ -39,7 +38,6 @@ public class PlanifFormations {
             case PLANIFIE -> "badge badge-planifie";
             case EN_EXECUTION -> "badge badge-execution";
             case ACHEVEE -> "badge badge-acheve";
-            case ANNULEE -> "badge badge-annule";
         };
     }
 }

@@ -5,6 +5,8 @@ import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.suivis.StatutCalculator;
+import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.model.suivis.SuiviMarchesFournitures;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
@@ -46,8 +48,6 @@ public class MarchesFournituresService {
             return StatutMarches.EN_EXECUTION;
         else if (status.contains(StatutPlanning.ACHEVEE))
             return StatutMarches.ACHEVE;
-        else if (status.contains(StatutPlanning.ANNULEE))
-            return StatutMarches.EN_RESILIATION;
         else
             return StatutMarches.NON_DU;
     }
@@ -104,9 +104,14 @@ public class MarchesFournituresService {
     }
 
     public List<SuiviMarchesFournitures> suiviMarchesFournitures(){
-        return suiviRepo.findAll(
+        List<SuiviMarchesFournitures> suiviList = suiviRepo.findAll(
                 Sort.by(Sort.Direction.DESC, "id")
         );
+        for (SuiviMarchesFournitures suivi : suiviList) {
+            if(suivi.getDateReception() == null)
+                suivi.setStatut(StatutCalculator.calculerStatut(suivi.getPlanning().getDateLivraison()));
+        }
+        return suiviList;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

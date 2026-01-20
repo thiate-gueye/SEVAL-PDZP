@@ -1,5 +1,6 @@
 package com.gestion.app.model.activites;
 
+import com.gestion.app.model.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,7 +30,8 @@ public class Taches {
     private String resultat;
     private String tache;
     private int budget;
-    private String responsable;
+    @ManyToOne
+    private User responsable;
     private LocalDate dateDebut;
     private LocalDate dateFin;
 

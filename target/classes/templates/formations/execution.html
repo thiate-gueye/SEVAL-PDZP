@@ -85,7 +85,9 @@
                             <th style="min-width: 100px;">Femmes</th>
                             <th style="min-width: 100px;">Total</th>
                             <th style="min-width: 100px;">Jeunes</th>
+                            <th style="min-width: 120px;">Date échéance</th>
                             <th style="min-width: 120px;">Date formation</th>
+                            <th style="min-width: 130px;">Niveau d'alerte</th>
                             <th style="min-width: 150px;">Commentaire</th>
                             <th>Action</th>
                         </tr>
@@ -102,7 +104,9 @@
                             <th style="min-width: 100px;">Femmes</th>
                             <th style="min-width: 100px;">Total</th>
                             <th style="min-width: 100px;">Jeunes</th>
+                            <th style="min-width: 120px;">Date échéance</th>
                             <th style="min-width: 120px;">Date formation</th>
+                            <th style="min-width: 130px;">Niveau d'alerte</th>
                             <th style="min-width: 150px;">Commentaire</th>
                         </tr>
                         </tfoot>
@@ -110,15 +114,19 @@
                         <tr class="text-dark" th:each="suivi : ${suivis}">
                             <td class="flex-grow-1" th:text="${suivi.planning.code}"></td>
                             <td class="flex-grow-1" th:text="${suivi.planning.tache.type}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.planning.thematique}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.planning.tache.ptba.description}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${suivi.formateur}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${suivi.planning.zone.commune}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${suivi.planning.zone != null ? suivi.planning.zone.commune : ''}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${suivi.lieu}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.membreHommes}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.membreFemmes}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.membreHommes + suivi.membreFemmes}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.membreJeunes}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.planning.datePlanning, 'dd/MM/yyyy')}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.dateFormation, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
+                                <span th:classappend="${suivi.getBadge()}"  th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                            </td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.commentaire}"></td>
 
                             <td class="align-middle text-center">
@@ -133,7 +141,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(suivis)}">
-                            <td colspan="13" class="text-center">Aucun suivi disponible</td>
+                            <td colspan="14" class="text-center">Aucun suivi disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -165,12 +173,8 @@
                             <td th:text="${suivi.planning.tache.ptba.activite.code+' : '+suivi.planning.tache.ptba.activite.libelle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Description de l'activité</td>
-                            <td th:text="${suivi.planning.tache.ptba.description}"></td>
-                        </tr>
-                        <tr>
                             <td class="fw-bold col-md-4">Thématique</td>
-                            <td th:text="${suivi.planning.thematique}"></td>
+                            <td th:text="${suivi.planning.tache.ptba.description}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Formateur</td>
@@ -178,7 +182,7 @@
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commune</td>
-                            <td th:text="${suivi.planning.zone.commune}"></td>
+                            <td th:text="${suivi.planning.zone != null ? suivi.planning.zone.commune : ''}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Lieu de la formation</td>
@@ -203,6 +207,12 @@
                         <tr>
                             <td class="fw-bold col-md-4">Date de la formation</td>
                             <td th:text="${#temporals.format(suivi.dateFormation, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Niveau d'alerte</td>
+                            <td>
+                                <span class="" th:classappend="${suivi.getBadge()}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                            </td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commentaire</td>

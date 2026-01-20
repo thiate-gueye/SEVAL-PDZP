@@ -1,11 +1,18 @@
 package com.gestion.app.service.activites;
 
 import com.gestion.app.model.activites.*;
+import com.gestion.app.model.planifications.PlanifFormations;
+import com.gestion.app.model.suivis.StatutCalculator;
+import com.gestion.app.model.suivis.SuiviFormations;
+import com.gestion.app.repository.UserRepository;
 import com.gestion.app.repository.activites.*;
+import com.gestion.app.repository.planifications.PlanifFormationsRepo;
+import com.gestion.app.repository.suivis.SuiviFormationsRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +27,9 @@ public class PTBAService {
     @Autowired private SuiviPTBARepo suiviPTBARepo;
     @Autowired private TachesRepo tachesRepo;
     @Autowired private ActivitesRepo activitesRepo;
+    @Autowired private PlanifFormationsRepo formationsRepo;
+    @Autowired private SuiviFormationsRepo suiviFormationsRepo;
+    @Autowired private UserRepository userRepository;
     @Autowired private MarchesRepo marchesRepo;
     @PersistenceContext EntityManager entityManager;
 
@@ -28,7 +38,14 @@ public class PTBAService {
     }
 
     public List<SuiviPTBA> suiviPTBAList() {
-        return suiviPTBARepo.findAll();
+        List<SuiviPTBA> suiviList = suiviPTBARepo.findAll(
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+        for (SuiviPTBA suivi : suiviList) {
+            if(suivi.getDateRealise() == null)
+                suivi.setStatutAlert(StatutCalculator.calculerStatut(suivi.getTache().getDateFin()));
+        }
+        return suiviList;
     }
 
     public List<Taches> tachesFormations() {
@@ -59,7 +76,7 @@ public class PTBAService {
         }
 
         for (TachesActivites t: taches) {
-            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), LocalDate.now(), LocalDate.now(), 0, "", t.getTaux(), t.getResultat());
+            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), LocalDate.now(), LocalDate.now(), 0, t.getTaux(), t.getResultat());
             tacheList.add(th);
             suiviPTBAList.add(new SuiviPTBA(th));
         }
@@ -73,8 +90,18 @@ public class PTBAService {
             {
                 createMarche(th);
             }
-        }
+            if(th.isSuivi() && (th.getType().equals(TypeActivites.ATELIER) || th.getType().equals(TypeActivites.FORMATION)))
+            {
+                PlanifFormations formation = new PlanifFormations();
+                formation.setCode(th.getCode()+"."+formationsRepo.count()+1);
+                formation.setTache(th);
+                PlanifFormations pf = formationsRepo.save(formation);
 
+                SuiviFormations suivi = new SuiviFormations();
+                suivi.setPlanning(pf);
+                suiviFormationsRepo.save(suivi);
+            }
+        }
         entityManager.flush();
     }
 
@@ -114,17 +141,15 @@ public class PTBAService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_tache_ptba(Long codePTBA, TypeActivites type, boolean suivi, String tache, LocalDate dateDebut, LocalDate dateFin, int budget,
-                               String responsable, int taux, String resultat) {
+    public void add_tache_ptba(Long codePTBA, TypeActivites type, boolean suivi, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat) {
         PTBA ptba = ptbaRepo.getReferenceById(codePTBA);
-        Taches taches = createTache("", ptba, type, suivi, tache, dateDebut, dateFin, budget, responsable, taux, resultat);
+        Taches taches = createTache("", ptba, type, suivi, tache, dateDebut, dateFin, budget, taux, resultat);
         tachesRepo.save(taches);
         ptba.getTaches().add(taches);
         ptbaRepo.save(ptba);
     }
 
-    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget,
-                               String responsable, int taux, String resultat){
+    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat){
         int montant = 0;
         if(ptba.getTaches() != null){
             for (Taches t: ptba.getTaches()) {
@@ -155,7 +180,6 @@ public class PTBAService {
         taches.setSuivi(suivi);
         taches.setType(type);
         taches.setResultat(resultat);
-        taches.setResponsable(responsable);
         taches.setDateDebut(dateDebut);
         taches.setDateFin(dateFin);
 
@@ -177,7 +201,7 @@ public class PTBAService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_tache_ptba(Long id, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int oldBudget,  String responsable) {
+    public void update_tache_ptba(Long id, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int oldBudget, Long idUser) {
         Taches taches = tachesRepo.getReferenceById(id);
         PTBA ptba = taches.getPtba();
         int montant = 0;
@@ -200,13 +224,11 @@ public class PTBAService {
 
         taches.setBudget(budget);
         taches.setTache(tache);
-        taches.setResponsable(responsable);
+        taches.setResponsable(userRepository.getReferenceById(idUser));
         taches.setDateDebut(dateDebut);
         taches.setDateFin(dateFin);
         tachesRepo.save(taches);
-
         ptba.getTaches().add(taches);
-       // ptba.setDuree(ChronoUnit.DAYS.between(dateDebut, dateFin));
         ptbaRepo.save(ptba);
     }
 
@@ -219,7 +241,7 @@ public class PTBAService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void suivi_ptba(Long id, StatutPTBA statut, String commentaire) {
         SuiviPTBA suiviPTBA = suiviPTBARepo.getReferenceById(id);
-        if(suiviPTBA.getTache().getResponsable() == null || suiviPTBA.getTache().getResponsable().equals(""))
+        if(suiviPTBA.getTache().getResponsable() == null)
             throw new EntityNotFoundException("Un responsable pour cette sous-activité requise pour poursuivre");
         if(suiviPTBA.getTache().isSuivi()){
             if(suiviPTBA.getTache().getType().equals(TypeActivites.FORMATION))
@@ -234,9 +256,9 @@ public class PTBAService {
                 throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des marchés de consultances");
         }
         suiviPTBA.setCommentaire(commentaire);
-        suiviPTBA.setStatut(statut);
+        if(statut == StatutPTBA.REALISEE)
+            suiviPTBA.setDateRealise(LocalDate.now());
         suiviPTBARepo.save(suiviPTBA);
         entityManager.flush();
     }
-
 }

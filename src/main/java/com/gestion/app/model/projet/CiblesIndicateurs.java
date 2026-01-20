@@ -14,12 +14,12 @@ public class CiblesIndicateurs {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private  Long id;
     @ManyToOne
-    private Indicateurs indicateur;
+    private CRM crm;
     private int annee;
     private double valeur;
     public CiblesIndicateurs(){}
-    public CiblesIndicateurs(Indicateurs indicateur, int annee, double valeur) {
-        this.indicateur=indicateur;
+    public CiblesIndicateurs(CRM crm, int annee, double valeur) {
+        this.crm=crm;
         this.annee=annee;
         this.valeur=valeur;
     }
