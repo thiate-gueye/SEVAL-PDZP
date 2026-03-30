@@ -104,7 +104,7 @@ public class MarchesConsultancesService {
             throw new RuntimeException("La réception du ROM doit précéder celle du rapport provisoire");
         planning.setDrp(drp);
         if(drp.isAfter(drd))
-            throw new RuntimeException("La réception du  rapport provisoire doit précéder celle du rapport définitif");
+            throw new RuntimeException("La réception du rapport provisoire doit précéder celle du rapport définitif");
         planning.setDrd(drd);
         planning.setStatut(statut);
         planningRepo.save(planning);
@@ -121,18 +121,15 @@ public class MarchesConsultancesService {
         entityManager.flush();
     }
 
-    public List<SuiviMarchesConsultances> suiviMarchesConsultances() {
-        List<SuiviMarchesConsultances> suiviList = suiviRepo.findAll(
-                Sort.by(Sort.Direction.ASC, "id")
-        );
-        List<SuiviMarchesConsultances> suiviList1 = new ArrayList<>();
-        for (SuiviMarchesConsultances suivi : suiviList) {
-            if(suivi.getDateReelle() == null)
-                suivi.setStatut(StatutCalculator.calculerStatut(suivi.getDatePrevue(suivi.getEtape())));
-            if(suivi.getDateReelle() == null)
-                suiviList1.add(suivi);
-        }
-        return suiviList1;
+    public List<SuiviMarchesConsultances> suiviMarchesRealises() {
+        return suiviRepo.findMarchesRealises();
+    }
+
+    public List<SuiviMarchesConsultances> suiviMarchesEnCours() {
+        List<SuiviMarchesConsultances> suivis = suiviRepo.findMarchesEnCours();
+        for(SuiviMarchesConsultances suivi : suivis)
+            suivi.setStatut(StatutCalculator.calculerStatut(suivi.getDatePrevue(suivi.getEtape())));
+        return suivis;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -140,13 +137,13 @@ public class MarchesConsultancesService {
         SuiviMarchesConsultances suivi = suiviRepo.getReferenceById(id);
 
         if(suivi.getPlanning().getMarche().getMontant() <= 0)
-            throw new RuntimeException("Le montant du marché requise pour poursuivre");
+            throw new RuntimeException("Le montant du marché requise");
         if(suivi.getPlanning().getMarche().getPrestataire() == null)
-            throw new RuntimeException("L'attributaire du marché requise pour poursuivre");
+            throw new RuntimeException("L'attributaire du marché requise");
         if(suivi.getPlanning().getMarche().getDelaisExecution() <=0)
-            throw new RuntimeException("Le délai d'exécution du marché requise pour poursuivre");
+            throw new RuntimeException("Le délai d'exécution du marché requise");
         if(suivi.getPlanning().getMarche().getOrdreService() == null)
-            throw new RuntimeException("La date d'ordre de service du marché requise pour poursuivre");
+            throw new RuntimeException("La date d'ordre de service du marché requise");
 
         if(etape.equals("Démarrage")){
             if(dateReelle.isAfter(LocalDate.now()))
@@ -211,7 +208,7 @@ public class MarchesConsultancesService {
             if(drp == null)
                 throw new RuntimeException("La date de réception du rapport provisoire requise");
             if(dateReelle.isAfter(LocalDate.now()))
-                throw new RuntimeException("La réception du définitif provisoire doit précéder la date du jour");
+                throw new RuntimeException("La réception du rapport définitif  doit précéder la date du jour");
             if(drp.isAfter(dateReelle))
                 throw new RuntimeException("La réception du rapport provisoire doit précéder celle du rapport définitif");
 
@@ -220,7 +217,7 @@ public class MarchesConsultancesService {
             suiviRepo.save(suivi);
            planningRepo.changeStatutPlanning(StatutPlanning.ACHEVEE, suivi.getPlanning().getId());
             marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
-            suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
+            suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateReelle, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
         }
 
         entityManager.flush();

@@ -31,4 +31,75 @@
           });
       },
     });
-  });
+
+ // Liste des tables avec leur onglet associé
+ const tablesConfig = [
+   { id: "#tasksEnCours", tab: "#enCours", visibleByDefault: true },
+   { id: "#tasksRealisees", tab: "#realisees", visibleByDefault: false }
+ ];
+
+ const tables = {};
+
+ // Initialisation des DataTables
+ tablesConfig.forEach(cfg => {
+   tables[cfg.id] = $(cfg.id).DataTable({
+     paging: true,
+     searching: true,
+     ordering: true,
+     autoWidth: false,
+     pageLength: 10,
+     initComplete: function () {
+       if (cfg.visibleByDefault) {
+         initColumnFilters(this.api()); // seulement si visible au départ
+       }
+     }
+   });
+ });
+
+ // Gestion des onglets Bootstrap
+ $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+   const target = $(e.target).data("bs-target");
+
+   tablesConfig.forEach(cfg => {
+     if (target === cfg.tab) {
+       const table = tables[cfg.id];
+       table.columns.adjust().draw();
+
+       // Lazy loading des filtres si pas encore créés
+       const hasFilters = $(table.table().footer()).find("select").length > 0;
+       if (!hasFilters) {
+         initColumnFilters(table);
+       }
+     }
+   });
+ });
+ });
+
+  // Fonction de création des filtres
+  function initColumnFilters(api) {
+  console.log("Init filters sur table:", api.table().node().id);
+    if (api.data().count() === 0) {
+      return;
+    }
+
+    api.columns().every(function () {
+      const column = this;
+      const footerEl = column.footer();
+      if (!footerEl) return;
+
+      const footer = $(footerEl);
+      footer.empty();
+
+      const select = $('<select class="form-select"><option value=""></option></select>')
+        .appendTo(footer)
+        .on("change", function () {
+          const val = $.fn.dataTable.util.escapeRegex($(this).val());
+          column.search(val ? "^" + val + "$" : "", true, false).draw();
+        });
+
+      column.data().unique().sort().each(function (d) {
+        const text = $("<div>").html(d).text();
+        select.append(`<option value="${text}">${text}</option>`);
+      });
+    });
+  }

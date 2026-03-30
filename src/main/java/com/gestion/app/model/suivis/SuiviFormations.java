@@ -6,7 +6,9 @@ import lombok.Data;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.Objects;
 
 @Data
 @Entity
@@ -36,11 +38,24 @@ public class SuiviFormations {
     }
 
     public String getBadge(){
-        return switch (this.statut) {
-            case A_PREPARER -> "badge badge-passation";
-            case CRITIQUE, RETARD -> "badge badge-annule";
-            case CONFORME -> "badge badge-acheve";
-            case SURVEILLANCE -> "badge badge-provisoire";
-        };
+        if(this.statut != null){
+            return switch (this.statut) {
+                case A_PREPARER -> "badge badge-passation";
+                case CRITIQUE, RETARD -> "badge badge-annule";
+                case CONFORME -> "badge badge-acheve";
+                case SURVEILLANCE -> "badge badge-provisoire";
+            };
+        }
+        return "";
+    }
+
+    public String getEcart(LocalDate prevue){
+        if(prevue != null) {
+            long ecart = ChronoUnit.DAYS.between(Objects.requireNonNullElseGet(this.dateFormation, LocalDate::now), prevue);
+            if(ecart > 0)
+                return "+" +ecart+" jour(s)";
+            return ecart+" jour(s)";
+        }
+        return "NA";
     }
 }

@@ -12,7 +12,6 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3"> 📋 Suivi physique des marchés de consultance</h1>
             <div class="d-flex gap-2">
-                <a href="#" class="btn btn-add"> Taches réalisées</a>
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -68,61 +67,129 @@
             </div>
         </div>
 
-        <!-- Table -->
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
-                <div class="table-responsive">
-                    <table  id="multi-filter-select" class="table table-striped table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th style="min-width: 100px;">Planning</th>
-                                <th style="min-width: 140px;">Etape</th>
-                                <th style="min-width: 100px;">Echéance</th>
-                                <th style="min-width: 100px;">Ecart</th>
-                                <th style="min-width: 130px;">Niveau d'urgence</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tfoot class="text-center">
-                        <tr>
-                            <th style="min-width: 100px;">Planning</th>
-                            <th style="min-width: 140px;">Etape</th>
-                            <th style="min-width: 100px;">Echéance</th>
-                            <th style="min-width: 100px;">Ecart</th>
-                            <th style="min-width: 130px;">Niveau d'urgence</th>
-                        </tr>
-                        </tfoot>
-                        <tbody>
-                        <tr th:each="suivi : ${suivis}" class="text-dark">
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.planning.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.etape}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${#temporals.format(suivi.getDatePrevue(suivi.etape), 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.getEcart1(suivi.getDatePrevue(suivi.etape))}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
-                                <span th:classappend="${suivi.getBadge()}"  th:text="${suivi.statut != null ? #strings.replace(suivi.statut, '_',' ') : ''}"></span>
-                            </td>
-                            <td class="align-middle text-center">
-                                <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
-                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                    </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
-                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(suivis)}">
-                            <td colspan="8" class="text-center">Aucun suivi disponible</td>
-                        </tr>
-                        </tbody>
-                    </table>
+                <!-- Onglets Bootstrap -->
+                <ul class="nav nav-tabs" id="taskTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold" id="enCours-tab" data-bs-toggle="tab" data-bs-target="#enCours" type="button" role="tab">
+                            En cours
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold" id="realisees-tab" data-bs-toggle="tab" data-bs-target="#realisees" type="button" role="tab">
+                            Réalisées
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Contenu des onglets -->
+                <div class="tab-content mt-3">
+                    <!-- Tableau des tâches en cours -->
+                    <div class="tab-pane fade show active" id="enCours" role="tabpanel">
+                        <div class="table-responsive">
+                            <table id="tasksEnCours" class="table table-striped table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="min-width:100px;">Planning</th>
+                                    <th style="min-width:130px;">Étape</th>
+                                    <th style="min-width:100px;">Échéance</th>
+                                    <th style="min-width:100px;">Écart</th>
+                                    <th style="min-width:120px;">Niveau d'alerte</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th style="min-width:100px;">Planning</th>
+                                    <th style="min-width:130px;">Étape</th>
+                                    <th style="min-width:100px;">Échéance</th>
+                                    <th style="min-width:100px;">Écart</th>
+                                    <th style="min-width:120px;">Niveau d'alerte</th>
+                                    <th></th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="suivi : ${suivisEnCours}" class="text-dark">
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.planning.code}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:130px;" th:text="${suivi.etape}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${#temporals.format(suivi.getDatePrevue(suivi.etape), 'dd/MM/yyyy')}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.getDatePrevue(suivi.etape))}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:110px;">
+                                        <span th:classappend="${suivi.getBadge()}"  th:text="${suivi.statut != null ? #strings.replace(suivi.statut, '_',' ') : ''}"></span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-3">
+                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
+                                                <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                            </div>
+                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tableau des tâches réalisées -->
+                    <div class="tab-pane fade" id="realisees" role="tabpanel">
+                        <div class="table-responsive">
+                            <table id="tasksRealisees" class="table table-striped table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="min-width:100px;">Planning</th>
+                                    <th style="min-width:130px;">Étape</th>
+                                    <th style="min-width:100px;">Date prévue</th>
+                                    <th style="min-width:110px;">Date définitive</th>
+                                    <th style="min-width:100px;">Écart</th>
+                                    <th style="min-width:150px;">Commentaire</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th style="min-width:100px;">Planning</th>
+                                    <th style="min-width:130px;">Étape</th>
+                                    <th style="min-width:100px;">Date prévue</th>
+                                    <th style="min-width:110px;">Date définitive</th>
+                                    <th style="min-width:100px;">Écart</th>
+                                    <th style="min-width:150px;">Commentaire</th>
+                                    <th></th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="suivi : ${suivisRealises}" class="text-dark">
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.planning.code}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:130px;" th:text="${suivi.etape}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${#temporals.format(suivi.getDatePrevue(suivi.etape), 'dd/MM/yyyy')}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:110px;" th:text="${#temporals.format(suivi.dateReelle, 'dd/MM/yyyy')}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.getDatePrevue(suivi.etape))}"></td>
+                                    <td class="flex-grow-1 text-truncate" style="max-width:150px;" th:text="${suivi.commentaire}"></td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-3">
+                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
+                                                <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                            </div>
+                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- info Modal -->
-    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'info'+${suivi.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+    <!-- info modal suivi en cours -->
+    <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:id="'info'+${suivi.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -145,12 +212,8 @@
                             <td th:text="${suivi.etape}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Date d'échéance</td>
+                            <td class="fw-bold col-md-4">Échéance</td>
                             <td th:text="${#temporals.format(suivi.getDatePrevue(suivi.etape), 'dd/MM/yyyy')}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Date Réelle</td>
-                            <td th:text="${#temporals.format(suivi.dateReelle, 'dd/MM/yyyy')}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Ecart (jours)</td>
@@ -161,6 +224,81 @@
                             <td class="">
                                 <span th:classappend="${suivi.getBadge()}"  th:text="${suivi.statut != null ? #strings.replace(suivi.statut, '_',' ') : ''}"></span>
                             </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- update modal suivi en cours -->
+    <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du planning '+${suivi.planning.code}"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/marches/consultances/execution/suivi}" method="post">
+                        <div class="form-floating mb-3">
+                            <input name="id" th:value="${suivi.id}" readonly hidden="hidden">
+                            <input name="etape" th:value="${suivi.etape}" readonly hidden="hidden">
+                            <input type="date" class="form-control"  name="dateReelle" th:value="${suivi.dateReelle}" required placeholder="Date définitive">
+                            <label>Date définitive <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="commentaire" th:value="${suivi.commentaire}" placeholder="Commentaire">
+                            <label>Commentaire</label>
+                        </div>
+
+                        <div class="modal-footer col-sm-12 d-flex justify-content-between">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- info modal suivi réalisé -->
+    <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'info'+${suivi.id}" aria-labelledby="info1Label" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5" id="info1Label" th:text="'Détail sur le suivi du planning '+${suivi.planning.code}"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h4 class="fw-bold" th:text="'Planning : '+ ${suivi.planning.code}"></h4>
+                    <table class="table table-bordered w-100">
+                        <tr>
+                            <td class="fw-bold col-md-4">Planning</td>
+                            <td th:text="${suivi.planning.code}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Marché</td>
+                            <td th:text="${suivi.planning.marche.code+' : '+suivi.planning.marche.tache.ptba.description}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Etape</td>
+                            <td th:text="${suivi.etape}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Échéance</td>
+                            <td th:text="${#temporals.format(suivi.getDatePrevue(suivi.etape), 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Date définitive</td>
+                            <td th:text="${#temporals.format(suivi.dateReelle, 'dd/MM/yyyy')}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Ecart (jours)</td>
+                            <td th:text="${suivi.getEcart(suivi.getDatePrevue(suivi.etape))}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commentaire</td>
@@ -174,12 +312,12 @@
             </div>
         </div>
     </div>
-    <!-- update Modal -->
-    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <!-- update modal suivi réalisé -->
+    <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'update'+${suivi.id}" aria-labelledby="update1Label"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du planning '+${suivi.planning.code}"></h5>
+                    <h5 class="modal-title fs-5" id="update1Label"  th:text="'Modification du planning '+${suivi.planning.code}"></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -187,8 +325,8 @@
                         <div class="form-floating mb-3">
                             <input name="id" th:value="${suivi.id}" readonly hidden="hidden">
                             <input name="etape" th:value="${suivi.etape}" readonly hidden="hidden">
-                            <input type="date" class="form-control"  name="dateReelle" th:value="${suivi.dateReelle}" required placeholder="Date réelle">
-                            <label>Date réelle <span style="color: red;">*</span></label>
+                            <input type="date" class="form-control"  name="dateReelle" th:value="${suivi.dateReelle}" required placeholder="Date définitive">
+                            <label>Date définitive <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">

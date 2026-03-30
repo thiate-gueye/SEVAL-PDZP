@@ -1,18 +1,5 @@
     // Initialiser la carte centrée sur le Sénégal
     var map = L.map('map', {maxZoom: 10, minZoom:7}).setView([14.5, -14.5], 7);
-    // Définir les limites (rectangle englobant)
-    var bounds = L.latLngBounds(
-        [13.0, -16.0], // coin sud-ouest
-        [16.0, -13.0]  // coin nord-est
-    );
-
-    // Appliquer les limites
-    map.setMaxBounds(bounds);
-
-    // Optionnel : empêcher l’effet « rebond » quand on atteint la limite
-    map.on('drag', function() {
-        map.panInsideBounds(bounds, { animate: false });
-    });
 
     // Ajouter la couche OpenStreetMap
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

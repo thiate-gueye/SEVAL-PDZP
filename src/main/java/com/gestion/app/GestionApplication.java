@@ -30,7 +30,7 @@ public class GestionApplication {
 				user.setAdmin(true);
 				user.setRole(Roles.VISITEUR);
 				user.setFullName("Khadim GUEYE");
-				user.setUsername("gueyekhadim307@gmail.com");
+				user.setUsername("gsi.pdzp@gmail.com");
 				user.setPassword("$2a$10$1cq0dlFrkjP2MyTwjjkOIeQJKKKFcO/Wby28jvtb1Rp5HDawnX1oK");
 				userRepository.save(user);
 			}

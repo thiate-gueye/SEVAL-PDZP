@@ -23,6 +23,8 @@ public class PlanifFormations {
     private Taches tache;
     @Transient
     private Long codeTache;
+    private String thematique;
+    private int budget;
     @ManyToOne
     private ZonesInterventions zone;
     private String lieu;
@@ -35,9 +37,15 @@ public class PlanifFormations {
 
     public String getBadge() {
         return switch (this.statut) {
+            case NON_DU -> "badge badge-non-du";
             case PLANIFIE -> "badge badge-planifie";
             case EN_EXECUTION -> "badge badge-execution";
             case ACHEVEE -> "badge badge-acheve";
         };
+    }
+
+    public String formatBudget() {
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);
+        return format.format(this.budget);
     }
 }

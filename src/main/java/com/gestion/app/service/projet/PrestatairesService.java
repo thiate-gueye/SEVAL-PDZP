@@ -44,13 +44,15 @@ public class PrestatairesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_prestataire(Long id, String reference, TypePrestataires type, String sigle, String prestataire){
+    public void update_prestataire(Long id, String reference, TypePrestataires type, String sigle, String prestataire, String contact, String email){
         Prestataires prestataires = new Prestataires();
         prestataires.setId(id);
         prestataires.setReference(reference);
         prestataires.setSigle(sigle);
         prestataires.setType(type);
         prestataires.setPrestataire(prestataire);
+        prestataires.setContact(contact);
+        prestataires.setEmail(email);
         prestatairesRepo.save(prestataires);
         entityManager.flush();
     }

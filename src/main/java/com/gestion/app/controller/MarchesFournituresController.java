@@ -34,7 +34,8 @@ public class MarchesFournituresController {
         List<PlanifMarchesFournitures> marchesFournitures = marchesFournituresService.planifMarchesFournitures();
         List<Marches> marches = marchesService.marchesByType(TypeMarches.FOURNITURES);
         List<StatutPlanning> statuts = new ArrayList<>();
-        statuts.add(StatutPlanning.EN_EXECUTION);
+        statuts.add(StatutPlanning.NON_DU);
+        statuts.add(StatutPlanning.PLANIFIE);
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);
@@ -90,14 +91,22 @@ public class MarchesFournituresController {
     }
 
     @GetMapping("/execution")
-    public String suivi(Model model){
+    public String suivi(Model modal){
         SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
-        List<SuiviMarchesFournitures> suivis = marchesFournituresService.suiviMarchesFournitures();
         List<PlanifMarchesFournitures> plannings = marchesFournituresService.planifMarchesFournitures();
+        List<SuiviMarchesFournitures> suivisEnCours = marchesFournituresService.suiviMarchesFournitures();
+        List<SuiviMarchesFournitures> suivisRealises = new ArrayList<>();
+        for (SuiviMarchesFournitures s : suivisEnCours) {
+            if(s.getDateReception() != null){
+                suivisRealises.add(s);
+            }
+        }
+        suivisEnCours.removeAll(suivisRealises);
 
-        model.addAttribute("suivi", suivi);
-        model.addAttribute("suivis", suivis);
-        model.addAttribute("plannings", plannings);
+        modal.addAttribute("suivi", suivi);
+        modal.addAttribute("suivisRealises", suivisRealises);
+        modal.addAttribute("suivisEnCours", suivisEnCours);
+        modal.addAttribute("plannings", plannings);
         return "marches/fournitures/execution";
     }
 

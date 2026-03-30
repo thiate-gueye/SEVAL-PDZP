@@ -1,5 +1,6 @@
 package com.gestion.app.service.formations;
 
+import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.planifications.PlanifFormations;
 import com.gestion.app.model.planifications.StatutPlanning;
@@ -7,6 +8,7 @@ import com.gestion.app.model.projet.ZonesInterventions;
 import com.gestion.app.model.suivis.StatutCalculator;
 import com.gestion.app.model.suivis.SuiviFormations;
 import com.gestion.app.model.suivis.SuiviMarchesConsultances;
+import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.repository.planifications.PlanifFormationsRepo;
 import com.gestion.app.repository.projet.ZonesInterventionsRepo;
@@ -27,6 +29,7 @@ import java.util.List;
 public class FormationsService {
     @Autowired private PlanifFormationsRepo planifRepo;
     @Autowired private SuiviFormationsRepo suiviRepo;
+    @Autowired private SuiviPTBARepo suiviPTBARepo;
     @Autowired private ZonesInterventionsRepo zoneRepo;
     @Autowired private TachesRepo tachesRepo;
     @PersistenceContext private EntityManager entityManager;
@@ -36,8 +39,31 @@ public class FormationsService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void add_formation(PlanifFormations formation) {
+        ZonesInterventions zone = zoneRepo.findByCommune(formation.getCodeZone());
+        if(zone == null)
+            throw new EntityNotFoundException("Aucune zone trouvée avec le nom : " + formation.getCodeZone());
+
+        Taches tache = tachesRepo.getReferenceById(formation.getCodeTache());
+        int budgets = 0;
+        if(planifRepo.getAllBudget(tache.getId()) != null)
+            budgets = planifRepo.getAllBudget(tache.getId());
+        if(budgets + formation.getBudget() > tache.getBudget())
+            throw new EntityNotFoundException("Le budget de la sous-activité : "+tache.getCode()+" est insuffisant");
+        formation.setTache(tache);
+        formation.setZone(zone);
+        formation.setLieu(formation.getLieu().toUpperCase());
+        PlanifFormations pf = planifRepo.save(formation);
+
+        SuiviFormations suivi = new SuiviFormations();
+        suivi.setPlanning(pf);
+        suiviRepo.save(suivi);
+        entityManager.flush();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void update_formation(Long id, String code, StatutPlanning statut,  String codeZone,
-                                 String lieu, int nbreJour, int participants, LocalDate datePlanning) {
+                                 String lieu, int nbreJour, int participants, LocalDate datePlanning, String thematique, int budget, int oldBudget) {
         if(codeZone.equals("")){
             throw new EntityNotFoundException("Commune d'intervention requise");
         }
@@ -46,12 +72,16 @@ public class FormationsService {
             throw new EntityNotFoundException("Aucune commune trouvée avec le nom : " + codeZone);
         PlanifFormations formation = planifRepo.getReferenceById(id);
         Taches tache = tachesRepo.getReferenceById(formation.getTache().getId());
-        if(statut == StatutPlanning.EN_EXECUTION && tache.getBudget() <=0)
-            throw new EntityNotFoundException("Le montant de la sous-activité correspondante requise pour poursuivre");
-
+        int budgets = 0;
+        if(planifRepo.getAllBudget(tache.getId()) != null)
+            budgets = planifRepo.getAllBudget(tache.getId());
+        if(budgets - oldBudget + budget > tache.getBudget())
+            throw new EntityNotFoundException("Le budget de la sous-activité : "+tache.getCode()+" est insuffisant");
         formation.setCode(code);
         formation.setZone(zone);
-        formation.setLieu(lieu);
+        formation.setThematique(thematique);
+        formation.setBudget(budget);
+        formation.setLieu(lieu.toUpperCase());
         formation.setParticipants(participants);
         formation.setNbreJour(nbreJour);
         formation.setDatePlanning(datePlanning);
@@ -73,7 +103,7 @@ public class FormationsService {
                 Sort.by(Sort.Direction.ASC, "id")
         );
         for (SuiviFormations suivi : suiviList) {
-            if(suivi.getDateFormation() == null)
+            if(suivi.getDateFormation() == null && suivi.getPlanning().getDatePlanning() != null)
                 suivi.setStatut(StatutCalculator.calculerStatut(suivi.getPlanning().getDatePlanning()));
         }
         return suiviList;
@@ -99,6 +129,7 @@ public class FormationsService {
         suivi.setTaux(100);
         suiviRepo.save(suivi);
         planifRepo.changeStatutPlanning(StatutPlanning.ACHEVEE, suivi.getPlanning().getId());
+        suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateFormation, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
         entityManager.flush();
     }
 }

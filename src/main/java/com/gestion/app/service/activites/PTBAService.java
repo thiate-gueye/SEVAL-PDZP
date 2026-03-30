@@ -12,14 +12,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class PTBAService {
@@ -33,14 +35,12 @@ public class PTBAService {
     @Autowired private MarchesRepo marchesRepo;
     @PersistenceContext EntityManager entityManager;
 
-    public List<PTBA> ptbaList(){
-        return ptbaRepo.findAll();
+    public List<PTBA> ptbaList(Integer date){
+        return ptbaRepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
     }
 
-    public List<SuiviPTBA> suiviPTBAList() {
-        List<SuiviPTBA> suiviList = suiviPTBARepo.findAll(
-                Sort.by(Sort.Direction.ASC, "id")
-        );
+    public List<SuiviPTBA> suiviPTBAList(Integer date) {
+        List<SuiviPTBA> suiviList = suiviPTBARepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
         for (SuiviPTBA suivi : suiviList) {
             if(suivi.getDateRealise() == null)
                 suivi.setStatutAlert(StatutCalculator.calculerStatut(suivi.getTache().getDateFin()));
@@ -61,6 +61,7 @@ public class PTBAService {
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
         ptba.setActivite(activite);
+        ptba.setAnnee(LocalDate.now().getYear());
         ptba.setFinancements(bailleurs);
 
         List<TachesActivites> taches = null;
@@ -75,10 +76,12 @@ public class PTBAService {
             case FOURNITURE -> {taches = TachesActivites.fourniture();}
         }
 
+        int i=0;
         for (TachesActivites t: taches) {
-            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), LocalDate.now(), LocalDate.now(), 0, t.getTaux(), t.getResultat());
+            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), ChronoUnit.DAYS.addTo(LocalDate.now(), i) , ChronoUnit.DAYS.addTo(LocalDate.now(), i+1), 0, t.getTaux(), t.getResultat());
             tacheList.add(th);
-            suiviPTBAList.add(new SuiviPTBA(th));
+            suiviPTBAList.add(new SuiviPTBA(th, LocalDate.now().getYear()));
+            i++;
         }
         ptba.setTaches(tacheList);
         ptbaRepo.save(ptba);
@@ -87,26 +90,13 @@ public class PTBAService {
 
         for (Taches th : savedTaches) {
             if(th.isSuivi() && (th.getType().equals(TypeActivites.TRAVAUX) || th.getType().equals(TypeActivites.ETUDE) || th.getType().equals(TypeActivites.FOURNITURE)))
-            {
                 createMarche(th);
-            }
-            if(th.isSuivi() && (th.getType().equals(TypeActivites.ATELIER) || th.getType().equals(TypeActivites.FORMATION)))
-            {
-                PlanifFormations formation = new PlanifFormations();
-                formation.setCode(th.getCode()+"."+formationsRepo.count()+1);
-                formation.setTache(th);
-                PlanifFormations pf = formationsRepo.save(formation);
-
-                SuiviFormations suivi = new SuiviFormations();
-                suivi.setPlanning(pf);
-                suiviFormationsRepo.save(suivi);
-            }
         }
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_ptba(Long id, String codeActivite, String description, int budget, String partiesAssocies, TypeActivites type, List<Bailleurs> bailleurs) {
+    public void update_ptba(Long id, String code, String codeActivite, String description, int budget, String partiesAssocies, TypeActivites type, List<Bailleurs> bailleurs) {
         PTBA ptba = ptbaRepo.getReferenceById(id);
 
         Activites activite = activitesRepo.findByCode(codeActivite);
@@ -118,8 +108,9 @@ public class PTBAService {
             montant+=t.getBudget();
         }
         if(montant > budget)
-            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
         ptba.setBudget(budget);
+        ptba.setCode(code);
         ptba.setDescription(description);
         ptba.setPartiesAssocies(partiesAssocies);
         ptba.setType(type);
@@ -158,7 +149,7 @@ public class PTBAService {
         }
 
         if(montant+budget > ptba.getBudget())
-            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
         if(dateDebut.isAfter(dateFin))
             throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
 
@@ -172,7 +163,7 @@ public class PTBAService {
             ptba.setDateFin(dateFin);
 
         Taches taches = new Taches();
-        taches.setCode(ptba.getCodeActivite()+"."+code);
+        taches.setCode(code);
         taches.setPtba(ptba);
         taches.setBudget(budget);
         taches.setTache(tache);
@@ -209,7 +200,7 @@ public class PTBAService {
             montant+=t.getBudget();
         }
         if(montant+budget-oldBudget > ptba.getBudget())
-            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité.");
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
         if(dateDebut.isAfter(dateFin))
             throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
 
@@ -221,7 +212,13 @@ public class PTBAService {
             ptba.setDateDebut(dateDebut);
         if(dateFin.isAfter(ptba.getDateFin()))
             ptba.setDateFin(dateFin);
-
+        if(taches.isSuivi() && (taches.getType() == TypeActivites.FORMATION || taches.getType() == TypeActivites.ETUDE)){
+            int budgets = 0;
+            if(formationsRepo.getAllBudget(taches.getId()) != null)
+                budgets = formationsRepo.getAllBudget(taches.getId());
+            if(budgets > budget)
+                throw new EntityNotFoundException("Le budget associé aux plannings de cette sous‑activité est plus élevé");
+        }
         taches.setBudget(budget);
         taches.setTache(tache);
         taches.setResponsable(userRepository.getReferenceById(idUser));
@@ -232,6 +229,10 @@ public class PTBAService {
         ptbaRepo.save(ptba);
     }
 
+    public List<Integer> getAllDates() {
+        return ptbaRepo.getAllDates();
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_tache_ptba(Long id) {
         tachesRepo.deleteById(id);
@@ -239,10 +240,10 @@ public class PTBAService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void suivi_ptba(Long id, StatutPTBA statut, String commentaire) {
+    public void suivi_ptba(Long id, StatutPTBA statut, LocalDate dateRealise, String commentaire) {
         SuiviPTBA suiviPTBA = suiviPTBARepo.getReferenceById(id);
         if(suiviPTBA.getTache().getResponsable() == null)
-            throw new EntityNotFoundException("Un responsable pour cette sous-activité requise pour poursuivre");
+            throw new EntityNotFoundException("Un responsable pour cette sous-activité est requise");
         if(suiviPTBA.getTache().isSuivi()){
             if(suiviPTBA.getTache().getType().equals(TypeActivites.FORMATION))
                 throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des formations");
@@ -255,10 +256,18 @@ public class PTBAService {
             if(suiviPTBA.getTache().getType().equals(TypeActivites.ETUDE))
                 throw new EntityNotFoundException("Le suivi de cette sous‑activité est géré par le suivi des marchés de consultances");
         }
+        if(statut == StatutPTBA.REALISEE && dateRealise == null)
+            throw new EntityNotFoundException("La date définitive est requise");
+        suiviPTBA.setDateRealise(dateRealise);
         suiviPTBA.setCommentaire(commentaire);
-        if(statut == StatutPTBA.REALISEE)
-            suiviPTBA.setDateRealise(LocalDate.now());
+        if(dateRealise == null)
+            suiviPTBA.setStatut(statut);
+        else
+            suiviPTBA.setStatut(StatutPTBA.REALISEE);
         suiviPTBARepo.save(suiviPTBA);
         entityManager.flush();
+    }
+    public List<Integer> getAllDatesSuivi() {
+        return suiviPTBARepo.getAllDates();
     }
 }

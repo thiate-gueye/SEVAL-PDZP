@@ -21,45 +21,45 @@ public class TachesActivites {
 
     public static List<TachesActivites> atelier() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01", TypeActivites.ATELIER, false, "Elaboration et validation des TDR", 20, "TDR élabore et validé"));
-        liste.add(new TachesActivites("02",TypeActivites.ATELIER, true, "Tenue de l'atelier", 80, "Atelier réalisé"));
+        liste.add(new TachesActivites("01", TypeActivites.ATELIER, false, "Elaborer et valider les TDR", 20, "TDR élaborés et validés"));
+        liste.add(new TachesActivites("02",TypeActivites.ATELIER, true, "Réaliser l'atelier", 80, "Atelier réalisé"));
         return liste;
     }
 
     public static List<TachesActivites> fourniture() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01",TypeActivites.FOURNITURE, false, "Elaboration et validation des specifications techniques", 10, "Specification élabore et validé"));
-        liste.add(new TachesActivites("02",TypeActivites.FOURNITURE, false,  "Selection d'un fournisseur", 20, "Contrat signe"));
-        liste.add(new TachesActivites("03",TypeActivites.FOURNITURE, true, "Reception provisoire des matériels", 60, "Matériels provisoirement réceptionné"));
-        liste.add(new TachesActivites("03",TypeActivites.FOURNITURE, true, "Reception définitive des matériels", 10, "Matériels définitivement réceptionné"));
+        liste.add(new TachesActivites("01",TypeActivites.FOURNITURE, false, "Elaborer et valider les spécifications techniques", 10, "Spécifications techniques élaborées et validées"));
+        liste.add(new TachesActivites("02",TypeActivites.FOURNITURE, false,  "Sélectionner un fournisseur", 20, "Contrat signé"));
+        liste.add(new TachesActivites("03",TypeActivites.FOURNITURE, true, "Réceptionner provisoirement les matériaux", 60, "Matériaux provisoirement réceptionnés"));
+        liste.add(new TachesActivites("04",TypeActivites.FOURNITURE, false, "Réceptionner définitivement les matériaux", 10, "Matériaux définitivement réceptionnés"));
         return liste;
     }
 
     public static List<TachesActivites> formation() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01",TypeActivites.FORMATION, false, "Elaboration  et validation des TDR", 10, "TDR élabore et validé"));
-        liste.add(new TachesActivites("02",TypeActivites.FORMATION, false, "Selection d'un consultant", 20, "Contrat signé"));
-        liste.add(new TachesActivites("03",TypeActivites.FORMATION, true,"Tenue de la formation", 60, "Formation réalisé"));
-        liste.add(new TachesActivites("04",TypeActivites.FORMATION, false,  "Reception du rapport de formation", 10, "Rapport réceptionné"));
+        liste.add(new TachesActivites("01",TypeActivites.FORMATION, false, "Elaborer  et valider des TDR", 10, "TDR élaborés et validés"));
+        liste.add(new TachesActivites("02",TypeActivites.FORMATION, false, "Sélectionner un consultant", 20, "Contrat signé"));
+        liste.add(new TachesActivites("03",TypeActivites.FORMATION, true,"Réaliser la formation", 60, "Formation réalisée"));
+        liste.add(new TachesActivites("04",TypeActivites.FORMATION, false,  "Réceptionner le rapport de la formation", 10, "Rapport réceptionné"));
         return liste;
     }
 
     public static List<TachesActivites> travaux() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01",TypeActivites.TRAVAUX, false,"Elaboration et validation du dossier de marché", 10, "Dossier de marché élabore et validé"));
-        liste.add(new TachesActivites("02",TypeActivites.TRAVAUX, false,"Selection de l'entreprise", 25, "Contrat signe"));
-        liste.add(new TachesActivites("03",TypeActivites.TRAVAUX, true,"Réalisation des travaux", 50, "Travaux réalisé"));
-        liste.add(new TachesActivites("04",TypeActivites.TRAVAUX, false,"Reception provisoire des travaux", 10, "Travaux provisoirement réceptionné"));
-        liste.add(new TachesActivites("05",TypeActivites.TRAVAUX, false,"Reception définitive des travaux", 5, "Travaux définitivement réceptionné"));
+        liste.add(new TachesActivites("01",TypeActivites.TRAVAUX, false,"Elaborer  et valider le dossier de marché", 10, "Dossier de marché élaboré et validé"));
+        liste.add(new TachesActivites("02",TypeActivites.TRAVAUX, false,"Sélectionner une entreprise", 25, "Contrat signé"));
+        liste.add(new TachesActivites("03",TypeActivites.TRAVAUX, true,"Réaliser les travaux", 50, "Travaux réalisés"));
+        liste.add(new TachesActivites("04",TypeActivites.TRAVAUX, false,"Réceptionner provisoirement les travaux", 10, "Travaux provisoirement réceptionnés"));
+        liste.add(new TachesActivites("05",TypeActivites.TRAVAUX, false,"Réceptionner définitivement les travaux", 5, "Travaux définitivement réceptionnés"));
         return liste;
     }
 
     public static List<TachesActivites> etude() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01",TypeActivites.ETUDE, false,"Elaboration et validation des TDR", 10, "TDR élabore et validé"));
-        liste.add(new TachesActivites("02",TypeActivites.ETUDE, false,"Selection d'un consultant", 20, "Contrat signé"));
-        liste.add(new TachesActivites("03",TypeActivites.ETUDE, true, "Réalisation de l'étude", 60, "Etude realise"));
-        liste.add(new TachesActivites("04",TypeActivites.ETUDE, false,"Validation de l'étude", 10, "Etude valide"));
+        liste.add(new TachesActivites("01",TypeActivites.ETUDE, false,"Elaborer  et valider les TDR", 10, "TDR élaborés et validés"));
+        liste.add(new TachesActivites("02",TypeActivites.ETUDE, false,"Sélectionner un consultant", 20, "Contrat signé"));
+        liste.add(new TachesActivites("03",TypeActivites.ETUDE, true, "Réaliser l'étude", 60, "Etude réalisée"));
+        liste.add(new TachesActivites("04",TypeActivites.ETUDE, false,"Valider l'étude", 10, "Etude validée"));
         return liste;
     }
 }

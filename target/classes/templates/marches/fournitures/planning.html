@@ -73,13 +73,13 @@
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
-                    <table id="multi-filter-select" class="table table-striped table-hover mb-0">
+                    <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="text-primary">
                         <tr>
                             <th>Code</th>
                             <th style="min-width: 120px;">Marché</th>
                             <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 140px;">Lieu livraison</th>
+                            <th style="min-width: 140px;">Village</th>
                             <th style="min-width: 150px;">Type d'équipement</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Date livraison</th>
@@ -92,11 +92,12 @@
                             <th>Code</th>
                             <th style="min-width: 120px;">Marché</th>
                             <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 140px;">Lieu livraison</th>
+                            <th style="min-width: 140px;">Village</th>
                             <th style="min-width: 150px;">Type d'équipement</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Date livraison</th>
                             <th style="min-width: 120px;">Statut</th>
+                            <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
@@ -126,9 +127,6 @@
                                     </div>
                                 </div>
                             </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(marchesFournitures)}">
-                            <td colspan="9" class="text-center">Aucun planning disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -160,7 +158,7 @@
                             <td th:text="${marcheFourniture.marche.zone.commune}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Lieu livraison</td>
+                            <td class="fw-bold col-md-4">Village</td>
                             <td th:text="${marcheFourniture.lieuLivraison}"></td>
                         </tr>
                         <tr>
@@ -191,7 +189,7 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade" th:if="${marcheFourniture.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+    <div class="modal fade"
         th:each="marcheFourniture : ${marchesFournitures}" th:id="'update'+${marcheFourniture.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -214,8 +212,8 @@
 
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
-                                        <input type="text" class="form-control"  name="lieuLivraison" required th:value="${marcheFourniture.lieuLivraison}" placeholder="Lieu de livraison">
-                                        <label>Lieu de livraison <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control"  name="lieuLivraison" required th:value="${marcheFourniture.lieuLivraison}" placeholder="Village">
+                                        <label>Village <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
@@ -326,8 +324,8 @@
 
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
-                                        <input type="text" class="form-control" required id="lieu" th:field="*{lieuLivraison}" placeholder="Lieu de livraison">
-                                        <label for="lieu">Lieu de livraison <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control" required id="lieu" th:field="*{lieuLivraison}" placeholder="Village">
+                                        <label for="lieu">Village <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>

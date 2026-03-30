@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 
 @Data
 @Entity
@@ -24,11 +26,19 @@ public class SuiviPTBA {
     private StatutEcarts statutAlert;
     private LocalDate dateRealise;
     private String commentaire;
+    private int annee;
 
-    public SuiviPTBA(Taches th) {
+    public SuiviPTBA(Taches th, int annee) {
         this.tache = th;
+        this.annee = annee;
     }
 
+    public String getEcart(LocalDate prevue){
+        long ecart = ChronoUnit.DAYS.between(Objects.requireNonNullElseGet(this.dateRealise, LocalDate::now), prevue);
+        if(ecart > 0)
+            return "+" +ecart+" jour(s)";
+        return ecart+" jour(s)";
+    }
     public String getBadge() {
         return switch (this.statut) {
             case EN_COURS -> "badge badge-passation";

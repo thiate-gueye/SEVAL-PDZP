@@ -14,4 +14,7 @@ public interface PlanifFormationsRepo extends JpaRepository<PlanifFormations, Lo
     @Modifying
     @Query("UPDATE PlanifFormations pf SET pf.statut = ?1 where pf.id = ?2")
     void changeStatutPlanning(StatutPlanning statut, Long id);
+
+    @Query("SELECT sum(pf.budget) FROM PlanifFormations pf WHERE pf.tache.id = ?1")
+    Integer getAllBudget(Long tache_id);
 }

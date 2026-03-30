@@ -73,33 +73,37 @@
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
-                    <table id="multi-filter-select" class="table table-striped table-hover mb-0">
+                    <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="text-primary">
                         <tr>
-                            <th>Référence</th>
-                            <th>Type</th>
-                            <th>Dénomination</th>
-                            <th>Sigle</th>
+                            <th style="min-width: 100px;">Référence</th>
+                            <th style="min-width: 120px;">Type</th>
+                            <th style="min-width: 140px;">Dénomination</th>
+                            <th style="min-width: 130px;">Sigle</th>
+                            <th style="min-width: 110px;">Contact</th>
+                            <th style="min-width: 120px;">Email</th>
                             <th>Action</th>
                         </tr>
                         </thead>
-                        <tfoot class="text-primary">
+                        <tfoot>
                         <tr>
-                            <th>Type</th>
-                            <th>Dénomination</th>
-                            <th>Sigle</th>
-                            <th>Prestataire</th>
+                            <th style="min-width: 100px;">Référence</th>
+                            <th style="min-width: 120px;">Type</th>
+                            <th style="min-width: 140px;">Dénomination</th>
+                            <th style="min-width: 130px;">Sigle</th>
+                            <th style="min-width: 110px;">Contact</th>
+                            <th style="min-width: 120px;">Email</th>
+                            <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="prestataire:${prestataires}">
-                            <td class="flex-grow-1" th:text="${prestataire.reference}"></td>
-                            <td>
-                                <!-- th:classappend="${prestataire.getBadge()}" -->
-                                <span class="flex-grow-1" th:text="${#strings.replace(prestataire.type, '_',' ')}"></span>
-                            </td>
-                            <td class="flex-grow-1" style="max-width: 200px;" th:text="${prestataire.prestataire}"></td>
-                            <td class="flex-grow-1" th:text="${prestataire.sigle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${prestataire.reference}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#strings.replace(prestataire.type, '_',' ')}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${prestataire.prestataire}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${prestataire.sigle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 110px;" th:text="${prestataire.contact}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${prestataire.email}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${prestataire.id}">
@@ -113,9 +117,6 @@
                                     </div>
                                 </div>
                             </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(prestataires)}">
-                            <td colspan="5" class="text-center">Aucun prestataire disponible</td>
                         </tr>
                         </tbody>
                     </table>
@@ -139,19 +140,27 @@
                             <td th:text="${prestataire.reference}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Acteur économique</td>
+                            <td class="fw-bold col-md-4">Type</td>
                             <td>
                                 <!-- th:classappend="${prestataire.getBadge()}" -->
                                 <span class=""  th:text="${prestataire.type}"></span>
                             </td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Acronyme</td>
+                            <td class="fw-bold col-md-4">Dénomination</td>
+                            <td th:text="${prestataire.prestataire}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Sigle</td>
                             <td th:text="${prestataire.sigle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Prestataire</td>
-                            <td th:text="${prestataire.prestataire}"></td>
+                            <td class="fw-bold col-md-4">Contact</td>
+                            <td th:text="${prestataire.contact}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Email</td>
+                            <td th:text="${prestataire.email}"></td>
                         </tr>
                     </table>
                 </div>
@@ -189,20 +198,32 @@
                                                     th:value="${type}" th:text="${#strings.replace(type, '_',' ')}" >
                                             </option>
                                         </select>
-                                        <label>Acteur économique <span style="color: red;">*</span></label>
+                                        <label>Type <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" name="sigle" th:value="${prestataire.sigle}" placeholder="Acronyme">
-                            <label>Acronyme <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" required name="prestataire" th:value="${prestataire.prestataire}" placeholder="Dénomination">
+                            <label>Dénomination <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="prestataire" th:value="${prestataire.prestataire}" placeholder="Prestataire">
-                            <label>Prestataire <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" name="sigle" th:value="${prestataire.sigle}" placeholder="Sigle">
+                            <label>Sigle <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" name="contact" th:value="${prestataire.contact}" class="form-control" required
+                                   pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
+                                   title="Format attendu : +221 77 123 45 67">
+                            <label>Contact <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" required name="email" th:value="${prestataire.email}" placeholder="Email">
+                            <label>Email <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-between">
@@ -268,20 +289,32 @@
                                                     th:value="${type}" th:text="${#strings.replace(type, '_',' ')}" >
                                             </option>
                                         </select>
-                                        <label>Acteur économique <span style="color: red;">*</span></label>
+                                        <label>Type <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" id="sigle" th:field="*{sigle}" placeholder="Acronyme">
-                            <label for="sigle">Acronyme <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" id="sigle" th:field="*{sigle}" placeholder="Sigle">
+                            <label for="sigle">Sigle <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="prestataire" th:field="*{prestataire}" placeholder="Prestataire">
-                            <label for="prestataire">Prestataire <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" required id="prestataire" th:field="*{prestataire}" placeholder="Dénomination">
+                            <label for="prestataire">Dénomination <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" th:field="*{contact}" class="form-control" required placeholder="77 123 45 67 / 33 123 45 67"
+                                   pattern="^(33|70|71|74|75|76|77|78)\s\d{3}\s\d{2}\s\d{2}$"
+                                   title="Format attendu : 77 123 45 67 / 33 123 45 67">
+                            <label>Contact <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" required id="email" th:field="*{email}" placeholder="Email">
+                            <label for="email">Email <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">

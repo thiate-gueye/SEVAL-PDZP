@@ -37,7 +37,7 @@
                     </ul>
                 </div>
                 <!-- Add new -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addPTBAModal"> <i class="fas fa-plus me-1"></i> Ajouter activité</a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addPTBAModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -72,38 +72,55 @@
         <!-- Table -->
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
+                <div class="col-2 ms-auto">
+                    <form class="mb-3" id="form" th:action="@{/ptba/}">
+                        <select class='form-control' id="plan" name="date">
+                            <span th:if="${date} != null">
+                                <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
+                            </span>
+                            <span th:each="date:${dates}">
+                                <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
+                            </span>
+                        </select>
+                    </form>
+                </div>
                 <div class="accordion" id="activitiesAccordion">
                     <span th:each="activity : ${ptbaList}">
                         <div class="accordion-item">
                             <h2 class="accordion-header" th:id="'heading' + ${activity.id}">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                         th:attr="data-bs-target='#collapse' + ${activity.id}" aria-expanded="false">
-                                    <i class="fas fa-folder me-2"></i> <span th:text="${'Activité '+activity.activite.code+' : '+activity.activite.libelle}"></span>
+                                    <i class="fas fa-folder me-2"></i> <span th:text="${'Planning '+activity.code+' : '+activity.description}"></span>
                                 </button>
                             </h2>
                             <div th:id="'collapse' + ${activity.id}" class="accordion-collapse collapse"
                                  th:attr="data-bs-parent='#activitiesAccordion'">
                                 <div class="accordion-body">
-                                    <div class="d-flex justify-content mb-3" th:if="${activity.description}">
-                                        <strong>Description : </strong> <span th:text="${activity.description}"></span>
-                                    </div>
                                     <div class="d-flex justify-content-start gap-5 mb-3">
                                         <div class="me-4">
-                                            <strong>Budget : </strong> <span th:text="${activity.formatBudget()+' XOF'}"></span>
-                                        </div>
-                                        <div class="me-4">
-                                            <strong>Financements : </strong> <span th:text="${activity.financements}"></span>
-                                        </div>
-                                        <div class="me-4">
-                                            <strong>Parties associées : </strong> <span th:text="${activity.partiesAssocies}"></span>
+                                            Activité rattachée : <strong><span th:text="${activity.activite.code+' - '+activity.activite.libelle}"></span></strong>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-start gap-5 mb-3">
                                         <div class="me-4">
-                                            <strong>Date de début de l'activité : </strong> <span th:if="${activity.dateDebut} != null" th:text="${#temporals.format(activity.dateDebut, 'dd/MM/yyyy')}"></span>
+                                            Budget : <strong><span th:text="${activity.formatBudget()+' TTC'}"></span></strong>
                                         </div>
                                         <div class="me-4">
-                                            <strong>Date de fin de l'activité : </strong> <span th:if="${activity.dateFin} != null" th:text="${#temporals.format(activity.dateFin, 'dd/MM/yyyy')}"></span>
+                                            Financements : <strong><span th:text="${activity.financements}"></span></strong>
+                                        </div>
+                                        <div class="me-4">
+                                            Parties associées : <strong><span th:text="${activity.partiesAssocies}"></span></strong>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-start gap-5 mb-3">
+                                        <div class="me-4">
+                                            Date de début : <strong><span th:if="${activity.dateDebut} != null" th:text="${#temporals.format(activity.dateDebut, 'dd/MM/yyyy')}"></span></strong>
+                                        </div>
+                                        <div class="me-4">
+                                            Date de fin : <strong><span th:if="${activity.dateFin} != null" th:text="${#temporals.format(activity.dateFin, 'dd/MM/yyyy')}"></span></strong>
+                                        </div>
+                                        <div class="me-4">
+                                            Durée : <strong><span th:text="${activity.duree}+ ' jour(s)'"></span></strong>
                                         </div>
                                     </div>
                                     <div class="mb-3 d-flex justify-content-end">
@@ -114,10 +131,10 @@
                                             </div>
                                             -->
                                             <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#updatePTBA'+${activity.id}">
-                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i> <strong>Modifier l'activité</strong>
+                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i> <strong>Modifier le planning</strong>
                                             </div>
                                             <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#deletePTBA'+${activity.id}">
-                                                <i class="fas btn-circle text-danger fa-trash fa-lg" title="Suppression"></i> <strong>Supprimer l'activité</strong>
+                                                <i class="fas btn-circle text-danger fa-trash fa-lg" title="Suppression"></i> <strong>Supprimer le planning</strong>
                                             </div>
                                         </div>
                                     </div>
@@ -141,7 +158,7 @@
                                                <tr>
                                                    <td class="flex-grow-1 text-truncate" style="max-width: 100px;">
                                                         <i class="fas fa-circle-check me-2"></i>
-                                                        <span th:text="${tache.code}"></span>
+                                                        <span th:text="${tache.ptba.code+'.'+tache.code}"></span>
                                                     </td>
                                                     <td class="flex-grow-1 text-truncate" style="max-width: 200px;">
                                                         <span th:text="${tache.tache}"></span>
@@ -182,7 +199,7 @@
                                             </table>
                                         </div>
                                     </div>
-                                    <div th:if="${activity.taches.isEmpty()}"class="text-center py-4">
+                                    <div th:if="${activity.taches.isEmpty()}" class="text-center py-4">
                                         <i class="fas fa-inbox" style="font-size: 2rem; color: #dee2e6;"></i>
                                         <p class="text-muted mt-2">Aucune sous-activité pour cette activité</p>
                                     </div>
@@ -193,8 +210,8 @@
                 </div>
                 <div th:if="${ptbaList.isEmpty()}" class="empty-state">
                     <i class="fas fa-inbox"></i>
-                    <h3>Aucune activité</h3>
-                    <p>Commencez par créer votre première activité</p>
+                    <h3>Aucun planning</h3>
+                    <p>Commencez par planifier votre première activité</p>
                 </div>
             </div>
         </div>
@@ -206,7 +223,7 @@
             <div class="modal-dialog modal-lg  modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fs-5" id="infoLabel">Detail de la sous-activité</h5>
+                        <h5 class="modal-title fs-5" id="infoLabel">Détail de la sous-activité</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -233,7 +250,7 @@
                             </tr>
                             <tr>
                                 <td class="fw-bold col-md-4">Budget</td>
-                                <td th:text="${tache.formatBudget()}+' XOF'"></td>
+                                <td th:text="${tache.formatBudget()}+' TTC'"></td>
                             </tr>
                             <tr>
                                 <td class="fw-bold col-md-4">Responsable</td>
@@ -406,20 +423,33 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-pencil"></i> Modifier de l'activité</h5>
+                        <h5 class="modal-title"><i class="fas fa-pencil"></i> Modifier du planning</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <form th:action="@{/ptba/modif}" method="post">
-                            <div class="form-floating mb-3">
-                                <input name="id" th:value="${activity.id}" readonly hidden="hidden">
-                                <select class="form-select" name="codeActivite" required>
-                                    <option th:value="${activity.activite.code}" th:text="${activity.activite.code+' : '+activity.activite.libelle}"></option>
-                                    <option th:each="activite : ${activites}"
-                                            th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
-                                    </option>
-                                </select>
-                                <label>Activité <span style="color: red;">*</span></label>
+                            <div class="mb-3">
+                                <div class="row mb-2">
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" required name="code" th:value="*{activity.code}" placeholder="Code">
+                                            <label>Code <span style="color: red;">*</span></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-9">
+                                        <div class="form-floating mb-3">
+                                            <input name="id" th:value="${activity.id}" readonly hidden="hidden">
+                                            <select class="form-select" name="codeActivite" required>
+                                                <option th:value="${activity.activite.code}" th:text="${activity.activite.code+' : '+activity.activite.libelle}"></option>
+                                                <option th:each="activite : ${activites}"
+                                                        th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
+                                                </option>
+                                            </select>
+                                            <label>Activité <span style="color: red;">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="form-floating mb-3">
@@ -470,7 +500,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression de l’activité '+${activity.activite.code}+' du PTBA'"></h5>
+                        <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${activity.code}+' du PTBA'"></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -503,13 +533,26 @@
                 <div class="modal-body">
                     <form th:action="@{/ptba/ajout}" method="post" th:object="${ptba}">
 
-                        <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{codeActivite}" required>
-                                <option th:each="activite : ${activites}"
-                                        th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
-                                </option>
-                            </select>
-                            <label>Activité <span style="color: red;">*</span></label>
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
+                                        <label for="code">Code <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-9">
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" th:field="*{codeActivite}" required>
+                                            <option th:each="activite : ${activites}"
+                                                    th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
+                                            </option>
+                                        </select>
+                                        <label>Activité <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -609,6 +652,11 @@
         new MultiSelectTag(select.id, {
             placeholder: 'Sources de financement :'
         });
+    });
+</script>
+<script th:inline="javascript">
+    $('#plan').on('change', function () {
+        this.form.submit();
     });
 </script>
 </body>

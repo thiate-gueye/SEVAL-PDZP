@@ -41,8 +41,8 @@ public class FormationsController {
         List<ZonesInterventions> zones = zonesService.zonesTrie();
         List<Taches> taches = ptbaService.tachesFormations();
         List<StatutPlanning> status = new ArrayList<>();
+        status.add(StatutPlanning.NON_DU);
         status.add(StatutPlanning.PLANIFIE);
-        status.add(StatutPlanning.EN_EXECUTION);
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
@@ -52,12 +52,30 @@ public class FormationsController {
         return "formations/planning";
     }
 
+    @PostMapping("/planning/ajout")
+    public String add_planning(PlanifFormations formation, RedirectAttributes redirectAttributes){
+        try{
+            formationsService.add_formation(formation);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+        }
+
+        return "redirect:/formations/planning";
+    }
+
     @PostMapping("/planning/modif")
     public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam String codeZone,
                                   @RequestParam StatutPlanning statut,  @RequestParam String lieu, @RequestParam int participants,
-                                  @RequestParam LocalDate datePlanning, @RequestParam int nbreJour, RedirectAttributes redirectAttributes){
+                                  @RequestParam LocalDate datePlanning, @RequestParam int nbreJour, @RequestParam String thematique,
+                                  @RequestParam int  budget, @RequestParam int oldBudget, RedirectAttributes redirectAttributes){
         try{
-            formationsService.update_formation(id, code, statut, codeZone, lieu, nbreJour, participants, datePlanning);
+            formationsService.update_formation(id, code, statut, codeZone, lieu, nbreJour, participants, datePlanning, thematique, budget, oldBudget);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -84,8 +102,16 @@ public class FormationsController {
 
     @GetMapping("/execution")
     public String execution(Model modal){
-        List<SuiviFormations> suivis = formationsService.suiviFormation();
-        modal.addAttribute("suivis", suivis);
+        List<SuiviFormations> suivisEnCours = formationsService.suiviFormation();
+        List<SuiviFormations> suivisRealises = new ArrayList<>();
+        for(SuiviFormations s : suivisEnCours){
+            if(s.getDateFormation() != null){
+                suivisRealises.add(s);
+            }
+        }
+        suivisEnCours.removeAll(suivisRealises);
+        modal.addAttribute("suivisRealises", suivisRealises);
+        modal.addAttribute("suivisEnCours", suivisEnCours);
         return "formations/execution";
     }
 

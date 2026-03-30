@@ -7,6 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 
 @Data
 @Entity
@@ -27,15 +28,9 @@ public class SuiviMarchesConsultances {
     private String commentaire;
 
     public String getEcart(LocalDate prevue){
-        if(this.dateReelle != null){
-            long ecart = ChronoUnit.DAYS.between(this.dateReelle, prevue);
-            return ecart+" jour(s)";
-        }
-       return "";
-    }
-
-    public String getEcart1(LocalDate prevue){
-        long ecart = ChronoUnit.DAYS.between(LocalDate.now(), prevue);
+        long ecart = ChronoUnit.DAYS.between(Objects.requireNonNullElseGet(this.dateReelle, LocalDate::now), prevue);
+        if(ecart > 0)
+            return "+" +ecart+" jour(s)";
         return ecart+" jour(s)";
     }
 

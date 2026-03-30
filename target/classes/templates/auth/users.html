@@ -75,7 +75,7 @@
             </div>
         </div>
     </div>
-    <!-- delete modal -->
+    <!-- reset modal -->
     <div class="modal fade" th:each="user : ${users}" th:id="'reset'+${user.id}" aria-labelledby="resetLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -196,9 +196,9 @@
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" th:field="*{phone}" class="form-control" required placeholder="+221 77 123 45 67"
-                                   pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
-                                   title="Format attendu : +221 77 123 45 67">
+                            <input type="text" th:field="*{phone}" class="form-control" required placeholder="77 123 45 67 / 33 123 45 67"
+                                   pattern="^(33|70|71|74|75|76|77|78)\s\d{3}\s\d{2}\s\d{2}$"
+                                   title="Format attendu : 77 123 45 67 / 33 123 45 67">
                             <label>Contact <span style="color: red;">*</span></label>
                         </div>
 

@@ -10,7 +10,7 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 🤝 Les marchés du projet</h1>
+            <h1 class="h3"> 🤝 Liste des marchés du projet</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -71,7 +71,7 @@
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
-                    <table id="multi-filter-select" class="table table-striped table-hover mb-0">
+                    <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="text-primary">
                         <tr>
                             <th style="min-width: 120px;">Numéro BAD</th>
@@ -82,7 +82,7 @@
                             <th style="min-width: 120px;">Commune</th>
                             <th style="min-width: 120px;">Montant TTC</th>
                             <th>Adjudicataire</th>
-                            <th style="min-width: 130px;">Délai execution</th>
+                            <th style="min-width: 130px;">Délai d'exécution</th>
                             <th style="min-width: 120px;">Ordre de service</th>
                             <th style="min-width: 120px;">Date de clôture</th>
                             <th style="min-width: 150px;">Commentaire</th>
@@ -105,6 +105,7 @@
                             <th style="min-width: 120px;">Date de clôture</th>
                             <th style="min-width: 150px;">Commentaire</th>
                             <th style="min-width: 120px;">Statut</th>
+                            <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
@@ -112,7 +113,7 @@
                             <td class="flex-grow-1" th:text="${marche.codeBAD}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 130px;"  th:text="${marche.code}"></td>
                             <td class="flex-grow-1" th:text="${marche.tache.ptba.activite.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${marche.tache.ptba.description}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${marche.tache.ptba.description}"></td>
                             <td>
                                 <span class="flex-grow-1" th:classappend="${marche.getBadgeType()}"  th:text="${marche.typeMarche}"></span>
                             </td>
@@ -136,9 +137,6 @@
                                     </div>
                                 </div>
                             </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(marches)}">
-                            <td colspan="14" class="text-center">Aucun marché disponible</td>
                         </tr>
                         </tbody>
                     </table>

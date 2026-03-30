@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -25,23 +27,40 @@ public class PTBAController {
     @Autowired private UserService userService;
 
     @GetMapping("/")
-    public String ptba(Model modal) {
-        List<PTBA> ptbaList = ptbaService.ptbaList();
+    public String ptba(Model modal, @RequestParam(required = false) Integer date) {
+        List<PTBA> ptbaList = ptbaService.ptbaList(date);
         List<Activites> activites = activitesService.activites();
         List<User> responsables = userService.users(0L);
+        for (PTBA p:ptbaList) {
+            p.setDuree(ChronoUnit.DAYS.between(p.getDateDebut(), p.getDateFin()));
+        }
 
         modal.addAttribute("tache", new Taches());
         modal.addAttribute("ptba", new PTBA());
         modal.addAttribute("ptbaList", ptbaList);
         modal.addAttribute("activites", activites);
+        modal.addAttribute("date", date);
+        modal.addAttribute("dates", ptbaService.getAllDates());
+        modal.addAttribute("now", LocalDate.now().getYear());
         modal.addAttribute("responsables", responsables);
         return "activites/ptba";
     }
 
     @GetMapping("/suivis")
-    public String suivis_ptba(Model modal) {
-        List<SuiviPTBA> suivisPTBA = ptbaService.suiviPTBAList();
-        modal.addAttribute("suivisPTBA", suivisPTBA);
+    public String suivis_ptba(Model modal,  @RequestParam(required = false) Integer date) {
+        List<SuiviPTBA> suivisEnCours = ptbaService.suiviPTBAList(date);
+        List<SuiviPTBA> suivisRealises = new ArrayList<>();
+        for(SuiviPTBA s : suivisEnCours){
+            if(s.getDateRealise() != null){
+                suivisRealises.add(s);
+            }
+        }
+        suivisEnCours.removeAll(suivisRealises);
+        modal.addAttribute("date", date);
+        modal.addAttribute("dates", ptbaService.getAllDatesSuivi());
+        modal.addAttribute("now", LocalDate.now().getYear());
+        modal.addAttribute("suivisRealises", suivisRealises);
+        modal.addAttribute("suivisEnCours", suivisEnCours);
         return "activites/suivi-ptba";
     }
 
@@ -52,7 +71,7 @@ public class PTBAController {
             ptbaService.add_ptba(ptba, bailleurs);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+ptba.getCode()+" est déjà utilisé");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -64,17 +83,18 @@ public class PTBAController {
 
     @PostMapping("/modif")
     public String update_ptba(@RequestParam Long id, @RequestParam String codeActivite, @RequestParam String description,
-                              @RequestParam int budget, @RequestParam String partiesAssocies,  RedirectAttributes redirectAttributes,
-                              @RequestParam TypeActivites type,  @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs){
+                              @RequestParam int budget, @RequestParam String partiesAssocies,  @RequestParam String code,
+                              RedirectAttributes redirectAttributes, @RequestParam TypeActivites type,
+                              @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs){
         try{
-            ptbaService.update_ptba(id, codeActivite, description, budget, partiesAssocies, type, bailleurs);
-            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+            ptbaService.update_ptba(id, code, codeActivite, description, budget, partiesAssocies, type, bailleurs);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+code+" est déjà utilisé");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée");
         }
 
         return "redirect:/ptba/";
@@ -128,10 +148,11 @@ public class PTBAController {
     }
 
     @PostMapping("/taches/suivi")
-    public String suivi_ptba(@RequestParam Long id, @RequestParam(required = false) String commentaire, @RequestParam StatutPTBA statut,
-                                        RedirectAttributes redirectAttributes){
+    public String suivi_ptba(@RequestParam Long id, @RequestParam(required = false) LocalDate dateRealise,
+                             @RequestParam(required = false)  String commentaire, @RequestParam StatutPTBA statut,
+                             RedirectAttributes redirectAttributes){
         try{
-            ptbaService.suivi_ptba(id, statut, commentaire);
+            ptbaService.suivi_ptba(id, statut, dateRealise, commentaire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

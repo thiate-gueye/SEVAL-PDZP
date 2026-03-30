@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -31,10 +32,14 @@ public class MarchesConsultancesController {
         PlanifMarchesConsultances marcheConsultance = new PlanifMarchesConsultances();
         List<PlanifMarchesConsultances> marchesConsultances = marchesConsultancesService.planifMarchesConsultances();
         List<Marches> marches = marchesService.marchesByType(TypeMarches.CONSULTANCES);
+        List<StatutPlanning> statuts = new ArrayList<>();
+        statuts.add(StatutPlanning.NON_DU);
+        statuts.add(StatutPlanning.PLANIFIE);
 
         model.addAttribute("marchesConsultances", marchesConsultances);
         model.addAttribute("marcheConsultance", marcheConsultance);
         model.addAttribute("marches", marches);
+        model.addAttribute("statuts", statuts);
         return "marches/consultances/planning";
     }
 
@@ -86,10 +91,12 @@ public class MarchesConsultancesController {
     public String execution(Model model) {
         SuiviMarchesConsultances suivi = new SuiviMarchesConsultances();
         List<PlanifMarchesConsultances> plannings = marchesConsultancesService.planifMarchesConsultances();
-        List<SuiviMarchesConsultances> suivis = marchesConsultancesService.suiviMarchesConsultances();
+        List<SuiviMarchesConsultances> suivisEnCours = marchesConsultancesService.suiviMarchesEnCours();
+        List<SuiviMarchesConsultances> suivisRealises = marchesConsultancesService.suiviMarchesRealises();
 
         model.addAttribute("plannings", plannings);
-        model.addAttribute("suivis", suivis);
+        model.addAttribute("suivisEnCours", suivisEnCours);
+        model.addAttribute("suivisRealises", suivisRealises);
         model.addAttribute("suivi", suivi);
 
         return "marches/consultances/execution";

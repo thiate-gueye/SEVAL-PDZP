@@ -19,5 +19,7 @@ public class Prestataires {
     private String sigle;
     @Column(name = "prestataire", nullable = false)
     private String prestataire;
+    private String contact;
+    private String email;
 
 }

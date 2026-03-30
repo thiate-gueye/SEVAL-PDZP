@@ -33,6 +33,7 @@ public class PlanifMarchesFournitures {
     }
     public String getBadge() {
         return switch (this.statut) {
+            case NON_DU -> "badge badge-non-du";
             case PLANIFIE -> "badge badge-planifie";
             case EN_EXECUTION -> "badge badge-execution";
             case ACHEVEE -> "badge badge-acheve";

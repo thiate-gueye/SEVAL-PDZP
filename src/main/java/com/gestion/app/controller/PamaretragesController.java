@@ -58,7 +58,7 @@ public class PamaretragesController {
             pseService.add_pse(pse);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code "+ pse.getCode() +" est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ pse.getCode() +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -77,7 +77,7 @@ public class PamaretragesController {
             pseService.update_pse(id, code, resultat, indicateur, description, anneeRef, valeurRef, source, methode, frequence, responsable);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cet code"+ code +" est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ code +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -168,9 +168,10 @@ public class PamaretragesController {
 
     @PostMapping("/prestataires/modif")
     public String update_prestataire(@RequestParam  Long id, @RequestParam String reference, @RequestParam TypePrestataires type,
-                                     @RequestParam String sigle, @RequestParam String prestataire, RedirectAttributes redirectAttributes) {
+                                     @RequestParam String sigle, @RequestParam String prestataire, @RequestParam String contact,
+                                     @RequestParam String email, RedirectAttributes redirectAttributes) {
         try {
-                prestatairesService.update_prestataire(id, reference, type, sigle, prestataire);
+                prestatairesService.update_prestataire(id, reference, type, sigle, prestataire, contact, email);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette référence est déjà utilisé.");

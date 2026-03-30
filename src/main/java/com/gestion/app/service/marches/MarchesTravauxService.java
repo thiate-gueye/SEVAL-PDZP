@@ -66,7 +66,7 @@ public class MarchesTravauxService {
         if(marche == null)
             throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + planning.getCodeMarche());
         if(marche.getZone() == null)
-            throw new EntityNotFoundException("Commune porteuse du marché requise pour poursuivre");
+            throw new EntityNotFoundException("Commune porteuse du marché requise");
         if(marche.getTache().getResponsable() == null || marche.getTache().getResponsable().equals(""))
             throw new EntityNotFoundException("Responsable de cette sous-activité requis au niveau du PTBA");
         planning.setMarche(marche);
@@ -83,7 +83,7 @@ public class MarchesTravauxService {
         if(marche == null)
             throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + codeMarche);
         if(marche.getZone() == null)
-            throw new EntityNotFoundException("Commune porteuse du marché requise pour poursuivre");
+            throw new EntityNotFoundException("Commune porteuse du marché requise");
         PlanifMarchesTravaux planning = new PlanifMarchesTravaux();
         planning.setMarche(marche);
         planning.setId(id);
@@ -118,13 +118,13 @@ public class MarchesTravauxService {
             throw new EntityNotFoundException("Aucun planning trouvé avec le code : " + suivi.getCodePlanning());
         }
         if(planning.getMarche().getMontant() <= 0)
-            throw new EntityNotFoundException("Le montant du marché requise pour poursuivre");
+            throw new EntityNotFoundException("Le montant du marché requise");
         if(planning.getMarche().getPrestataire() == null)
-            throw new EntityNotFoundException("L'attributaire du marché requise pour poursuivre");
+            throw new EntityNotFoundException("L'attributaire du marché requise");
         if(planning.getMarche().getDelaisExecution() <=0)
-            throw new EntityNotFoundException("Le délai d'exécution du marché requise pour poursuivre");
+            throw new EntityNotFoundException("Le délai d'exécution du marché requise");
         if(planning.getMarche().getOrdreService() == null)
-            throw new EntityNotFoundException("La date d'ordre de service du marché requise pour poursuivre");
+            throw new EntityNotFoundException("La date d'ordre de service du marché requise");
 
         LocalDate currentDate = LocalDate.now();
         String code = "S_"+suivi.getCodePlanning()+"_"+currentDate.getMonthValue()+"_"+currentDate.getYear();
