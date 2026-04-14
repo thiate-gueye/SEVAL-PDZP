@@ -20,4 +20,7 @@ public interface PlanifMarchesTravauxRepo extends JpaRepository<PlanifMarchesTra
     @Modifying
     @Query("UPDATE PlanifMarchesTravaux pmt SET pmt.statut = ?1 where pmt.id = ?2")
     void changeStatutPlanning(StatutPlanning statut, Long id);
+
+    @Query("SELECT  pmt FROM PlanifMarchesTravaux pmt WHERE pmt.id NOT IN (SELECT DISTINCT smt.planning.id FROM SuiviMarchesTravaux smt)")
+    List<PlanifMarchesTravaux> newPlanifMT();
 }

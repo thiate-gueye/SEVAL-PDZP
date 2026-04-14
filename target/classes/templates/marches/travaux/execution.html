@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="fragments/layout :: head">
+<head th:replace="~{fragments/layout :: head}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<header th:replace="fragments/layout :: header"></header>
+<header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="flex-grow-1">
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 📋 Suivi physique des marchés de travaux</h1>
+            <h1 class="h3">📋 Suivi des marchés de travaux</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -36,6 +36,7 @@
                         </li>
                     </ul>
                 </div>
+
                 <!-- Add new -->
                 <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
@@ -72,196 +73,51 @@
         <!-- Table -->
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
-                <div class="table-responsive">
-                    <table id="tasksEnCours" class="table table-striped table-hover mb-0">
-                        <thead class="text-primary">
-                        <tr>
-                            <th>Code</th>
-                            <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 150px;">Village</th>
-                            <th style="min-width: 150px;">Nature</th>
-                            <th>Année</th>
-                            <th>Mois</th>
-                            <th style="min-width: 130px;">Taux d'exécution</th>
-                            <th style="min-width: 100px;">Date de suivi</th>
-                            <th style="min-width: 200px;">Commentaire</th>
-                            <th>Action</th>
-                        </tr>
-                        </thead>
-                        <tfoot class="text-primary">
-                        <tr>
-                            <th>Code</th>
-                            <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 150px;">Village</th>
-                            <th style="min-width: 150px;">Nature</th>
-                            <th>Année</th>
-                            <th>Mois</th>
-                            <th style="min-width: 130px;">Taux d'exécution</th>
-                            <th style="min-width: 100px;">Date de suivi</th>
-                            <th style="min-width: 200px;">Commentaire</th>
-                            <th></th>
-                        </tr>
-                        </tfoot>
-                        <tbody>
-                        <tr class="text-dark" th:each="suivi : ${suivis}">
-                            <td class="flex-grow-1" th:text="${suivi.code}"></td>
-                            <td class="flex-grow-1" th:text="${suivi.planning.marche.zone.commune}"></td>
-                            <td class="flex-grow-1" th:text="${suivi.planning.village}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;"  th:text="${suivi.planning.nature}"></td>
-                            <td class="flex-grow-1" th:text="${suivi.annee}"></td>
-                            <td class="flex-grow-1" th:text="${suivi.mois}"></td>
-                            <td class="flex-grow-1" th:text="${suivi.tauxExecution}"></td>
-                            <td class="flex-grow-1" th:text="${#temporals.format(suivi.dateSuivi, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.commentaire}"></td>
-                            <td class="align-middle text-center">
-                                <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
-                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                    </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
-                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                    </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${suivi.id}">
-                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- info Modal -->
-    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'info'+${suivi.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le suivi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Détail sur le suivi : '+ ${suivi.code}"></h4>
-                    <table class="table table-bordered w-100">
-                        <tr>
-                            <td class="fw-bold col-md-4">Code</td>
-                            <td th:text="${suivi.code}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Commune</td>
-                            <td th:text="${suivi.planning.marche.zone.commune}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Village</td>
-                            <td th:text="${suivi.planning.village}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Nature réalisation</td>
-                            <td th:text="${suivi.planning.nature}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Année</td>
-                            <td th:text="${suivi.annee}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Mois</td>
-                            <td th:text="${suivi.mois}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Taux d'exécution</td>
-                            <td th:text="${suivi.tauxExecution}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Date de suivi</td>
-                            <td th:text="${suivi.dateSuivi}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Commentaire</td>
-                            <td th:text="${suivi.commentaire}"></td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- update Modal -->
-    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
-        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du suivi '+${suivi.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form th:action="@{/marches/travaux/execution/modif}" method="post">
-                        <div class="form-floating mb-3">
-                            <select class="form-select" name="codePlanning" required>
-                                <option th:value="${suivi.planning.code}" th:text="${suivi.planning.marche.zone.commune+'-'+suivi.planning.village+' : '+suivi.planning.nature}"></option>
-                                <option th:each="planning : ${plannings}"
-                                        th:value="${planning.code}" th:text="${planning.marche.zone.commune+'-'+planning.village+' : '+planning.nature}">
-                                </option>
-                            </select>
-                            <label>Réalisation <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="number" class="form-control" name="taux" min="0" max="100" step="0.01" required th:value="${suivi.tauxExecution}" placeholder="Taux d'exécution">
-                            <label>Taux d'exécution <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input name="id" hidden="hidden" readonly required th:value="${suivi.id}">
-                            <input type="text" class="form-control"  name="commentaire" th:value="${suivi.commentaire}" placeholder="Commentaire">
-                            <label>Commentaire</label>
-                        </div>
-
-                        <div class="modal-footer col-sm-12 d-flex justify-content-between">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- delete modal -->
-    <div class="modal fade" th:each="suivi : ${suivis}" th:id="'delete'+${suivi.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du suivi '+${suivi.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form class="text-center"
-                          th:action="@{/marches/travaux/execution/suppression}" method="post">
-                        <input hidden name="id"
-                               th:value="${suivi.id}"/>
-                        <div class="h5 text-danger fw-bold">Confirmation</div>
-                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
-                        </div>
-                        <div class="modal-footer">
-                            <div class='col-sm-12 d-flex justify-content-between'>
-                                <button class='btn btn-add' type='submit'>Supprimer</button>
-                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                <div class="row align-items-end mb-3">
+                    <!-- Formulaire à gauche -->
+                    <div class="col-md-10">
+                        <form class="row">
+                            <div class="form-floating col-md-6">
+                                <select name="annees[]" id="annees" multiple>
+                                    <option value="2026" selected="selected">2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                    <option value="2029">2029</option>
+                                    <option value="2030">2030</option>
+                                </select>
                             </div>
-                        </div>
-                    </form>
+                            <div class="form-floating col-md-6">
+                                <select name="regions[]" id="regions" multiple>
+                                    <option th:each="region : ${regions}"
+                                            th:value="${region}" th:text="${region}">
+                                    </option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Bouton à droite -->
+                    <div class="col-md-2 align-items-top">
+                        <button type="button" class="btn btn-add" onclick="generateTable()"><i class="fas fa-brands fa-sistrix"></i> Rechercher</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="suiviTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
+
     <!-- add Modal -->
     <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Suivre un travaux</h5>
+                    <h5 class="modal-title">Ajouter un marché à suivre</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -269,20 +125,10 @@
                         <div class="form-floating mb-3">
                             <select class="form-select" th:field="*{codePlanning}" required>
                                 <option th:each="planning : ${plannings}"
-                                        th:value="${planning.code}" th:text="${planning.marche.zone.commune+'-'+planning.village+' : '+planning.nature}">
+                                        th:value="${planning.code}" th:text="${planning.code+' : '+planning.nature}">
                                 </option>
                             </select>
                             <label>Réalisation <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="number" class="form-control" min="0" max="100" step="0.01" required id="valeur" th:field="*{tauxExecution}" placeholder="Taux d'exécution">
-                            <label for="valeur">Taux d'exécution <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  id="commentaire" th:field="*{commentaire}" placeholder="Commentaire">
-                            <label for="commentaire">Commentaire</label>
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-between modal-footer">
@@ -297,6 +143,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/suivi-client.js}"></script>
 <script th:inline="javascript">
 /*<![CDATA[*/
   function showToast(id) {
@@ -324,18 +171,28 @@
   }
 /*]]>*/
 </script>
-<script th:src="@{/js/datatables.js}"></script>
 <script>
-    var tagSelector = new MultiSelectTag('indicateurs', {
-        placeholder: 'Sélectionnez les indicateurs liés :'
+    var annees = new MultiSelectTag('annees', {
+        placeholder: 'Année(s):'
+    });
+    var regions = new MultiSelectTag('regions', {
+        placeholder: 'Régions(s):'
     });
 
     const selectTags = document.querySelectorAll("select[id^='select_']");
     selectTags.forEach(select => {
         new MultiSelectTag(select.id, {
-            placeholder: 'Sélectionnez les indicateurs liés :'
+            placeholder: 'Année(s):'
+        });
+    });
+
+    const selectTags1 = document.querySelectorAll("select[id^='select_']");
+    selectTags.forEach(select => {
+        new MultiSelectTag(select.id, {
+            placeholder: 'Régions:'
         });
     });
 </script>
+<script th:src="@{/js/datatables.js}"></script>
 </body>
 </html>

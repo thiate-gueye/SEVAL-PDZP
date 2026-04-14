@@ -1,12 +1,16 @@
 package com.gestion.app.service.marches;
 
+import com.gestion.app.dto.NiveauxExecDTO;
+import com.gestion.app.dto.SuiviMarchesTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.suivis.NiveauxExec;
 import com.gestion.app.model.suivis.SuiviMarchesTravaux;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.planifications.PlanifMarchesTravauxRepo;
+import com.gestion.app.repository.suivis.NiveauxExecRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesTravauxRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,8 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class MarchesTravauxService {
@@ -28,6 +34,7 @@ public class MarchesTravauxService {
     @Autowired private PlanifMarchesTravauxRepo planningRepo;
     @Autowired private SuiviMarchesTravauxRepo suiviRepo;
     @Autowired private MarchesRepo marchesRepo;
+    @Autowired private NiveauxExecRepo niveauxExecRepo;
     @PersistenceContext private EntityManager entityManager;
 
     public List<PlanifMarchesTravaux> planifMarchesTravaux(){
@@ -40,10 +47,10 @@ public class MarchesTravauxService {
         List<StatutPlanning> status = planningRepo.getAllStatut(id);
         if (status.isEmpty())
             return StatutMarches.NON_DU;
-        if(status.contains(StatutPlanning.PLANIFIE))
-            return StatutMarches.PLANIFIE;
         else if(status.contains(StatutPlanning.EN_EXECUTION))
             return StatutMarches.EN_EXECUTION;
+        if(status.contains(StatutPlanning.PLANIFIE))
+            return StatutMarches.PLANIFIE;
         else if (status.contains(StatutPlanning.ACHEVEE))
             return StatutMarches.ACHEVE;
         else
@@ -74,6 +81,7 @@ public class MarchesTravauxService {
         planning.setVillage(planning.getVillage().toUpperCase());
         planningRepo.save(planning);
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
+
         entityManager.flush();
     }
 
@@ -100,15 +108,21 @@ public class MarchesTravauxService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_planning(Long id){
         PlanifMarchesTravaux planning = planningRepo.getReferenceById(id);
+        List<Long> listSuivi = suiviRepo.findAllByIdPlanning(id);
+        for (Long i : listSuivi) {
+            delete_suivi(i);
+        }
         planningRepo.deleteById(id);
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
     }
 
     public List<SuiviMarchesTravaux> suiviMarchesTravaux(){
-        return suiviRepo.findAll(
-                Sort.by(Sort.Direction.DESC, "id")
-        );
+        return suiviRepo.findAll();
+    }
+
+    public List<Integer> getAllDates() {
+        return suiviRepo.getAllDates();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -126,14 +140,11 @@ public class MarchesTravauxService {
         if(planning.getMarche().getOrdreService() == null)
             throw new EntityNotFoundException("La date d'ordre de service du marché requise");
 
-        LocalDate currentDate = LocalDate.now();
-        String code = "S_"+suivi.getCodePlanning()+"_"+currentDate.getMonthValue()+"_"+currentDate.getYear();
-        suivi.setCode(code);
         suivi.setPlanning(planning);
-        suivi.setDateSuivi(currentDate);
-        suivi.setAnnee(currentDate.getYear());
-        suivi.setMois(currentDate.getMonth().getDisplayName(TextStyle.FULL, Locale.FRENCH).toUpperCase());
-        suiviRepo.save(suivi);
+        SuiviMarchesTravaux s = suiviRepo.save(suivi);
+        NiveauxExec ne = new NiveauxExec();
+        ne.setSuivi(s);
+        niveauxExecRepo.save(ne);
         planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
@@ -148,13 +159,7 @@ public class MarchesTravauxService {
         LocalDate currentDate = LocalDate.now();
         SuiviMarchesTravaux suivi = new SuiviMarchesTravaux();
         suivi.setId(id);
-        suivi.setCode(code);
         suivi.setPlanning(planning);
-        suivi.setTauxExecution(taux);
-        suivi.setCommentaire(commentaire);
-        suivi.setDateSuivi(currentDate);
-        suivi.setAnnee(currentDate.getYear());
-        suivi.setMois(currentDate.getMonth().getDisplayName(TextStyle.FULL, Locale.FRENCH).toUpperCase());
         suiviRepo.save(suivi);
         planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
@@ -164,10 +169,35 @@ public class MarchesTravauxService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_suivi(Long id){
         SuiviMarchesTravaux suivi = suiviRepo.getReferenceById(id);
+        niveauxExecRepo.deleteAll(niveauxExecRepo.findAllByIdSuivi(id));
         suiviRepo.deleteById(id);
         planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
         entityManager.flush();
     }
 
+    public List<SuiviMarchesTravauxDTO> getSuivis() {
+        return suiviRepo.findAll().stream()
+                .map(SuiviMarchesTravauxDTO::new)
+                .toList();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void updateTaux(Long id, int annee, int mois, double taux, Long suivi) {
+        NiveauxExec ne = new NiveauxExec();
+        ne.setTaux(taux);
+        ne.setAnnee(annee);
+        ne.setMois(mois);
+        ne.setId(id);
+        ne.setSuivi(suiviRepo.getReferenceById(suivi));
+        niveauxExecRepo.save(ne);
+    }
+
+    public List<PlanifMarchesTravaux> newPlanifMT() {
+        return planningRepo.newPlanifMT();
+    }
+
+    public List<String> getAllRegions() {
+        return suiviRepo.findAllRegions();
+    }
 }

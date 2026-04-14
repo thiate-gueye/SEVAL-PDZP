@@ -144,15 +144,15 @@
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.tache.tache}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 150;"  th:text="${suivi.tache.resultat}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ') : ''}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 150px;"  th:text="${suivi.tache.resultat}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 120px;"  th:text="${suivi.tache.responsable}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.tache.dateFin)}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
                     <span th:classappend="${suivi.getBadgeAlert()}"  th:text="${suivi.statutAlert != null ? #strings.replace(suivi.statutAlert, '_',' ') : ''}"></span>
                   </td>
                   <td>
-                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
+                    <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
                       th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
                   </td>
                   <td class="align-middle text-center">
@@ -160,7 +160,7 @@
                       <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                       </div>
-                      <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                      <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#update'+${suivi.id}">
                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                       </div>
                     </div>
@@ -219,9 +219,9 @@
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.tache.tache}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 150;"  th:text="${suivi.tache.resultat}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 150px;"  th:text="${suivi.tache.resultat}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${suivi.tache.taux}+' %'"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ') : ''}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 120;"  th:text="${suivi.tache.responsable}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.dateRealise, 'dd/MM/yyyy')}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.tache.dateFin)}"></td>
@@ -242,7 +242,6 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
@@ -291,7 +290,7 @@
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Responsable</td>
-              <td th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ')+' : '+ suivi.tache.responsable.fullName : ''}"></td>
+              <td th:text="${suivi.tache.responsable}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Échéance</td>
@@ -318,7 +317,7 @@
     </div>
   </div>
   <!-- update modal suivi en cours -->
-  <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+  <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:if="${!suivi.tache.isSuivi()}"  th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
     <div class="modal-dialog modal-lg  modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -357,7 +356,6 @@
       </div>
     </div>
   </div>
-
   <!-- info modal suivi réalisé -->
   <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'info'+${suivi.id}" aria-labelledby="info1Label" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -403,7 +401,7 @@
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Responsable</td>
-              <td th:text="${suivi.tache.responsable != null ? #strings.replace(suivi.tache.responsable.role, '_',' ')+' : '+ suivi.tache.responsable.fullName : ''}"></td>
+              <td th:text="${suivi.tache.responsable}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Date prévue</td>

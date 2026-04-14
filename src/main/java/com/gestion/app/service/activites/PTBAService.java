@@ -78,7 +78,7 @@ public class PTBAService {
 
         int i=0;
         for (TachesActivites t: taches) {
-            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), ChronoUnit.DAYS.addTo(LocalDate.now(), i) , ChronoUnit.DAYS.addTo(LocalDate.now(), i+1), 0, t.getTaux(), t.getResultat());
+            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), ChronoUnit.DAYS.addTo(LocalDate.now(), i) , ChronoUnit.DAYS.addTo(LocalDate.now(), i+1), 0, t.getTaux(), t.getResultat(), t.getResponsable());
             tacheList.add(th);
             suiviPTBAList.add(new SuiviPTBA(th, LocalDate.now().getYear()));
             i++;
@@ -134,13 +134,13 @@ public class PTBAService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_tache_ptba(Long codePTBA, TypeActivites type, boolean suivi, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat) {
         PTBA ptba = ptbaRepo.getReferenceById(codePTBA);
-        Taches taches = createTache("", ptba, type, suivi, tache, dateDebut, dateFin, budget, taux, resultat);
+        Taches taches = createTache("", ptba, type, suivi, tache, dateDebut, dateFin, budget, taux, resultat, "");
         tachesRepo.save(taches);
         ptba.getTaches().add(taches);
         ptbaRepo.save(ptba);
     }
 
-    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat){
+    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat, String responsable){
         int montant = 0;
         if(ptba.getTaches() != null){
             for (Taches t: ptba.getTaches()) {
@@ -173,7 +173,7 @@ public class PTBAService {
         taches.setResultat(resultat);
         taches.setDateDebut(dateDebut);
         taches.setDateFin(dateFin);
-
+        taches.setResponsable(responsable.toUpperCase());
         return taches;
     }
 
@@ -192,7 +192,7 @@ public class PTBAService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_tache_ptba(Long id, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int oldBudget, Long idUser) {
+    public void update_tache_ptba(Long id, String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int oldBudget, String responsable) {
         Taches taches = tachesRepo.getReferenceById(id);
         PTBA ptba = taches.getPtba();
         int montant = 0;
@@ -221,7 +221,7 @@ public class PTBAService {
         }
         taches.setBudget(budget);
         taches.setTache(tache);
-        taches.setResponsable(userRepository.getReferenceById(idUser));
+        taches.setResponsable(responsable.toUpperCase());
         taches.setDateDebut(dateDebut);
         taches.setDateFin(dateFin);
         tachesRepo.save(taches);

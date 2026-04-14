@@ -1,5 +1,6 @@
 package com.gestion.app.controller;
 
+import com.gestion.app.dto.SuiviMarchesTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
@@ -14,14 +15,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/marches/travaux")
@@ -53,6 +53,7 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
+            System.out.println(e.getMessage());
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
@@ -92,14 +93,28 @@ public class MarchesTravauxController {
         return "redirect:/marches/travaux/planning";
     }
 
+    @ResponseBody
+    @GetMapping("/suivi")
+    public List<SuiviMarchesTravauxDTO> getSuivis() {
+        return marchesTravauxService.getSuivis();
+    }
+
+    @ResponseBody
+    @GetMapping("/updateTaux")
+    public void updateTaux(@RequestParam(required = false) Long id,  @RequestParam int annee,  @RequestParam int mois,
+                           @RequestParam double taux, @RequestParam Long suivi) {
+        marchesTravauxService.updateTaux(id, annee, mois, taux, suivi);
+    }
+
     @GetMapping("/execution")
     public String suivi_travaux(Model model){
         SuiviMarchesTravaux suivi = new SuiviMarchesTravaux();
-        List<PlanifMarchesTravaux> plannings = marchesTravauxService.planifMarchesTravaux();
-        List<SuiviMarchesTravaux> suivis = marchesTravauxService.suiviMarchesTravaux();
+        List<PlanifMarchesTravaux> plannings = marchesTravauxService.newPlanifMT();
+        //List<SuiviMarchesTravaux> suivis = marchesTravauxService.suiviMarchesTravaux();
+        List<String> regions = marchesTravauxService.getAllRegions();
 
         model.addAttribute("suivi", suivi);
-        model.addAttribute("suivis", suivis);
+        model.addAttribute("regions", regions);
         model.addAttribute("plannings", plannings);
         return "marches/travaux/execution";
     }
@@ -146,7 +161,6 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
             System.out.println(e.getMessage());
         }
-
         return "redirect:/marches/travaux/execution";
     }
 }

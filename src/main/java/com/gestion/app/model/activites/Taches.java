@@ -30,8 +30,7 @@ public class Taches {
     private String resultat;
     private String tache;
     private int budget;
-    @ManyToOne
-    private User responsable;
+    private String responsable;
     private LocalDate dateDebut;
     private LocalDate dateFin;
 

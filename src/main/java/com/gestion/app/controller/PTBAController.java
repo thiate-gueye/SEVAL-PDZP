@@ -133,9 +133,9 @@ public class PTBAController {
     @PostMapping("/taches/modif")
     public String update_tache_ptba(@RequestParam Long id, @RequestParam String tache, @RequestParam LocalDate dateDebut,
                                     @RequestParam LocalDate dateFin, @RequestParam int budget, @RequestParam int oldBudget,
-                                    @RequestParam Long idUser, RedirectAttributes redirectAttributes){
+                                    @RequestParam String responsable, RedirectAttributes redirectAttributes){
         try{
-            ptbaService.update_tache_ptba(id, tache, dateDebut, dateFin, budget, oldBudget, idUser);
+            ptbaService.update_tache_ptba(id, tache, dateDebut, dateFin, budget, oldBudget, responsable);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
