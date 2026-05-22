@@ -30,7 +30,6 @@ public class PTBAController {
     public String ptba(Model modal, @RequestParam(required = false) Integer date) {
         List<PTBA> ptbaList = ptbaService.ptbaList(date);
         List<Activites> activites = activitesService.activites();
-        List<User> responsables = userService.users(0L);
         for (PTBA p:ptbaList) {
             p.setDuree(ChronoUnit.DAYS.between(p.getDateDebut(), p.getDateFin()));
         }
@@ -42,7 +41,6 @@ public class PTBAController {
         modal.addAttribute("date", date);
         modal.addAttribute("dates", ptbaService.getAllDates());
         modal.addAttribute("now", LocalDate.now().getYear());
-        modal.addAttribute("responsables", responsables);
         return "activites/ptba";
     }
 
@@ -75,6 +73,7 @@ public class PTBAController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
 
@@ -82,18 +81,17 @@ public class PTBAController {
     }
 
     @PostMapping("/modif")
-    public String update_ptba(@RequestParam Long id, @RequestParam String codeActivite, @RequestParam String description,
-                              @RequestParam int budget, @RequestParam String partiesAssocies,  @RequestParam String code,
-                              RedirectAttributes redirectAttributes, @RequestParam TypeActivites type,
-                              @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs){
+    public String update_ptba(@ModelAttribute PTBA ptba, @RequestParam(value = "bailleurs[]", required = false) List<Bailleurs> bailleurs,
+                              RedirectAttributes redirectAttributes){
         try{
-            ptbaService.update_ptba(id, code, codeActivite, description, budget, partiesAssocies, type, bailleurs);
+            ptbaService.update_ptba(ptba, bailleurs);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+code+" est déjà utilisé");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+ptba.getCode()+" est déjà utilisé");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée");
         }
 
@@ -108,6 +106,7 @@ public class PTBAController {
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Cette activité est associée à au moins une planification");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
         return "redirect:/ptba/";
@@ -125,6 +124,7 @@ public class PTBAController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
         return "redirect:/ptba/";
@@ -142,6 +142,7 @@ public class PTBAController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/ptba/";
@@ -159,6 +160,7 @@ public class PTBAController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/ptba/suivis";
@@ -170,6 +172,7 @@ public class PTBAController {
             ptbaService.delete_tache_ptba(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
         return "redirect:/ptba/";

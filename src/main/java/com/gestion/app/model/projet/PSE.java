@@ -17,6 +17,7 @@ public class PSE {
     private String description;
     private int anneeRef;
     private double valeurRef;
+    private double objectifProjet;
     private String source;
     private String methode;
     private String frequence;

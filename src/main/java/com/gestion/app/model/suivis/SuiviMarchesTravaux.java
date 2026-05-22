@@ -1,11 +1,9 @@
 package com.gestion.app.model.suivis;
 
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
-import com.gestion.app.model.projet.CiblesIndicateurs;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Data

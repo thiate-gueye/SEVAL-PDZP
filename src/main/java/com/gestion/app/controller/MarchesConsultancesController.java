@@ -23,7 +23,6 @@ import java.util.List;
 @Controller
 @RequestMapping("/marches/consultances")
 public class MarchesConsultancesController {
-
     @Autowired private MarchesConsultancesService marchesConsultancesService;
     @Autowired private MarchesService marchesService;
 
@@ -31,13 +30,16 @@ public class MarchesConsultancesController {
     public String planning(Model model) {
         PlanifMarchesConsultances marcheConsultance = new PlanifMarchesConsultances();
         List<PlanifMarchesConsultances> marchesConsultances = marchesConsultancesService.planifMarchesConsultances();
-        List<Marches> marches = marchesService.marchesByType(TypeMarches.CONSULTANCES);
+        List<Marches> marches = marchesService.marchesByTypeConst();
+        List<Marches> consultances = marchesService.marchesByType(TypeMarches.CONSULTANCES);
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
+        statuts.add(StatutPlanning.EN_EXECUTION);
 
         model.addAttribute("marchesConsultances", marchesConsultances);
         model.addAttribute("marcheConsultance", marcheConsultance);
+        model.addAttribute("consultances", consultances);
         model.addAttribute("marches", marches);
         model.addAttribute("statuts", statuts);
         return "marches/consultances/planning";

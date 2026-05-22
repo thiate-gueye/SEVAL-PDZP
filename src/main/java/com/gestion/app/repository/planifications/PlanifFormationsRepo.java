@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Repository
 public interface PlanifFormationsRepo extends JpaRepository<PlanifFormations, Long> {
     @Transactional
@@ -17,4 +19,7 @@ public interface PlanifFormationsRepo extends JpaRepository<PlanifFormations, Lo
 
     @Query("SELECT sum(pf.budget) FROM PlanifFormations pf WHERE pf.tache.id = ?1")
     Integer getAllBudget(Long tache_id);
+
+    @Query("SELECT DISTINCT pf.statut FROM PlanifFormations pf WHERE pf.tache.id = ?1")
+    List<StatutPlanning> getAllStatutPlanning(Long idTache);
 }

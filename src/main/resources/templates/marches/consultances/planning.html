@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="fragments/layout :: head">
+<head th:replace="~{fragments/layout :: head}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<header th:replace="fragments/layout :: header"></header>
+<header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="flex-grow-1">
     <div class="container py-4">
@@ -183,7 +183,7 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade" th:if="${marcheConsultance.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+    <div class="modal fade" th:if="${marcheConsultance.statut != T(com.gestion.app.model.planifications.StatutPlanning).ACHEVEE}"
          th:each="marcheConsultance : ${marchesConsultances}" th:id="'update'+${marcheConsultance.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -207,9 +207,9 @@
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
                                         <select class="form-select" name="statut" required>
-                                            <option th:value="${marcheConsultance.statut}" th:text="${#strings.replace(marcheConsultance.statut, '_',' ')}"></option>
                                             <option th:each="statut : ${statuts}"
-                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}"
+                                                    th:selected="${marcheConsultance.statut == statut}">
                                             </option>
                                         </select>
                                         <label>Statut <span style="color: red;">*</span></label>
@@ -220,9 +220,9 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="codeMarche"  required>
-                                <option th:value="${marcheConsultance.marche.code}" th:text="${marcheConsultance.marche.tache.ptba.description}"></option>
-                                <option th:each="marche : ${marches}"
-                                        th:value="${marche.code}" th:text="${marche.tache.ptba.description}">
+                                <option th:each="marche : ${consultances}"
+                                        th:value="${marche.code}" th:text="${marche.code+' : '+marche.tache.ptba.description}"
+                                        th:selected="${marcheConsultance.marche.code == marche.code}">
                                 </option>
                             </select>
                             <label>Marché <span style="color: red;">*</span></label>
@@ -374,7 +374,7 @@
     </div>
 </main>
 
-<footer th:replace="fragments/layout :: footer"></footer>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/
   function showToast(id) {

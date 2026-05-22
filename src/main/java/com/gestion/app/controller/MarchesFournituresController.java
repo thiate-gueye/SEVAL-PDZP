@@ -36,6 +36,7 @@ public class MarchesFournituresController {
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
+        statuts.add(StatutPlanning.EN_EXECUTION);
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);

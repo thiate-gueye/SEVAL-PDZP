@@ -3,7 +3,6 @@ package com.gestion.app.controller;
 import com.gestion.app.model.projet.*;
 import com.gestion.app.service.projet.*;
 import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.TransactionException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -20,7 +19,6 @@ import java.util.List;
 public class PamaretragesController {
 
     @Autowired private PrestatairesService prestatairesService;
-    @Autowired private CRMService crmService;
     @Autowired private StructureService structureService;
     @Autowired private PSEService pseService;
     @Autowired private SuivisIndicateursService suivisIndicateursService;
@@ -29,17 +27,99 @@ public class PamaretragesController {
     @GetMapping("/composantes")
     public String composantes(Model model){
         List<Composantes> composantes = structureService.composantes();
-        model.addAttribute("composantes", composantes);
 
+        model.addAttribute("composantes", composantes);
+        model.addAttribute("composante", new Composantes());
+        model.addAttribute("sc", new SousComposantes());
         return "parametrages/composantes";
     }
 
-    @GetMapping("/sous-composantes")
-    public String sous_composantes(Model model){
-        List<SousComposantes> sousComposantes = structureService.sous_composantes();
-        model.addAttribute("sous_composantes", sousComposantes);
+    @GetMapping("/api/composantes")
+    @ResponseBody
+    public List<Composantes> api_composante(){
+        return  structureService.composantes();
+    }
 
-        return "parametrages/sous-composantes";
+    @GetMapping("/api/composantes/{id}")
+    @ResponseBody
+    public Composantes api_composante(@PathVariable Long id){
+        return  structureService.composante( id);
+    }
+
+    @PostMapping("/composantes/ajout")
+    public String add_composante(@ModelAttribute Composantes composante, RedirectAttributes redirectAttributes){
+        try{
+            Long id = structureService.add_composante(composante);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+            redirectAttributes.addFlashAttribute("selectedId", id);
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ composante.getCode() +" est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+            System.out.println(e.getMessage());
+        }
+
+        return "redirect:/params/composantes";
+    }
+
+    @PostMapping("/composantes/modif")
+    public String update_composantes(@ModelAttribute Composantes composante,  RedirectAttributes redirectAttributes){
+        try{
+            structureService.updateComposante(composante);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+ composante.getCode() +" est déjà utilisé");
+        }catch (RuntimeException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée");
+            System.out.println(e.getMessage());
+        }
+        redirectAttributes.addFlashAttribute("selectedId", composante.getId());
+        return "redirect:/params/composantes";
+    }
+
+    @PostMapping("/composantes/suppression")
+    public String delete_composante(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            structureService.delete_composante(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+        return "redirect:/params/composantes";
+    }
+
+    @PostMapping("/sous_composantes/add")
+    public String add_sc(@ModelAttribute SousComposantes sc, RedirectAttributes redirectAttributes){
+        try{
+            structureService.add_sc(sc);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ sc.getCode() +" est déjà utilisé.");
+        }catch (RuntimeException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+            System.out.println(e.getMessage());
+        }
+        redirectAttributes.addFlashAttribute("selectedId", sc.getIdComp());
+        return "redirect:/params/composantes";
+    }
+
+    @PostMapping("/sous-composantes/suppression")
+    public String delete_sc(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        Long idComp = 0L;
+        try{
+            idComp = structureService.delete_sc(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+        }
+        redirectAttributes.addFlashAttribute("selectedId", idComp);
+        return "redirect:/params/composantes";
     }
 
     @GetMapping("/pse")
@@ -72,9 +152,10 @@ public class PamaretragesController {
     public String update_pse(@RequestParam Long id, @RequestParam String source, @RequestParam String code,
                              @RequestParam Results resultat, @RequestParam String indicateur, @RequestParam String description,
                              @RequestParam int anneeRef, @RequestParam double valeurRef, @RequestParam String methode,
-                             @RequestParam String frequence,  @RequestParam String responsable,  RedirectAttributes redirectAttributes){
+                             @RequestParam String frequence,  @RequestParam String responsable,  @RequestParam double objectifProjet,
+                             RedirectAttributes redirectAttributes){
         try{
-            pseService.update_pse(id, code, resultat, indicateur, description, anneeRef, valeurRef, source, methode, frequence, responsable);
+            pseService.update_pse(id, code, resultat, indicateur, description, anneeRef, valeurRef, objectifProjet, source, methode, frequence, responsable);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ code +" est déjà utilisé.");
@@ -99,33 +180,6 @@ public class PamaretragesController {
         return "redirect:/params/pse";
     }
 
-    @GetMapping("/cmr")
-    public String cmrs(Model model){
-        List<CRM> crms = crmService.crms();
-        CRM  crm= new CRM();
-
-        model.addAttribute("crms", crms);
-        model.addAttribute("crm", crm);
-
-        return "parametrages/cmr";
-    }
-
-    @PostMapping("/cmr/modif")
-    public String update_crm(@RequestParam long id, @RequestParam double c26, @RequestParam double c27, @RequestParam double c28,
-                             @RequestParam double c29, @RequestParam double c30, RedirectAttributes redirectAttributes){
-        try {
-            crmService.update_crm(id, c26, c27, c28, c29, c30);
-            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
-        } catch (EntityNotFoundException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }catch (Exception e) {
-            System.out.println(e.getMessage());
-            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
-        }
-
-        return "redirect:/params/cmr";
-    }
-
     @GetMapping("/prestataires")
     public String prestataires(Model model){
         Prestataires prestataire = new Prestataires();
@@ -143,11 +197,11 @@ public class PamaretragesController {
         List<Prestataires> prestataires = new ArrayList<>();
         switch (type){
             case "CONSULTANCES" -> {
-                prestataires = prestatairesService.prestatairesConsultances(TypePrestataires.CONSULTANT_INDIVIDUEL);
-                prestataires.addAll(prestatairesService.prestatairesConsultances(TypePrestataires.CABINET));
+                prestataires = prestatairesService.prestatairesAcquisition(Acquisitions.PRESTATIONS_INTELLECTUELLES);
+
             }
-            case "TRAVAUX" -> prestataires =  prestatairesService.prestatairesTravaux();
-            case "FOURNITURES" ->prestataires =  prestatairesService.prestatairesFournitures();
+            case "TRAVAUX" -> prestataires =  prestatairesService.prestatairesAcquisition(Acquisitions.TRAVAUX);
+            case "FOURNITURES" ->prestataires =  prestatairesService.prestatairesAcquisition(Acquisitions.FOURNITURES);
         }
         return prestataires;
     }
@@ -167,11 +221,9 @@ public class PamaretragesController {
     }
 
     @PostMapping("/prestataires/modif")
-    public String update_prestataire(@RequestParam  Long id, @RequestParam String reference, @RequestParam TypePrestataires type,
-                                     @RequestParam String sigle, @RequestParam String prestataire, @RequestParam String contact,
-                                     @RequestParam String email, RedirectAttributes redirectAttributes) {
+    public String update_prestataire(@ModelAttribute Prestataires prestataire, RedirectAttributes redirectAttributes) {
         try {
-                prestatairesService.update_prestataire(id, reference, type, sigle, prestataire, contact, email);
+                prestatairesService.update_prestataire(prestataire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette référence est déjà utilisé.");
@@ -240,9 +292,7 @@ public class PamaretragesController {
     public String suivi_indicateurs(Model model){
         SuivisIndicateurs suiviIndicateur  = new SuivisIndicateurs();
         List<SuivisIndicateurs> suivisIndicateurs = suivisIndicateursService.suivisIndicateurs();
-        List<CRM> indicateurs = crmService.crms();
         model.addAttribute("suiviIndicateur", suiviIndicateur);
-        model.addAttribute("indicateurs", indicateurs);
         model.addAttribute("suivisIndicateurs", suivisIndicateurs);
 
         return "parametrages/suivi_indicateurs";

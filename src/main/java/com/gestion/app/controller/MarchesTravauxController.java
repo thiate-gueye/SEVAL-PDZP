@@ -38,6 +38,7 @@ public class MarchesTravauxController {
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
+        statuts.add(StatutPlanning.EN_EXECUTION);
 
         model.addAttribute("statuts", statuts);
         model.addAttribute("marches", marches);

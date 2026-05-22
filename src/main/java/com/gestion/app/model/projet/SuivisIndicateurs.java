@@ -14,8 +14,6 @@ public class SuivisIndicateurs {
     private Long id;
     @Column(unique = true, nullable = false)
     private String code;
-    @ManyToOne
-    private CRM crm;
     private double valeur;
     private double taux;
     private int annee;

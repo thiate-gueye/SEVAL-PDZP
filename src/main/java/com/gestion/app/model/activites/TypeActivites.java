@@ -8,7 +8,8 @@ public enum TypeActivites {
     ATELIER,
     TRAVAUX,
     FORMATION,
-    FOURNITURE
+    FOURNITURE,
+    SUPERVISION
 }
 
 

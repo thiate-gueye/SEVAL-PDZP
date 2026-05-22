@@ -245,8 +245,8 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade" th:each="formation : ${formations}"
-         th:id="'update'+${formation.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true"
+    <div class="modal fade" th:if="${formation.statut != T(com.gestion.app.model.planifications.StatutPlanning).ACHEVEE}"
+         th:each="formation : ${formations}" th:id="'update'+${formation.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true"
          data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
@@ -269,9 +269,9 @@
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
                                         <select class="form-select" name="statut" required>
-                                            <option th:value="${formation.statut}" th:text="${#strings.replace(formation.statut, '_',' ')}"></option>
                                             <option th:each="statut : ${status}"
-                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}"
+                                                    th:selected="${formation.statut == statut}">
                                             </option>
                                         </select>
                                         <label>Statut <span style="color: red;">*</span></label>
@@ -285,9 +285,9 @@
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
                                         <select class="form-select" name="codeZone"  required>
-                                            <option th:value="${formation.zone.commune}" th:text="${formation.zone.commune}"></option>
                                             <option th:each="zone : ${zones}"
-                                                    th:value="${zone.commune}" th:text="${zone.commune}">
+                                                    th:value="${zone.commune}" th:text="${zone.commune}"
+                                                    th:selected="${formation.zone.commune == zone.commune}">
                                             </option>
                                         </select>
                                         <label>Commune <span style="color: red;">*</span></label>
@@ -305,9 +305,10 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="codeTache" required>
-                                <option th:value="${formation.tache.id}" th:text="${formation.tache.code+' : '+formation.tache.ptba.description}"></option>
                                 <option th:each="tache : ${taches}"
-                                        th:value="${tache.id}" th:text="${tache.code+' : '+tache.ptba.description}">
+                                        th:value="${tache.id}"
+                                        th:text="${tache.ptba.code+'.'+tache.code+' : '+tache.ptba.description}"
+                                        th:selected="${formation.tache.id == tache.id}">
                                 </option>
                             </select>
                             <label>Sous-activité <span style="color: red;">*</span></label>
@@ -405,7 +406,7 @@
                         <div class="form-floating mb-3">
                             <select class="form-select" th:field="*{codeTache}" required>
                                 <option th:each="tache : ${taches}"
-                                        th:value="${tache.id}" th:text="${tache.code+' : '+tache.ptba.description}">
+                                        th:value="${tache.id}" th:text="${tache.ptba.code+'.'+tache.code+' : '+tache.ptba.description}">
                                 </option>
                             </select>
                             <label>Sous-activité <span style="color: red;">*</span></label>

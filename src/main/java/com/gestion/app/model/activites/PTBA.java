@@ -35,6 +35,7 @@ public class PTBA {
     private Long duree;
     private int annee;
     private TypeActivites type;
+    private Categories categorie;
     @OneToMany(mappedBy = "ptba")
     private List<Taches> taches;
 

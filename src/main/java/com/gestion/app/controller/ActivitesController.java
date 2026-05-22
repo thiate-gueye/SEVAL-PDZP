@@ -5,7 +5,6 @@ import com.gestion.app.model.projet.*;
 import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.activites.PTBAService;
-import com.gestion.app.service.projet.CRMService;
 import com.gestion.app.service.projet.PrestatairesService;
 import com.gestion.app.service.projet.StructureService;
 import com.gestion.app.service.projet.ZonesInterventionsService;
@@ -31,19 +30,16 @@ public class ActivitesController {
     @Autowired private PTBAService ptbaService;
     @Autowired private StructureService structureService;
     @Autowired private PrestatairesService prestatairesService;
-    @Autowired private CRMService crmService;
     @Autowired private ZonesInterventionsService zonesService;
     @GetMapping("/activites")
     public String activites(Model modal){
         List<Activites> activites = activitesService.activites();
         List<Composantes> composantes = structureService.composantes();
         List<SousComposantes> sous_composantes = structureService.sous_composantes();
-        List<CRM> crms = crmService.crms();
         Activites activite = new Activites();
 
         modal.addAttribute("activite", activite);
         modal.addAttribute("activites", activites);
-        modal.addAttribute("crms", crms);
         modal.addAttribute("composantes", composantes);
         modal.addAttribute("sous_composantes", sous_composantes);
 
@@ -52,10 +48,9 @@ public class ActivitesController {
     }
 
     @PostMapping("/activites/ajout")
-    public String add_activite(@ModelAttribute Activites activite, @RequestParam(value = "indicateurList[]", required = false) List<String> indicateurList,
-                               RedirectAttributes redirectAttributes){
+    public String add_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
         try{
-            activitesService.add_activite(activite, indicateurList);
+            activitesService.add_activite(activite);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -70,10 +65,9 @@ public class ActivitesController {
 
     @PostMapping("/activites/modif")
     public String update_activite(@RequestParam Long id, @RequestParam String code, @RequestParam(required = false) String sous_composante,
-                                  @RequestParam String codeComp, @RequestParam String libelle, RedirectAttributes redirectAttributes,
-                                  @RequestParam(value = "indicateurList[]", required = false) List<String> indicateurList){
+                                  @RequestParam String codeComp, @RequestParam String libelle, RedirectAttributes redirectAttributes){
         try{
-            activitesService.update_activite(id, code, sous_composante, codeComp, libelle, indicateurList);
+            activitesService.update_activite(id, code, sous_composante, codeComp, libelle);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -106,7 +100,9 @@ public class ActivitesController {
         List<StatutMarches> statuts = new ArrayList<>();
         statuts.add(StatutMarches.NON_DU);
         statuts.add(StatutMarches.EN_PASSATION);
+        statuts.add(StatutMarches.EN_EXECUTION);
         statuts.add(StatutMarches.RESILIE);
+
 
         modal.addAttribute("zones", zones);
         modal.addAttribute("statuts", statuts);

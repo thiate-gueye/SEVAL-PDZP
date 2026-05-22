@@ -1,5 +1,6 @@
 package com.gestion.app.service.formations;
 
+import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.planifications.PlanifFormations;
@@ -110,8 +111,8 @@ public class FormationsService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void suivi_formation(Long id, String formateur, String lieu, int homme,
-                                int femme, int jeune, LocalDate dateFormation, String commentaire) {
+    public void suivi_formation(Long id, String formateur, String lieu, int homme, int femme, int jeune, LocalDate dateFormation,
+                                String commentaire) {
         SuiviFormations suivi = suiviRepo.getReferenceById(id);
         if(suivi.getPlanning().getTache().getBudget() <= 0)
             throw new EntityNotFoundException("Le montant de la sous-activité correspondante requise");
@@ -129,7 +130,15 @@ public class FormationsService {
         suivi.setTaux(100);
         suiviRepo.save(suivi);
         planifRepo.changeStatutPlanning(StatutPlanning.ACHEVEE, suivi.getPlanning().getId());
-        suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateFormation, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
+        List<StatutPlanning> allStatuts = planifRepo.getAllStatutPlanning(suivi.getPlanning().getTache().getId());
+        if (allStatuts.isEmpty())
+            suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
+        else if(allStatuts.contains(StatutPlanning.PLANIFIE))
+            suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
+        else if(allStatuts.contains(StatutPlanning.EN_EXECUTION))
+            suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
+        else if(allStatuts.contains(StatutPlanning.ACHEVEE))
+            suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateFormation, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
         entityManager.flush();
     }
 }

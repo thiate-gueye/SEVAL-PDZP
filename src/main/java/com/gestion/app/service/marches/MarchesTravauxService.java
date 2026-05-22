@@ -4,11 +4,13 @@ import com.gestion.app.dto.NiveauxExecDTO;
 import com.gestion.app.dto.SuiviMarchesTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
+import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
 import com.gestion.app.model.planifications.StatutPlanning;
 import com.gestion.app.model.suivis.NiveauxExec;
 import com.gestion.app.model.suivis.SuiviMarchesTravaux;
 import com.gestion.app.repository.activites.MarchesRepo;
+import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.planifications.PlanifMarchesTravauxRepo;
 import com.gestion.app.repository.suivis.NiveauxExecRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesTravauxRepo;
@@ -35,6 +37,7 @@ public class MarchesTravauxService {
     @Autowired private SuiviMarchesTravauxRepo suiviRepo;
     @Autowired private MarchesRepo marchesRepo;
     @Autowired private NiveauxExecRepo niveauxExecRepo;
+    @Autowired private SuiviPTBARepo suiviPTBARepo;
     @PersistenceContext private EntityManager entityManager;
 
     public List<PlanifMarchesTravaux> planifMarchesTravaux(){
@@ -58,7 +61,7 @@ public class MarchesTravauxService {
     }
 
     private StatutPlanning getStatutPlanning(Long id){
-        Double taux = suiviRepo.getTaux(id);
+        Double taux = niveauxExecRepo.getTaux(id);
         if(taux == null)
             return StatutPlanning.PLANIFIE;
         if (taux < 100)
@@ -145,8 +148,10 @@ public class MarchesTravauxService {
         NiveauxExec ne = new NiveauxExec();
         ne.setSuivi(s);
         niveauxExecRepo.save(ne);
-        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
+        Long idSuivi = suiviPTBARepo.getIdSuiviByIdTache(planning.getMarche().getTache().getId());
+        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
+        suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, idSuivi);
         entityManager.flush();
     }
 
@@ -161,7 +166,7 @@ public class MarchesTravauxService {
         suivi.setId(id);
         suivi.setPlanning(planning);
         suiviRepo.save(suivi);
-        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
+        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
     }
@@ -169,10 +174,12 @@ public class MarchesTravauxService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_suivi(Long id){
         SuiviMarchesTravaux suivi = suiviRepo.getReferenceById(id);
+        Long idSuivi = suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId());
         niveauxExecRepo.deleteAll(niveauxExecRepo.findAllByIdSuivi(id));
         suiviRepo.deleteById(id);
-        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getPlanning().getId()), suivi.getPlanning().getId());
+        planningRepo.changeStatutPlanning(getStatutPlanning(suivi.getId()), suivi.getPlanning().getId());
         marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
+        suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, idSuivi);
         entityManager.flush();
     }
 
@@ -184,13 +191,28 @@ public class MarchesTravauxService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updateTaux(Long id, int annee, int mois, double taux, Long suivi) {
+        if(taux > 100)
+            return;
         NiveauxExec ne = new NiveauxExec();
         ne.setTaux(taux);
         ne.setAnnee(annee);
         ne.setMois(mois);
         ne.setId(id);
-        ne.setSuivi(suiviRepo.getReferenceById(suivi));
+        SuiviMarchesTravaux se = suiviRepo.getReferenceById(suivi);
+        ne.setSuivi(se);
         niveauxExecRepo.save(ne);
+        Double tsuivi = niveauxExecRepo.getTaux(se.getId());
+        suiviRepo.changeTaux(suivi, tsuivi);
+        StatutPlanning sp = getStatutPlanning(se.getId());
+        planningRepo.changeStatutPlanning(sp, se.getPlanning().getId());
+        marchesRepo.changeStatutMarche(getStatutMarche(se.getPlanning().getMarche().getId()), se.getPlanning().getMarche().getId());
+        Long idSuivi = suiviPTBARepo.getIdSuiviByIdTache(se.getPlanning().getMarche().getTache().getId());
+        if(tsuivi == 100)
+            suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, "", LocalDate.now(), idSuivi);
+        else if(tsuivi < 100 && tsuivi >= 0)
+            suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, idSuivi);
+        else
+            suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, idSuivi);
     }
 
     public List<PlanifMarchesTravaux> newPlanifMT() {

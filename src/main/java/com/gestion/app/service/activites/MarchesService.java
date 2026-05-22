@@ -37,6 +37,10 @@ public class MarchesService {
         return marchesRepo.findAllByTypeMarche(type);
     }
 
+    public List<Marches> marchesByTypeConst(){
+        return marchesRepo.findAllByTypeMarcheConst(TypeMarches.CONSULTANCES);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_marche(Marches marche){
         Taches tache = tachesRepo.getReferenceById(marche.getCodeTache());

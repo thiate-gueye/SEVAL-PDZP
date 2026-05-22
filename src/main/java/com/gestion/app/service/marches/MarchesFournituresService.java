@@ -42,10 +42,13 @@ public class MarchesFournituresService {
         List<StatutPlanning> status = planningRepo.getAllStatut(id);
         if (status.isEmpty())
             return StatutMarches.NON_DU;
-        if(status.contains(StatutPlanning.PLANIFIE))
-            return StatutMarches.PLANIFIE;
+        if(status.contains(StatutPlanning.PLANIFIE) &&
+                (status.contains(StatutPlanning.EN_EXECUTION) || status.contains(StatutPlanning.ACHEVEE)))
+            return StatutMarches.EN_EXECUTION;
         else if(status.contains(StatutPlanning.EN_EXECUTION))
             return StatutMarches.EN_EXECUTION;
+        else if(status.contains(StatutPlanning.PLANIFIE))
+            return StatutMarches.PLANIFIE;
         else if (status.contains(StatutPlanning.ACHEVEE))
             return StatutMarches.ACHEVE;
         else
@@ -137,9 +140,14 @@ public class MarchesFournituresService {
         suivi.getPlanning().setStatut(StatutPlanning.ACHEVEE);
         suiviRepo.save(suivi);
         planningRepo.save(suivi.getPlanning());
-        marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
+        StatutMarches sm = getStatutMarche(suivi.getPlanning().getMarche().getId());
+        marchesRepo.changeStatutMarche(sm, suivi.getPlanning().getMarche().getId());
         Long idSuivi = suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId());
-        suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateReception, idSuivi);
+        switch (sm){
+            case EN_PASSATION, EN_EXECUTION, EN_RESILIATION -> suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, idSuivi);
+            case NON_DU, RESILIE, PLANIFIE -> suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, idSuivi);
+            case ACHEVE -> suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateReception, idSuivi);
+        }
         entityManager.flush();
     }
 }

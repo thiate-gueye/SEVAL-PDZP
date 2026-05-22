@@ -26,6 +26,4 @@ public class Activites {
     @Transient
     private String codeSC;
     private String libelle;
-    @Transient
-    private List<IndicateursDTO> indicateurs;
 }

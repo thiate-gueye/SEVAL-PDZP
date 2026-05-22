@@ -261,9 +261,10 @@
                                 <div class="col-md-6">
                                     <div class="form-floating mb-3">
                                         <select class="form-select" name="statut" required>
-                                            <option th:value="${marche.statut}" th:text="${#strings.replace(marche.statut, '_',' ')}"></option>
                                             <option th:each="statut : ${statuts}"
-                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                                                    th:value="${statut}"
+                                                    th:text="${#strings.replace(statut, '_',' ')}"
+                                                    th:selected="${marche.statut == statut}" >
                                             </option>
                                         </select>
                                         <label>Statut <span style="color: red;">*</span></label>
@@ -279,7 +280,11 @@
                                         <select class="form-select" name="codeZone">
                                             <option  th:value="${marche.zone != null ? marche.zone.commune : ''}" th:text="${marche.zone != null ? marche.zone.commune : ''}"></option>
                                             <option th:if="${T(com.gestion.app.model.activites.TypeMarches).CONSULTANCES.equals(marche.typeMarche)}" value="-1"></option>
-                                            <option th:each="zone : ${zones}" th:value="${zone.commune}" th:text="${zone.commune}"></option>
+                                            <option th:each="zone : ${zones}"
+                                                    th:value="${zone.commune}"
+                                                    th:text="${zone.commune}"
+                                                    th:selected="${marche.zone != null and marche.zone.commune == zone.commune}">
+                                            </option>
                                         </select>
                                         <label>Zone d'intervention</label>
                                     </div>
@@ -289,7 +294,7 @@
                                     <div class="form-floating mb-3">
                                         <select class="form-select codePrestaSelect" name="codePresta">
                                             <option th:value="${(marche.prestataire != null) ? marche.prestataire.reference : '-1'}"
-                                                    th:text="${(marche.prestataire != null) ? marche.prestataire.prestataire : ''}"></option>
+                                                    th:text="${(marche.prestataire != null) ? marche.prestataire.prestataire : ''}" selected></option>
                                         </select>
                                         <label>Adjudicataire</label>
                                     </div>
@@ -383,36 +388,28 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-
-
 function updatePrestataires(type, prestaSelect) {
         fetch(`/params/prestatairesList?type=${encodeURIComponent(type)}`)
             .then(response => response.json())
             .then(data => {
-                if(prestaSelect.options[0]){
-                    const firstOptionValue = prestaSelect.options[0].value;
-                    const firstOptionText = prestaSelect.options[0].textContent;
+                let currentValue = prestaSelect.options[0]?.value || "-1";
+                let currentText = prestaSelect.options[0]?.textContent || "Sélectionner un prestataire";
 
-                    prestaSelect.innerHTML = '';
+                prestaSelect.innerHTML = '';
 
-                    const firstOption = document.createElement("option");
-                    firstOption.value = firstOptionValue;
-                    firstOption.textContent = firstOptionText;
-                    prestaSelect.appendChild(firstOption);
-                }
-               else{
-                    prestaSelect.innerHTML = '';
-                    const defaultOption = document.createElement("option");
-                    defaultOption.value = "";
-                    defaultOption.textContent = data.length === 0 ? "Aucun prestataire trouvé" : "Sélectionner un prestataire";
-                    prestaSelect.appendChild(defaultOption);
-               }
+                const firstOption = document.createElement("option");
+                firstOption.value = currentValue;
+                firstOption.textContent = currentText;
+                firstOption.selected = true;
+                prestaSelect.appendChild(firstOption);
 
                 data.forEach(presta => {
-                    const option = document.createElement("option");
-                    option.value = presta.reference;
-                    option.textContent = presta.prestataire;
-                    prestaSelect.appendChild(option);
+                    if (presta.reference !== currentValue) {
+                        const option = document.createElement("option");
+                        option.value = presta.reference;
+                        option.textContent = presta.prestataire;
+                        prestaSelect.appendChild(option);
+                    }
                 });
             })
             .catch(error => {

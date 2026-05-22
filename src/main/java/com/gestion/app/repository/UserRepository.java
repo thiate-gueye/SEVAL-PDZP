@@ -14,7 +14,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     User findUserByUsername(String username);
     boolean existsByUsername(String username);
 
-    @Query("SELECT u FROM User u WHERE u.id>0 AND u.id != ?1")
+    @Query("SELECT u FROM User u WHERE u.id>0 AND u.id != ?1 AND NOT u.admin")
     List<User> findAllUsers(Long id);
     @Query("SELECT count(u.username) FROM User u")
     int countUsers();

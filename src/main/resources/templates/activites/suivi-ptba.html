@@ -138,7 +138,7 @@
                 </tfoot>
                 <tbody>
                 <tr th:each="suivi : ${suivisEnCours}" class="text-dark">
-                  <td class="flex-grow-1" th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+                  <td class="flex-grow-1" th:text="${suivi.tache.code}"></td>
                   <td class="flex-grow-1"  th:text="'Composante '+${suivi.tache.ptba.activite.composante.code}"></td>
                   <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="'Sous-composante '+${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
@@ -213,7 +213,7 @@
                 </tfoot>
                 <tbody>
                 <tr th:each="suivi : ${suivisRealises}" class="text-dark">
-                  <td class="flex-grow-1" th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+                  <td class="flex-grow-1" th:text="${suivi.tache.code}"></td>
                   <td class="flex-grow-1"  th:text="'Composante '+${suivi.tache.ptba.activite.composante.code}"></td>
                   <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="'Sous-composante '+${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
@@ -254,11 +254,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h4>
+          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.code}"></h4>
           <table class="table table-bordered w-100">
             <tr>
               <td class="fw-bold col-md-4">Code</td>
-              <td th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+              <td th:text="${suivi.tache.code}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Composante</td>
@@ -333,9 +333,8 @@
             
             <div class="form-floating mb-3">
               <select class="form-select" name="statut" required>
-                <option th:value="${suivi.statut}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></option>
                 <option th:each="statut : ${T(com.gestion.app.model.activites.StatutPTBA).values()}"
-                        th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                        th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}" th:selected="${suivi.statut == statut}">
                 </option>
               </select>
               <label>Statut <span style="color: red;">*</span></label>
@@ -365,11 +364,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h4>
+          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.code}"></h4>
           <table class="table table-bordered w-100">
             <tr>
               <td class="fw-bold col-md-4">Code</td>
-              <td th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+              <td th:text="${suivi.tache.code}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Composante</td>
@@ -435,14 +434,13 @@
           <form th:action="@{/ptba/taches/suivi}" method="post">
             <div class="form-floating mb-3">
               <input type="date" class="form-control"  name="dateRealise" th:value="${suivi.dateRealise}"  placeholder="Date définitive">
-              <label>Date définitive </label>
+              <label>Date définitive</label>
             </div>
 
             <div class="form-floating mb-3">
               <select class="form-select" name="statut" required>
-                <option th:value="${suivi.statut}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></option>
                 <option th:each="statut : ${T(com.gestion.app.model.activites.StatutPTBA).values()}"
-                        th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                        th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}" th:selected="${suivi.statut == statut}">
                 </option>
               </select>
               <label>Statut <span style="color: red;">*</span></label>

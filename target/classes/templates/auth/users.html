@@ -13,7 +13,7 @@
             <h1 class="h3">🧑‍🔧⚙️ Gestion des comptes d'utilisateurs</h1>
             <div class="d-flex gap-2">
                 <!-- Add new button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Ajouter un utilisateur </a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
             </div>
         </div>
 
@@ -159,9 +159,10 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="role" required>
-                                <option th:value="${user.role}" th:text="${#strings.replace(user.role, '_',' ')}"></option>
                                 <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
-                                        th:value="${role}" th:text="${#strings.replace(role, '_',' ')}" ></option>
+                                        th:value="${role}"
+                                        th:text="${#strings.replace(role, '_',' ')}"
+                                        th:selected="${user.role == role}"></option>
                             </select>
                             <label>Fonction <span style="color: red;">*</span></label>
                         </div>

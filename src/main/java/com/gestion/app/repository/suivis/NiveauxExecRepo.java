@@ -14,4 +14,7 @@ public interface NiveauxExecRepo extends JpaRepository<NiveauxExec, Long> {
 
     @Query("SELECT ne FROM NiveauxExec ne WHERE ne.suivi.id = ?1")
     List<NiveauxExec> findAllByIdSuivi(Long id);
+
+    @Query("SELECT max(ne.taux) FROM NiveauxExec ne WHERE ne.suivi.id = ?1")
+    Double getTaux(Long id);
 }

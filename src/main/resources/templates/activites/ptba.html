@@ -101,12 +101,15 @@
                                             Activité rattachée : <strong><span th:text="${activity.activite.code+' - '+activity.activite.libelle}"></span></strong>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-start gap-5 mb-3">
+                                    <div class="d-flex justify-content-start gap-4 mb-3">
                                         <div class="me-4">
                                             Budget : <strong><span th:text="${activity.formatBudget()+' TTC'}"></span></strong>
                                         </div>
                                         <div class="me-4">
-                                            Financements : <strong><span th:text="${activity.financements}"></span></strong>
+                                            Catégorie : <strong><span th:text="${activity.categorie}"></span></strong>
+                                        </div>
+                                        <div class="me-4">
+                                            Financements : <strong><span th:text="${#strings.replace(#strings.listJoin(activity.financements, ', '), '_',' ')}"></span></strong>
                                         </div>
                                         <div class="me-4">
                                             Parties associées : <strong><span th:text="${activity.partiesAssocies}"></span></strong>
@@ -123,18 +126,13 @@
                                             Durée : <strong><span th:text="${activity.duree}+ ' jour(s)'"></span></strong>
                                         </div>
                                     </div>
-                                    <div class="mb-3 d-flex justify-content-end">
-                                        <div class="d-inline-flex gap-5 mt-3">
-                                            <!--
-                                            <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#addTache'+${activity.id}">
-                                                <i class="fab btn-circle text-primary fa-plus fa-lg" title="Ajouter une sous-activité"></i> <strong>Ajouter une sous-activité</strong>
-                                            </div>
-                                            -->
+                                    <div class=" mt-4 d-flex justify-content-center">
+                                        <div class="d-inline-flex">
                                             <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#updatePTBA'+${activity.id}">
-                                                <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i> <strong>Modifier le planning</strong>
+                                                <span class="badge badge-passation p-2 m-2" style="cursor: pointer" title="Modifier le planning">Modifier</span>
                                             </div>
                                             <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#deletePTBA'+${activity.id}">
-                                                <i class="fas btn-circle text-danger fa-trash fa-lg" title="Suppression"></i> <strong>Supprimer le planning</strong>
+                                                <span class="badge badge-annule p-2 m-2" style="cursor: pointer" title="Supprimer le planning">Supprimer</span>
                                             </div>
                                         </div>
                                     </div>
@@ -158,7 +156,7 @@
                                                <tr>
                                                    <td class="flex-grow-1 text-truncate" style="max-width: 100px;">
                                                         <i class="fas fa-circle-check me-2"></i>
-                                                        <span th:text="${tache.ptba.code+'.'+tache.code}"></span>
+                                                        <span th:text="${tache.code}"></span>
                                                     </td>
                                                     <td class="flex-grow-1 text-truncate" style="max-width: 200px;">
                                                         <span th:text="${tache.tache}"></span>
@@ -277,7 +275,7 @@
                             <input hidden="hidden" readonly name="id" th:value="${tache.id}">
                             <div class="mb-3">
                                 <div class="form-floating mb-3">
-                                    <input type="text"  class="form-control" th:value="${tache.tache}" required name="tache" placeholder="Libellé de la sous-activité">
+                                    <input type="text"  class="form-control" th:value="${tache.tache}" readonly required name="tache" placeholder="Libellé de la sous-activité">
                                     <label>Libellé de la sous-activité <span style="color: red;">*</span></label>
                                 </div>
                             </div>
@@ -317,7 +315,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                            <div class="col-sm-12 d-flex justify-content-around modal-footer">
                                 <button type="submit" class="btn btn-add">Enregistrer</button>
                                 <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                             </div>
@@ -342,7 +340,7 @@
                                 <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
                             </div>
                             <div class="modal-footer">
-                                <div class='col-sm-12 d-flex justify-content-between'>
+                                <div class='col-sm-12 d-flex justify-content-around'>
                                     <button class='btn btn-add' type='submit'>Supprimer</button>
                                     <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                                 </div>
@@ -404,7 +402,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                            <div class="col-sm-12 d-flex justify-content-around modal-footer">
                                 <button type="submit" class="btn btn-add">Enregistrer</button>
                                 <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                             </div>
@@ -426,32 +424,62 @@
                         <form th:action="@{/ptba/modif}" method="post">
                             <div class="mb-3">
                                 <div class="row mb-2">
-                                    <div class="col-md-3">
-                                        <div class="form-floating mb-3">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
                                             <input type="text" class="form-control" required name="code" th:value="*{activity.code}" placeholder="Code">
                                             <label>Code <span style="color: red;">*</span></label>
                                         </div>
                                     </div>
 
-                                    <div class="col-md-9">
-                                        <div class="form-floating mb-3">
-                                            <input name="id" th:value="${activity.id}" readonly hidden="hidden">
-                                            <select class="form-select" name="codeActivite" required>
-                                                <option th:value="${activity.activite.code}" th:text="${activity.activite.code+' : '+activity.activite.libelle}"></option>
-                                                <option th:each="activite : ${activites}"
-                                                        th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
-                                                </option>
-                                            </select>
-                                            <label>Activité <span style="color: red;">*</span></label>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" required name="partiesAssocies" th:value="${activity.partiesAssocies}" placeholder="Parties associées">
+                                            <label>Parties associées <span style="color: red;">*</span></label>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="form-floating mb-3">
+                                <input name="id" th:value="${activity.id}" readonly hidden="hidden">
+                                <select class="form-select" name="codeActivite" required>
+                                    <option th:each="activite : ${activites}"
+                                                    th:value="${activite.code}"
+                                                    th:text="${activite.code+' : '+activite.libelle}"
+                                                    th:selected="${activity.activite.code == activite.code}">
+                                    </option>
+                                </select>
+                                <label>Activité <span style="color: red;">*</span></label>
+                            </div>
+
+                            <div class="form-floating mb-3">
                                 <input type="hidden" readonly name="type" th:value="${activity.type}">
                                 <input type="text" class="form-control" required name="description" th:value="${activity.description}" placeholder="Description">
                                 <label>Description <span style="color: red;">*</span></label>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <select class="form-select" required name="categorie">
+                                                <option th:each="categorie : ${T(com.gestion.app.model.activites.Categories).values()}"
+                                                    th:value="${categorie}"
+                                                    th:text="${categorie}"
+                                                    th:selected="${activity.categorie == categorie}">
+                                                </option>
+                                            </select>
+                                            <label>Catégorie <span style="color: red;">*</span></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required name="budget" th:value="${activity.budget}" placeholder="Budget">
+                                            <label>Budget <span style="color: red;">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="form-floating mb-3">
@@ -465,24 +493,7 @@
                                 </select>
                             </div>
 
-                            <div class="mb-3">
-                                <div class="row mb-2">
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required name="budget" th:value="${activity.budget}" placeholder="Budget">
-                                            <label>Budget <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control" required name="partiesAssocies" th:value="${activity.partiesAssocies}" placeholder="Parties associées">
-                                            <label>Parties associées <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                            <div class="col-sm-12 d-flex justify-content-around modal-footer">
                                 <button type="submit" class="btn btn-add">Enregistrer</button>
                                 <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                             </div>
@@ -507,7 +518,7 @@
                                 <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
                             </div>
                             <div class="modal-footer">
-                                <div class='col-sm-12 d-flex justify-content-between'>
+                                <div class='col-sm-12 d-flex justify-content-around'>
                                     <button class='btn btn-add' type='submit'>Supprimer</button>
                                     <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                                 </div>
@@ -531,24 +542,29 @@
 
                         <div class="mb-3">
                             <div class="row mb-2">
-                                <div class="col-md-3">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
                                         <label for="code">Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
-                                <div class="col-md-9">
-                                    <div class="form-floating mb-3">
-                                        <select class="form-select" th:field="*{codeActivite}" required>
-                                            <option th:each="activite : ${activites}"
-                                                    th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
-                                            </option>
-                                        </select>
-                                        <label>Activité <span style="color: red;">*</span></label>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" required id="partiesAssocies" th:field="*{partiesAssocies}" placeholder="Parties associées">
+                                        <label for="partiesAssocies">Parties associées <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{codeActivite}" required>
+                                <option th:each="activite : ${activites}"
+                                        th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
+                                </option>
+                            </select>
+                            <label>Activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -559,18 +575,39 @@
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <select class="form-select" required th:field="*{type}">
                                             <option th:each="type : ${T(com.gestion.app.model.activites.TypeActivites).values()}"
                                                     th:value="${type}" th:text="${type}">
                                             </option>
                                         </select>
-                                        <label>Type d'activité <span style="color: red;">*</span></label>
+                                        <label>Type <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
+                                        <select class="form-select" required th:field="*{categorie}">
+                                            <option th:each="categorie : ${T(com.gestion.app.model.activites.Categories).values()}"
+                                                    th:value="${categorie}" th:text="${categorie}">
+                                            </option>
+                                        </select>
+                                        <label>Catégorie <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required id="budget" th:field="*{budget}" placeholder="Budget">
+                                        <label for="budget">Budget <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <select class="form-select" required name="bailleurs[]" id="bailleurs" multiple>
                                             <option th:each="bailleur : ${T(com.gestion.app.model.activites.Bailleurs).values()}"
                                                     th:value="${bailleur}" th:text="${bailleur}">
@@ -581,24 +618,7 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <div class="row mb-2">
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required id="budget" th:field="*{budget}" placeholder="Budget">
-                                        <label for="budget">Budget <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="text" class="form-control" required id="partiesAssocies" th:field="*{partiesAssocies}" placeholder="Parties associées">
-                                        <label for="partiesAssocies">Parties associées <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
                             <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>

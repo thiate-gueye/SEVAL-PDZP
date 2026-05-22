@@ -1,5 +1,6 @@
 package com.gestion.app.service.projet;
 
+import com.gestion.app.model.projet.Acquisitions;
 import com.gestion.app.model.projet.Prestataires;
 import com.gestion.app.model.projet.TypePrestataires;
 import com.gestion.app.repository.projet.PrestatairesRepo;
@@ -24,17 +25,8 @@ public class PrestatairesService {
                 Sort.by(Sort.Direction.DESC, "id")
         );
     }
-
-    public List<Prestataires> prestatairesConsultances(TypePrestataires type){
-        return prestatairesRepo.findAllByType(type);
-    }
-
-    public List<Prestataires> prestatairesTravaux(){
-        return prestatairesRepo.findPrestatairesTravaux();
-    }
-
-    public List<Prestataires> prestatairesFournitures(){
-        return prestatairesRepo.findPrestatairesFournitures();
+    public List<Prestataires> prestatairesAcquisition(Acquisitions acquisition) {
+        return prestatairesRepo.findByAcquisitions(acquisition);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -44,16 +36,8 @@ public class PrestatairesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_prestataire(Long id, String reference, TypePrestataires type, String sigle, String prestataire, String contact, String email){
-        Prestataires prestataires = new Prestataires();
-        prestataires.setId(id);
-        prestataires.setReference(reference);
-        prestataires.setSigle(sigle);
-        prestataires.setType(type);
-        prestataires.setPrestataire(prestataire);
-        prestataires.setContact(contact);
-        prestataires.setEmail(email);
-        prestatairesRepo.save(prestataires);
+    public void update_prestataire(Prestataires prestataire){
+        prestatairesRepo.save(prestataire);
         entityManager.flush();
     }
 

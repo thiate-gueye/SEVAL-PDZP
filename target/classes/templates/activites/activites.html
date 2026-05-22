@@ -80,7 +80,6 @@
                             <th>Composante</th>
                             <th style="min-width: 130px;">Sous-composante</th>
                             <th style="min-width: 220px;">Libellé de l'activité</th>
-                            <th style="min-width: 160px;">Indicateurs rattachés</th>
                             <th>Action</th>
                         </tr>
                         </thead>
@@ -90,7 +89,6 @@
                             <th>Composante</th>
                             <th style="min-width: 130px;">Sous-composante</th>
                             <th style="min-width: 220px;">Libellé activité</th>
-                            <th style="min-width: 160px;">Indicateurs rattachés</th>
                             <th></th>
                         </tr>
                         </tfoot>
@@ -100,11 +98,6 @@
                             <td class="flex-grow-1" th:text="${'Composante '+activite.composante.code}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 130px;"  th:text="${activite.sousComposante != null ? 'Sous-composante '+activite.sousComposante.code : ''}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 220px;" th:text="${activite.libelle}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 160px;">
-                                <span th:each="indicateur:${activite.indicateurs}">
-                                    <span th:text="${indicateur.code}+'; '"></span>
-                                </span>
-                            </td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${activite.id}">
@@ -152,14 +145,6 @@
                             <td class="fw-bold col-md-4">Libellé de l'activité</td>
                             <td th:text="${activite.libelle}"></td>
                         </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Indicateurs rattachés</td>
-                            <td>
-                                <span th:each="indicateur:${activite.indicateurs}">
-                                    <p th:text="${indicateur.code}+' : '+${indicateur.libelle}"></p>
-                                </span>
-                            </td>
-                        </tr>
                     </table>
                 </div>
                 <div class="modal-footer">
@@ -186,9 +171,10 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="codeComp" required>
-                                <option th:value="${activite.composante.code}" th:text="${activite.composante.code+' : '+activite.composante.libelle}"></option>
                                 <option th:each="composante : ${composantes}"
-                                        th:value="${composante.code}" th:text="${composante.code+' : '+composante.libelle}">
+                                        th:value="${composante.code}"
+                                        th:text="${composante.code+' : '+composante.libelle}"
+                                        th:selected="${activite.composante.code == composante.code}">
                                 </option>
                             </select>
                             <label>Composante <span style="color: red;">*</span></label>
@@ -196,10 +182,11 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="sous_composante">
-                                <option th:value="${activite.sousComposante != null ? activite.sousComposante.code : ''}" th:text="${activite.sousComposante != null ? activite.sousComposante.code+' : '+activite.sousComposante.libelle : ''}"></option>
                                 <option value=""></option>
                                 <option th:each="sous_composante : ${sous_composantes}"
-                                        th:value="${sous_composante.code}" th:text="${sous_composante.code+' : '+sous_composante.libelle}">
+                                        th:value="${sous_composante.code}"
+                                        th:text="${sous_composante.code+' : '+sous_composante.libelle}"
+                                        th:selected="${activite.sousComposante != null and activite.sousComposante.code == sous_composante.code}">
                                 </option>
                             </select>
                             <label>Sous-composante <span style="color: red;">*</span></label>
@@ -210,18 +197,7 @@
                             <label>Libellé de l'activité <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <select name="indicateurList[]" th:id="${'select_'+activite.id}" id="indicateursMod" multiple>
-                                <option th:each="ind : ${activite.indicateurs}"
-                                        th:value="${ind.code}" th:text="${ind.libelle}" selected>
-                                </option>
-                                <option th:each="crm : ${crms}"
-                                        th:value="${crm.pse.code}" th:text="${crm.pse.indicateur}">
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="modal-footer col-sm-12 d-flex justify-content-between">
+                        <div class="modal-footer col-sm-12 d-flex justify-content-around">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
                             <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
@@ -248,7 +224,7 @@
                             <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
                         </div>
                         <div class="modal-footer">
-                            <div class='col-sm-12 d-flex justify-content-between'>
+                            <div class='col-sm-12 d-flex justify-content-around'>
                                 <button class='btn btn-add' type='submit'>Supprimer</button>
                                 <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
@@ -297,15 +273,7 @@
                             <label for="libelle">Libellé de l'activité <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <select name="indicateurList[]" id="indicateurs" multiple>
-                                <option th:each="crm : ${crms}"
-                                        th:value="${crm.pse.code}" th:text="${crm.pse.indicateur}">
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="col-sm-12 d-flex justify-content-between modal-footer">
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
                             <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
                         </div>
@@ -345,17 +313,5 @@
 /*]]>*/
 </script>
 <script th:src="@{/js/datatables.js}"></script>
-<script>
-    var tagSelector = new MultiSelectTag('indicateurs', {
-        placeholder: 'Sélectionnez les indicateurs liés :'
-    });
-
-    const selectTags = document.querySelectorAll("select[id^='select_']");
-    selectTags.forEach(select => {
-        new MultiSelectTag(select.id, {
-            placeholder: 'Sélectionnez les indicateurs liés :'
-        });
-    });
-</script>
 </body>
 </html>

@@ -182,7 +182,7 @@
         </div>
     </div>
     <!-- update Modal -->
-    <div class="modal fade"
+    <div class="modal fade" th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).ACHEVEE}"
          th:each="marcheTravaux : ${marchesTravaux}" th:id="'update'+${marcheTravaux.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -213,9 +213,10 @@
                                 <div class="col-md-4">
                                     <div class="form-floating mb-3">
                                         <select class="form-select" name="statut" required>
-                                            <option th:value="${marcheTravaux.statut}" th:text="${#strings.replace(marcheTravaux.statut, '_',' ')}"></option>
                                             <option th:each="statut : ${statuts}"
-                                                    th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}">
+                                                    th:value="${statut}"
+                                                    th:text="${#strings.replace(statut, '_',' ')}"
+                                                    th:selected="${marcheTravaux.statut == statut}">
                                             </option>
                                         </select>
                                         <label>Statut <span style="color: red;">*</span></label>
@@ -226,9 +227,9 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="codeMarche"  required>
-                                <option th:value="${marcheTravaux.marche.code}" th:text="${marcheTravaux.marche.tache.ptba.description}"></option>
                                 <option th:each="marche : ${marches}"
-                                        th:value="${marche.code}" th:text="${marche.tache.ptba.description}">
+                                        th:value="${marche.code}" th:text="${marche.code+' : '+marche.tache.ptba.description}"
+                                        th:selected="${marcheTravaux.marche.code == marche.code}">
                                 </option>
                             </select>
                             <label>Marché <span style="color: red;">*</span></label>

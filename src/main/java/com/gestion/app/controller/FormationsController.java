@@ -43,6 +43,7 @@ public class FormationsController {
         List<StatutPlanning> status = new ArrayList<>();
         status.add(StatutPlanning.NON_DU);
         status.add(StatutPlanning.PLANIFIE);
+        status.add(StatutPlanning.EN_EXECUTION);
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);

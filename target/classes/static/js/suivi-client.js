@@ -74,7 +74,7 @@ const moisLabels = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","
             const num = parseFloat(newValue);
             if (isNaN(num) || num < 0 || num > 100) {
               alert("Veuillez entrer un nombre entre 0 et 100");
-              e.target.innerText = e.target.dataset.old; // revenir à l’ancienne valeur
+              e.target.innerText = 0+' %'; // revenir à l’ancienne valeur
               return;
             }
 

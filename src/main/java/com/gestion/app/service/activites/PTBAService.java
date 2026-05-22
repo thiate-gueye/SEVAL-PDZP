@@ -1,9 +1,7 @@
 package com.gestion.app.service.activites;
 
 import com.gestion.app.model.activites.*;
-import com.gestion.app.model.planifications.PlanifFormations;
 import com.gestion.app.model.suivis.StatutCalculator;
-import com.gestion.app.model.suivis.SuiviFormations;
 import com.gestion.app.repository.UserRepository;
 import com.gestion.app.repository.activites.*;
 import com.gestion.app.repository.planifications.PlanifFormationsRepo;
@@ -19,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -64,7 +61,7 @@ public class PTBAService {
         ptba.setAnnee(LocalDate.now().getYear());
         ptba.setFinancements(bailleurs);
 
-        List<TachesActivites> taches = null;
+        List<TachesActivites> taches = new ArrayList<>();
         List<Taches> tacheList = new ArrayList<>();
         List<SuiviPTBA> suiviPTBAList = new ArrayList<>();
 
@@ -74,6 +71,7 @@ public class PTBAService {
             case TRAVAUX -> {taches = TachesActivites.travaux();}
             case FORMATION -> {taches = TachesActivites.formation();}
             case FOURNITURE -> {taches = TachesActivites.fourniture();}
+            case SUPERVISION -> {taches = TachesActivites.supervision();}
         }
 
         int i=0;
@@ -96,25 +94,26 @@ public class PTBAService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_ptba(Long id, String code, String codeActivite, String description, int budget, String partiesAssocies, TypeActivites type, List<Bailleurs> bailleurs) {
-        PTBA ptba = ptbaRepo.getReferenceById(id);
+    public void update_ptba(PTBA ptba, List<Bailleurs> bailleurs) {
+        PTBA p = ptbaRepo.getReferenceById(ptba.getId());
 
-        Activites activite = activitesRepo.findByCode(codeActivite);
+        Activites activite = activitesRepo.findByCode(ptba.getCodeActivite());
         if(activite == null)
-            throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + codeActivite);
+            throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
         ptba.setActivite(activite);
         int montant = 0;
+        ptba.setTaches(p.getTaches());
+
         for (Taches t: ptba.getTaches()) {
             montant+=t.getBudget();
         }
-        if(montant > budget)
+        if(montant > ptba.getBudget())
             throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
-        ptba.setBudget(budget);
-        ptba.setCode(code);
-        ptba.setDescription(description);
-        ptba.setPartiesAssocies(partiesAssocies);
-        ptba.setType(type);
+
         ptba.setFinancements(bailleurs.stream().distinct().toList());
+        ptba.setAnnee(p.getAnnee());
+        ptba.setDateDebut(p.getDateDebut());
+        ptba.setDateFin(p.getDateFin());
         ptbaRepo.save(ptba);
         entityManager.flush();
     }
@@ -163,7 +162,7 @@ public class PTBAService {
             ptba.setDateFin(dateFin);
 
         Taches taches = new Taches();
-        taches.setCode(code);
+        taches.setCode(ptba.getCode()+"."+code);
         taches.setPtba(ptba);
         taches.setBudget(budget);
         taches.setTache(tache);

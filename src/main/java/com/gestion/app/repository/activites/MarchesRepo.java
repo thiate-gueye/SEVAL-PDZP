@@ -18,7 +18,8 @@ public interface MarchesRepo extends JpaRepository<Marches, Long> {
     List<Marches> findAllByTypeMarche(TypeMarches typeMarche);
     List<Marches> findAllByTache(Taches tache);
     Marches findByCode(String code);
-
+    @Query("SELECT m FROM Marches m WHERE m.typeMarche = ?1 AND m.id NOT IN (SELECT DISTINCT pmc.marche.id FROM PlanifMarchesConsultances pmc)")
+    List<Marches> findAllByTypeMarcheConst(TypeMarches type);
     @Transactional
     @Modifying
     @Query("UPDATE Marches m SET m.statut = ?1 where m.id = ?2")

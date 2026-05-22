@@ -1,11 +1,8 @@
 package com.gestion.app.service.projet;
 
-import com.gestion.app.model.projet.CRM;
 import com.gestion.app.model.projet.SuivisIndicateurs;
-import com.gestion.app.repository.projet.CRMRepo;
 import com.gestion.app.repository.projet.SuivisIndicateursRepo;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -13,15 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.format.TextStyle;
 import java.util.List;
-import java.util.Locale;
 
 @Service
 public class SuivisIndicateursService {
     @Autowired private SuivisIndicateursRepo suivisIndicateursRepo;
-    @Autowired private CRMRepo crmRepo;
     @PersistenceContext private EntityManager entityManager;
 
     public List<SuivisIndicateurs> suivisIndicateurs(){
