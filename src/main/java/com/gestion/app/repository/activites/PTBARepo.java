@@ -13,4 +13,10 @@ public interface PTBARepo extends JpaRepository<PTBA, Long> {
     List<Integer> getAllDates();
 
     List<PTBA> findAllByAnnee(int annee);
+
+    @Query("SELECT sum(p.budget) FROM PTBA p, Activites a, SousComposantes sc WHERE p.activite.id=a.id AND a.sousComposante.id=sc.id")
+    Long getAllBudgetsBySousComposanteId(Long id);
+
+    @Query("SELECT sum(p.budget) FROM PTBA p, Activites a, Composantes c WHERE p.activite.id=a.id AND a.composante.id=c.id")
+    Long getAllBudgetsByComposanteId(Long id);
 }

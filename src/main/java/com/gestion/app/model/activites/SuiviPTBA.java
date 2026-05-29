@@ -19,7 +19,8 @@ public class SuiviPTBA {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
+    @OneToOne
+    @JoinColumn(name = "tache_id")
     private Taches tache;
     private StatutPTBA statut = StatutPTBA.NON_DU;
     @Transient

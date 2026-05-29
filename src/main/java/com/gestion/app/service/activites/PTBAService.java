@@ -36,34 +36,27 @@ public class PTBAService {
         return ptbaRepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
     }
 
-    public List<SuiviPTBA> suiviPTBAList(Integer date) {
-        List<SuiviPTBA> suiviList = suiviPTBARepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
-        for (SuiviPTBA suivi : suiviList) {
-            if(suivi.getDateRealise() == null)
-                suivi.setStatutAlert(StatutCalculator.calculerStatut(suivi.getTache().getDateFin()));
-        }
-        return suiviList;
-    }
-
-    public List<Taches> tachesFormations() {
-        List<Taches> formations = tachesRepo.findAllByTypeAndSuivi(TypeActivites.FORMATION, true);
-        List<Taches> ateliers = tachesRepo.findAllByTypeAndSuivi(TypeActivites.ATELIER, true);
-        formations.addAll(ateliers);
-        return formations;
-    }
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void add_ptba(PTBA ptba, List<Bailleurs> bailleurs) {
         Activites activite = activitesRepo.findByCode(ptba.getCodeActivite());
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
+        boolean isSC = activite.getSousComposante() != null;
+        Long totalBudget = isSC ? ptbaRepo.getAllBudgetsBySousComposanteId(activite.getSousComposante().getId()) :
+                ptbaRepo.getAllBudgetsByComposanteId(activite.getComposante().getId());
+        totalBudget = totalBudget != null ? totalBudget : 0L;
+        Long budget = isSC ? activite.getSousComposante().getBudget() : activite.getComposante().getBudget();
+        String code = isSC ? activite.getSousComposante().getCode() : ptba.getActivite().getComposante().getCode();
+        String mes = isSC ? "Budget sous-composante : " +code+ " insuffisant" : "Budget composante : " +code+ " insuffisant";
+
+        if(totalBudget + ptba.getBudget() > budget)
+            throw new EntityNotFoundException(mes);
+
         ptba.setActivite(activite);
         ptba.setAnnee(LocalDate.now().getYear());
         ptba.setFinancements(bailleurs);
 
-        List<TachesActivites> taches = new ArrayList<>();
-        List<Taches> tacheList = new ArrayList<>();
-        List<SuiviPTBA> suiviPTBAList = new ArrayList<>();
+        List<TachesActivites> taches;
 
         switch (ptba.getType()){
             case ETUDE -> {taches = TachesActivites.etude();}
@@ -72,24 +65,42 @@ public class PTBAService {
             case FORMATION -> {taches = TachesActivites.formation();}
             case FOURNITURE -> {taches = TachesActivites.fourniture();}
             case SUPERVISION -> {taches = TachesActivites.supervision();}
+            default -> throw new IllegalArgumentException("Type PTBA inconnu");
         }
 
         int i=0;
+        List<Taches> tacheList = new ArrayList<>();
         for (TachesActivites t: taches) {
-            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), ChronoUnit.DAYS.addTo(LocalDate.now(), i) , ChronoUnit.DAYS.addTo(LocalDate.now(), i+1), 0, t.getTaux(), t.getResultat(), t.getResponsable());
+            Taches th = createTache(t.getCode(), ptba, t.getType(), t.isSuivi(),  t.getTache(), ChronoUnit.DAYS.addTo(LocalDate.now(), i) ,
+                    ChronoUnit.DAYS.addTo(LocalDate.now(), i+1), 0, t.getTaux(), t.getResultat(), t.getResponsable());
+
+            SuiviPTBA suivi = new SuiviPTBA();
+            suivi.setTache(th);
+            suivi.setAnnee(ptba.getAnnee());
+            suivi.setStatut(StatutPTBA.NON_DU);
+            th.setSuiviTache(suivi);
+
+            if (th.isSuivi() && (th.getType() == TypeActivites.TRAVAUX || th.getType() == TypeActivites.ETUDE || th.getType() == TypeActivites.FOURNITURE)) {
+                Marches marche = new Marches();
+                marche.setTache(th);
+                marche.setCodeZone("-1");
+                marche.setCode(th.getCode());
+                marche.setMontant(th.getBudget());
+                marche.setStatut(StatutMarches.NON_DU);
+
+                switch (th.getType()) {
+                    case TRAVAUX -> marche.setTypeMarche(TypeMarches.TRAVAUX);
+                    case ETUDE -> marche.setTypeMarche(TypeMarches.CONSULTANCES);
+                    case FOURNITURE -> marche.setTypeMarche(TypeMarches.FOURNITURES);
+                }
+                th.setMarche(marche);
+            }
             tacheList.add(th);
-            suiviPTBAList.add(new SuiviPTBA(th, LocalDate.now().getYear()));
             i++;
         }
         ptba.setTaches(tacheList);
         ptbaRepo.save(ptba);
-        List<Taches> savedTaches = tachesRepo.saveAll(tacheList);
-        suiviPTBARepo.saveAll(suiviPTBAList);
 
-        for (Taches th : savedTaches) {
-            if(th.isSuivi() && (th.getType().equals(TypeActivites.TRAVAUX) || th.getType().equals(TypeActivites.ETUDE) || th.getType().equals(TypeActivites.FOURNITURE)))
-                createMarche(th);
-        }
         entityManager.flush();
     }
 
@@ -120,12 +131,6 @@ public class PTBAService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_ptba(Long id) {
-        List<Taches> taches = ptbaRepo.getReferenceById(id).getTaches();
-        for (Taches tache: taches){
-            marchesRepo.deleteAll(marchesRepo.findAllByTache(tache));
-            suiviPTBARepo.deleteAll(suiviPTBARepo.findAllByTache(tache));
-            tachesRepo.delete(tache);
-        }
         ptbaRepo.deleteById(id);
         entityManager.flush();
     }
@@ -137,57 +142,6 @@ public class PTBAService {
         tachesRepo.save(taches);
         ptba.getTaches().add(taches);
         ptbaRepo.save(ptba);
-    }
-
-    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat, String responsable){
-        int montant = 0;
-        if(ptba.getTaches() != null){
-            for (Taches t: ptba.getTaches()) {
-                montant+=t.getBudget();
-            }
-        }
-
-        if(montant+budget > ptba.getBudget())
-            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
-        if(dateDebut.isAfter(dateFin))
-            throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
-
-        if(ptba.getDateDebut() == null)
-            ptba.setDateDebut(dateDebut);
-        if(ptba.getDateFin() == null)
-            ptba.setDateFin(dateFin);
-        if(ptba.getDateDebut().isAfter(dateDebut))
-            ptba.setDateDebut(dateDebut);
-        if(dateFin.isAfter(ptba.getDateFin()))
-            ptba.setDateFin(dateFin);
-
-        Taches taches = new Taches();
-        taches.setCode(ptba.getCode()+"."+code);
-        taches.setPtba(ptba);
-        taches.setBudget(budget);
-        taches.setTache(tache);
-        taches.setTaux(taux);
-        taches.setSuivi(suivi);
-        taches.setType(type);
-        taches.setResultat(resultat);
-        taches.setDateDebut(dateDebut);
-        taches.setDateFin(dateFin);
-        taches.setResponsable(responsable.toUpperCase());
-        return taches;
-    }
-
-    private void createMarche(Taches th) {
-        Marches marche = new Marches();
-        marche.setTache(th);
-        marche.setCodeZone("-1");
-        marche.setMontant(th.getBudget());
-        marche.setCode(th.getCode());
-        switch (th.getType()){
-            case TRAVAUX -> marche.setTypeMarche(TypeMarches.TRAVAUX);
-            case ETUDE -> marche.setTypeMarche(TypeMarches.CONSULTANCES);
-            case FOURNITURE -> marche.setTypeMarche(TypeMarches.FOURNITURES);
-        }
-        marchesRepo.save(marche);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -228,14 +182,19 @@ public class PTBAService {
         ptbaRepo.save(ptba);
     }
 
-    public List<Integer> getAllDates() {
-        return ptbaRepo.getAllDates();
-    }
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_tache_ptba(Long id) {
         tachesRepo.deleteById(id);
         entityManager.flush();
+    }
+
+    public List<SuiviPTBA> suiviPTBAList(Integer date) {
+        List<SuiviPTBA> suiviList = suiviPTBARepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
+        for (SuiviPTBA suivi : suiviList) {
+            if(suivi.getDateRealise() == null)
+                suivi.setStatutAlert(StatutCalculator.calculerStatut(suivi.getTache().getDateFin()));
+        }
+        return suiviList;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -269,4 +228,50 @@ public class PTBAService {
     public List<Integer> getAllDatesSuivi() {
         return suiviPTBARepo.getAllDates();
     }
+    public List<Integer> getAllDates() {
+        return ptbaRepo.getAllDates();
+    }
+    public List<Taches> tachesFormations() {
+        List<Taches> formations = tachesRepo.findAllByTypeAndSuivi(TypeActivites.FORMATION, true);
+        List<Taches> ateliers = tachesRepo.findAllByTypeAndSuivi(TypeActivites.ATELIER, true);
+        formations.addAll(ateliers);
+        return formations;
+    }
+    private Taches createTache(String code, PTBA ptba,  TypeActivites type, boolean suivi,  String tache, LocalDate dateDebut, LocalDate dateFin, int budget, int taux, String resultat, String responsable){
+        int montant = 0;
+        if(ptba.getTaches() != null){
+            for (Taches t: ptba.getTaches()) {
+                montant+=t.getBudget();
+            }
+        }
+
+        if(montant+budget > ptba.getBudget())
+            throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
+        if(dateDebut.isAfter(dateFin))
+            throw new EntityNotFoundException("La date de début ne peut pas être postérieure à la date de fin");
+
+        if(ptba.getDateDebut() == null)
+            ptba.setDateDebut(dateDebut);
+        if(ptba.getDateFin() == null)
+            ptba.setDateFin(dateFin);
+        if(ptba.getDateDebut().isAfter(dateDebut))
+            ptba.setDateDebut(dateDebut);
+        if(dateFin.isAfter(ptba.getDateFin()))
+            ptba.setDateFin(dateFin);
+
+        Taches taches = new Taches();
+        taches.setCode(ptba.getCode()+"."+code);
+        taches.setPtba(ptba);
+        taches.setBudget(budget);
+        taches.setTache(tache);
+        taches.setTaux(taux);
+        taches.setSuivi(suivi);
+        taches.setType(type);
+        taches.setResultat(resultat);
+        taches.setDateDebut(dateDebut);
+        taches.setDateFin(dateFin);
+        taches.setResponsable(responsable.toUpperCase());
+        return taches;
+    }
+
 }

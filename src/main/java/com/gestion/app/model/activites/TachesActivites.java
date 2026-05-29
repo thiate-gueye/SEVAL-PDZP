@@ -69,10 +69,9 @@ public class TachesActivites {
     // CONTRAT TEMPS PASSE
     public static List<TachesActivites> supervision() {
         List<TachesActivites> liste = new ArrayList<>();
-        liste.add(new TachesActivites("01",TypeActivites.ETUDE, false,"Elaborer et valider les TDR", 10, "TDR élaborés et validés", "COORDONNATEUR"));
-        liste.add(new TachesActivites("02",TypeActivites.ETUDE, false,"Sélectionner un consultant", 20, "Contrat signé", "SPM"));
-        liste.add(new TachesActivites("03",TypeActivites.ETUDE, true, "Réaliser l'étude", 60, "Etude réalisée", "CONSULTANT"));
-        liste.add(new TachesActivites("04",TypeActivites.ETUDE, false,"Valider l'étude", 10, "Etude validée","UGP"));
+        liste.add(new TachesActivites("01",TypeActivites.SUPERVISION, false,"Elaborer et valider les TDR", 10, "TDR élaborés et validés", "COORDONNATEUR"));
+        liste.add(new TachesActivites("02",TypeActivites.SUPERVISION, false,"Sélectionner un cabinet", 20, "Contrat signé", "SPM"));
+        liste.add(new TachesActivites("03",TypeActivites.SUPERVISION, true, "Controle des travaux", 70, "Travaux controlés", "CONSULTANT"));
         return liste;
     }
 }

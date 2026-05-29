@@ -1,9 +1,11 @@
 package com.gestion.app.model.activites;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.gestion.app.model.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.text.NumberFormat;
@@ -12,18 +14,26 @@ import java.util.Locale;
 
 @Data
 @Entity
-@Table(name = "taches", schema = "act")
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "taches", schema = "act")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Taches {
     @Id
+    @EqualsAndHashCode.Include
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String code;
     @ManyToOne
+    @JoinColumn(name = "ptba_id")
+    @JsonBackReference
     private PTBA ptba;
     @Transient
     private Long codePTBA;
+    @OneToOne(mappedBy = "tache", cascade = CascadeType.ALL, orphanRemoval = true)
+    private SuiviPTBA suiviTache;
+    @OneToOne(mappedBy = "tache", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Marches marche;
     private boolean suivi;
     private TypeActivites type;
     private int taux;

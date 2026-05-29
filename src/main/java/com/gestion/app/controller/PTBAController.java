@@ -69,6 +69,7 @@ public class PTBAController {
             ptbaService.add_ptba(ptba, bailleurs);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le code "+ptba.getCode()+" est déjà utilisé");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());

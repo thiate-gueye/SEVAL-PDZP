@@ -1,22 +1,27 @@
 package com.gestion.app.model.activites;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 @Data
 @Entity
-@Table(name = "ptba", schema = "act")
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "ptba", schema = "act")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class PTBA {
     @Id
+    @EqualsAndHashCode.Include
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(unique = true)
@@ -26,7 +31,7 @@ public class PTBA {
     @Transient
     private String codeActivite;
     private String description;
-    private int budget;
+    private Long budget;
     private String partiesAssocies;
     private List<Bailleurs> financements;
     private LocalDate dateDebut;
@@ -36,9 +41,9 @@ public class PTBA {
     private int annee;
     private TypeActivites type;
     private Categories categorie;
-    @OneToMany(mappedBy = "ptba")
-    private List<Taches> taches;
-
+    @OneToMany(mappedBy = "ptba", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Taches> taches = new ArrayList<>();
     public String formatBudget() {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);
         return format.format(this.budget);

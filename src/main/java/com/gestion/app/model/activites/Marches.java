@@ -19,7 +19,8 @@ public class Marches {
     private String code;
     @Column(unique = true)
     private Long codeBAD;
-    @ManyToOne
+    @OneToOne
+    @JoinColumn(name = "tache_id")
     private Taches tache;
     @Transient
     private Long codeTache;
