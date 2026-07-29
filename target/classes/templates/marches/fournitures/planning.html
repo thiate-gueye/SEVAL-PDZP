@@ -10,30 +10,18 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 🗓️ Planning des marchés de fournitures</h1>
+            <h1 class="h3 app-title"> 🗓️ Planning des marchés de fournitures</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
-                                <i class="fas fa-file-excel me-1"></i> Excel
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
-                                <i class="fas fa-file-word me-1"></i> Word
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
-                                <i class="fas fa-file-csv me-1"></i> CSV
-                            </a>
-                        </li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Liste des plannings des marchés de fournitures du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Liste des plannings des marchés de fournitures du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Liste des plannings des marchés de fournitures du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
                 <!-- Add new button -->
@@ -74,17 +62,17 @@
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
-                        <thead class="text-primary">
+                        <thead class="thead-month-row">
                         <tr>
                             <th>Code</th>
                             <th style="min-width: 120px;">Marché</th>
                             <th style="min-width: 140px;">Commune</th>
                             <th style="min-width: 140px;">Village</th>
-                            <th style="min-width: 150px;">Type d'équipement</th>
+                            <th style="min-width: 150px;">Type d'équipements</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Date livraison</th>
                             <th style="min-width: 120px;">Statut</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
@@ -93,7 +81,7 @@
                             <th style="min-width: 120px;">Marché</th>
                             <th style="min-width: 140px;">Commune</th>
                             <th style="min-width: 140px;">Village</th>
-                            <th style="min-width: 150px;">Type d'équipement</th>
+                            <th style="min-width: 150px;">Type d'équipements</th>
                             <th style="min-width: 100px;">Nombre</th>
                             <th style="min-width: 140px;">Date livraison</th>
                             <th style="min-width: 120px;">Statut</th>
@@ -134,16 +122,18 @@
             </div>
         </div>
     </div>
-    <!-- info Modal -->
+    <!-- info modal -->
     <div class="modal fade" th:each="marcheFourniture : ${marchesFournitures}" th:id="'info'+${marcheFourniture.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le planning</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur le planning
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Planning : '+ ${marcheFourniture.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Planning '+ ${marcheFourniture.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Code</td>
@@ -180,6 +170,12 @@
                                       th:text="${#strings.replace(marcheFourniture.statut, '_',' ')}"></span>
                             </td>
                         </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Indicateur rattaché</td>
+                            <td>
+                                <span th:text="${marcheFourniture.indicateur != null ? marcheFourniture.indicateur.code+' : '+marcheFourniture.indicateur.indicateur : ''}"></span>
+                            </td>
+                        </tr>
                     </table>
                 </div>
                 <div class="modal-footer">
@@ -188,37 +184,32 @@
             </div>
         </div>
     </div>
-    <!-- update Modal -->
+    <!-- update modal -->
     <div class="modal fade" th:if="${marcheFourniture.statut != T(com.gestion.app.model.planifications.StatutPlanning).ACHEVEE}"
         th:each="marcheFourniture : ${marchesFournitures}" th:id="'update'+${marcheFourniture.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du planning '+${marcheFourniture.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier le planning
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/marches/fournitures/planning/modif}" method="post">
                         <div class="mb-3">
                             <div class="row mb-2">
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="text" class="form-control" required name="code" th:value="${marcheFourniture.code}" placeholder="Code">
                                         <input name="id" hidden="hidden" readonly th:value="${marcheFourniture.id}">
                                         <label>Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
-                                        <input type="text" class="form-control"  name="lieuLivraison" required th:value="${marcheFourniture.lieuLivraison}" placeholder="Village">
-                                        <label>Village <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <select class="form-select" name="statut" required>
                                             <option th:each="statut : ${statuts}"
                                                     th:value="${statut}" th:text="${#strings.replace(statut, '_',' ')}"
@@ -244,22 +235,33 @@
 
                         <div class="mb-3">
                             <div class="row mb-2">
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="text"  class="form-control" required name="nature" th:value="${marcheFourniture.nature}" placeholder="Type d'équipement">
                                         <label>Type d'équipement <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="number" class="form-control" min="1" max="1000" step="1"  required name="quantite" th:value="${marcheFourniture.formatNumber()}" placeholder="Nombre">
                                         <label>Nombre <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
 
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control"  name="lieuLivraison" required th:value="${marcheFourniture.lieuLivraison}" placeholder="Village">
+                                        <label>Village <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="date"  class="form-control" required name="dateLivraison" th:value="${marcheFourniture.dateLivraison}" placeholder="Date de livraison">
                                         <label>Date de livraison <span style="color: red;">*</span></label>
                                     </div>
@@ -267,9 +269,27 @@
                             </div>
                         </div>
 
+                        <hr>
+                        <div class="mb-3">
+                            <h6 class="fw-bold fs-7">
+                                <i class="fas fa-link me-2"></i> Indicateur rattaché
+                            </h6>
+                        </div>
+
+                        <div class="form-floating">
+                            <select class="form-select" name="idInd" required>
+                                <option th:each="indicateur : ${indicateurs}"
+                                        th:value="${indicateur.id}"
+                                        th:text="${indicateur.code+' : '+indicateur.indicateur}"
+                                        th:selected="${marcheFourniture.indicateur != null and marcheFourniture.indicateur.id == indicateur.id}">
+                                </option>
+                            </select>
+                            <label>Indicateur <span style="color: red;">*</span></label>
+                        </div>
+
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -281,22 +301,24 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${marcheFourniture.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="deleteLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer le planning
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form class="text-center"
                           th:action="@{/marches/fournitures/planning/suppression}" method="post">
-                        <input hidden name="id"
-                               th:value="${marcheFourniture.id}"/>
-                        <div class="h5 text-danger fw-bold">Confirmation</div>
-                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        <input hidden name="id" th:value="${marcheFourniture.id}"/>
+                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                        <div class="h6">
+                            <span class="fw-bold text-danger">Attention ! </span>
+                            La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
                         </div>
                         <div class="modal-footer">
                             <div class='col-sm-12 d-flex justify-content-around'>
-                                <button class='btn btn-add' type='submit'>Supprimer</button>
-                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
                         </div>
                     </form>
@@ -304,27 +326,29 @@
             </div>
         </div>
     </div>
-    <!-- add Modal -->
+    <!-- add modal -->
     <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Planifier un marché de fourniture</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau planning
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/marches/fournitures/planning/ajout}" method="post" th:object="${marcheFourniture}">
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
                                         <label for="code">Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <input type="text" class="form-control" required id="lieu" th:field="*{lieuLivraison}" placeholder="Village">
                                         <label for="lieu">Village <span style="color: red;">*</span></label>
                                     </div>
@@ -349,14 +373,14 @@
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <input type="number" class="form-control" min="1" max="1000" step="1" required id="quantite" th:field="*{quantite}" placeholder="Nombre">
                                         <label for="quantite">Nombre <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <input type="date"  class="form-control" required id="date" th:field="*{dateLivraison}" placeholder="Date de livraison">
                                         <label for="date">Date de livraison <span style="color: red;">*</span></label>
                                     </div>
@@ -364,9 +388,26 @@
                             </div>
                         </div>
 
+                        <hr>
+                        <div class="mb-3">
+                            <h6 class="fw-bold fs-7">
+                                <i class="fas fa-link me-2"></i> Associer l'indicateur correspondant
+                            </h6>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{idInd}" required>
+                                <option th:each="indicateur : ${indicateurs}"
+                                        th:value="${indicateur.id}"
+                                        th:text="${indicateur.code+' : '+indicateur.indicateur}">
+                                </option>
+                            </select>
+                            <label>Indicateur <span style="color: red;">*</span></label>
+                        </div>
+
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

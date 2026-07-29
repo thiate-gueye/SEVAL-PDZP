@@ -5,6 +5,7 @@ import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.planifications.PlanifFormations;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.ZonesInterventions;
 import com.gestion.app.model.suivis.StatutCalculator;
 import com.gestion.app.model.suivis.SuiviFormations;
@@ -12,6 +13,7 @@ import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.repository.planifications.PlanifFormationsRepo;
+import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.projet.ZonesInterventionsRepo;
 import com.gestion.app.repository.suivis.SuiviFormationsRepo;
 import jakarta.persistence.EntityManager;
@@ -32,6 +34,7 @@ public class FormationsService {
     @Autowired private SuiviFormationsRepo suiviRepo;
     @Autowired private SuiviPTBARepo suiviPTBARepo;
     @Autowired private ZonesInterventionsRepo zoneRepo;
+    @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private TachesRepo tachesRepo;
     @PersistenceContext private EntityManager entityManager;
 
@@ -54,6 +57,10 @@ public class FormationsService {
         formation.setTache(tache);
         formation.setZone(zone);
         formation.setLieu(formation.getLieu().toUpperCase());
+        formation.setIndSession(indicateursRepo.getReferenceById(formation.getSession()));
+        formation.setIndParticipant(indicateursRepo.getReferenceById(formation.getParticipant()));
+        formation.setIndFemme(indicateursRepo.getReferenceById(formation.getFemme()));
+        formation.setIndJeune(indicateursRepo.getReferenceById(formation.getJeune()));
         PlanifFormations pf = planifRepo.save(formation);
 
         SuiviFormations suivi = new SuiviFormations();
@@ -63,30 +70,27 @@ public class FormationsService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_formation(Long id, String code, StatutPlanning statut,  String codeZone,
-                                 String lieu, int nbreJour, int participants, LocalDate datePlanning, String thematique, int budget, int oldBudget) {
-        if(codeZone.equals("")){
+    public void update_formation(PlanifFormations formation,  int oldBudget) {
+        if(formation.getCodeZone().equals("")){
             throw new EntityNotFoundException("Commune d'intervention requise");
         }
-        ZonesInterventions zone = zoneRepo.findByCommune(codeZone);
+        ZonesInterventions zone = zoneRepo.findByCommune(formation.getCodeZone());
         if(zone == null)
-            throw new EntityNotFoundException("Aucune commune trouvée avec le nom : " + codeZone);
-        PlanifFormations formation = planifRepo.getReferenceById(id);
-        Taches tache = tachesRepo.getReferenceById(formation.getTache().getId());
+            throw new EntityNotFoundException("Aucune commune trouvée avec le nom : " + formation.getCodeZone());
+
+        Taches tache = tachesRepo.getReferenceById(formation.getCodeTache());
         int budgets = 0;
         if(planifRepo.getAllBudget(tache.getId()) != null)
             budgets = planifRepo.getAllBudget(tache.getId());
-        if(budgets - oldBudget + budget > tache.getBudget())
+        if(budgets - oldBudget + formation.getBudget() > tache.getBudget())
             throw new EntityNotFoundException("Le budget de la sous-activité : "+tache.getCode()+" est insuffisant");
-        formation.setCode(code);
+        formation.setTache(tache);
         formation.setZone(zone);
-        formation.setThematique(thematique);
-        formation.setBudget(budget);
-        formation.setLieu(lieu.toUpperCase());
-        formation.setParticipants(participants);
-        formation.setNbreJour(nbreJour);
-        formation.setDatePlanning(datePlanning);
-        formation.setStatut(statut);
+        formation.setLieu(formation.getLieu().toUpperCase());
+        formation.setIndSession(indicateursRepo.getReferenceById(formation.getSession()));
+        formation.setIndParticipant(indicateursRepo.getReferenceById(formation.getParticipant()));
+        formation.setIndFemme(indicateursRepo.getReferenceById(formation.getFemme()));
+        formation.setIndJeune(indicateursRepo.getReferenceById(formation.getJeune()));
         planifRepo.save(formation);
         entityManager.flush();
     }

@@ -1,6 +1,7 @@
 package com.gestion.app.model.activites;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.gestion.app.model.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -26,13 +27,14 @@ public class Taches {
     private String code;
     @ManyToOne
     @JoinColumn(name = "ptba_id")
-    @JsonBackReference
     private PTBA ptba;
     @Transient
     private Long codePTBA;
     @OneToOne(mappedBy = "tache", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
     private SuiviPTBA suiviTache;
     @OneToOne(mappedBy = "tache", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
     private Marches marche;
     private boolean suivi;
     private TypeActivites type;

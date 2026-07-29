@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS-PDZP</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
+    <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style rel="stylesheet" type="text/css">
+
+    .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; padding: 2rem; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .master { order:1 } .detail { order:2 } }
+
+    .master, .detail { background: var(--card-bg); border-radius:12px; box-shadow:0 10px 30px rgba(20,30,60,0.06); padding:1rem; height: calc(100vh - 4rem); overflow:auto; }
+
+    .compo-row { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.6rem; border-radius:8px; transition: background .12s ease, transform .12s ease; cursor:pointer; }
+    .compo-row:hover { background:#f1f6ff; transform: translateY(-2px); }
+    .compo-row.active { background: linear-gradient(90deg,#eaf1ff,#f7fbff); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+
+    .small-muted { color:var(--muted); font-size:0.85rem; }
+    .detail .field { margin-bottom:0.75rem; }
+    .table-fixed { table-layout: fixed; width:100%; }
+    .col-code { width:10%; } .col-name { width:47%; } .col-budget { width:20%; } .col-taux { width:15%; } .col-actions { width:8%; text-align:center; }
+
+    .input-inline { width:100%; border:none; background:transparent; padding:4px 6px; border-radius:6px; }
+    .input-inline:focus { outline:1px solid rgba(79,124,255,0.25); background:#fff; box-shadow:0 2px 8px rgba(79,124,255,0.06); }
+
+    .muted-note { color:var(--muted); font-size:0.9rem; }
+    .btn-circle { width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+
+
+    .meta-inline { display:flex; gap:0.6rem; align-items:center; color:var(--muted); font-size:0.9rem; }
+    .meta-inline .amount { font-weight:600; color:#0b2b5a; }
+
+    .sidebar{
+    height:100vh;
+    overflow-y:auto;
+    background:white;
+    border-right:1px solid #ddd;
+    }
+
+    .details{
+    height:100vh;
+    overflow-y:auto;
+    }
+
+    .secteur-item{
+    cursor:pointer;
+    transition:.2s;
+    }
+
+    .secteur-item:hover{
+    background:#f8f9fa;
+    }
+
+    .secteur-active{
+    border-left:5px solid #0d6efd;
+    }
+
+    .association-card{
+    border:none;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .planning-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#fafafa;
+    border:1px solid #eee;
+    border-radius:8px;
+    padding:10px;
+    margin-bottom:8px;
+    }
+
+    .planning-title{
+    font-weight:600;
+    color:#0d6efd;
+    }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100" th:data-selected-id="${selectedId}">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 app-title"> 🔗️ Associations des plannings aux secteurs</h1>
+            <div class="d-flex gap-2">
+                <!-- Export buttons -->
+                <div class="dropdown">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>
+                        Export
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
+                                <i class="fas fa-file-excel me-1"></i> Excel
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
+                                <i class="fas fa-file-word me-1"></i> Word
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
+                                <i class="fas fa-file-csv me-1"></i> CSV
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Add new marché button -->
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+            </div>
+        </div>
+
+        <!-- Toast Succès -->
+        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-check-double"></i>
+                </div>
+                <div class="message text-center" th:text="${successMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Toast Danger -->
+        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="row">
+
+            <!-- MASTER -->
+
+            <div class="col-md-3 sidebar p-3">
+
+                <h5 class="mb-3">
+                    SECTEURS
+                </h5>
+
+                <input
+                        type="text"
+                        id="searchSecteur"
+                        class="form-control mb-3"
+                        placeholder="Recherche..."
+                        onkeyup="renderSecteurs()">
+
+                <div id="secteursList"></div>
+
+            </div>
+
+            <!-- DETAIL -->
+
+            <div class="col-md-9 details p-4">
+
+                <div class="d-flex justify-content-between">
+                    <h4 id="titreSecteur">
+                        Sélectionnez un secteur
+                    </h4>
+                </div>
+
+                <hr>
+                <div id="associationsContainer">
+                    <div class="alert alert-info">
+                        Choisissez un secteur à gauche.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- update modal -->
+    <div class="modal fade" th:each="association : ${associations}" th:id="'update'+${association.id}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-edit me-2"></i> Modifier l'association
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/secteurs/associations/modif}" method="post">
+                        <div class="form-floating mb-3">
+                            <input hidden="hidden" readonly name="id" th:value="${association.id}">
+                            <select class="form-select" name="idSecteur" required>
+                                <option th:each="secteur : ${secteurs}"
+                                        th:value="${secteur.id}"
+                                        th:text="${secteur.designation}"
+                                        th:selected="${association.secteur.id == secteur.id}">
+                                </option>
+                            </select>
+                            <label>Secteur <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select select-mtravaux" th:id="'ptravaux-' + ${association.id}"
+                                     name="ptravaux[]" multiple>
+                                <option th:each="travaux : ${association.planifTravaux}"
+                                        th:value="${travaux.id}"
+                                        th:text="${travaux.marche.zone.commune+' => '+travaux.village+' => '+travaux.nature}"
+                                        selected>
+                                </option>
+                                <option th:each="travaux : ${planningsTravaux}"
+                                        th:value="${travaux.id}"
+                                        th:text="${travaux.marche.zone.commune+' => '+travaux.village+' => '+travaux.nature}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select select-mbiens" th:id="'pbiens-' + ${association.id}"
+                                    name="pbiens[]" multiple>
+                                <option th:each="biens : ${association.planifFournitures}"
+                                        th:value="${biens.id}"
+                                        th:text="${biens.marche.zone.commune+' => '+biens.lieuLivraison+' => '+biens.nature}"
+                                        selected>
+                                </option>
+                                <option th:each="biens : ${planningsBiens}"
+                                        th:value="${biens.id}"
+                                        th:text="${biens.marche.zone.commune+' => '+biens.lieuLivraison+' => '+biens.nature}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="number"  step="1" min="0" class="form-control" required name="prevu" th:value="${association.prevu}" placeholder="Nombre de secteur">
+                            <label for="nombre">Nombre de secteur <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- delete modal -->
+    <div class="modal fade" th:each="association : ${associations}" th:id="'delete'+${association.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold fs-5" id="deleteModalLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer l'association
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form class="text-center"
+                          th:action="@{/secteurs/associations/suppression}" method="post">
+                        <input hidden name="id" th:value="${association.id}"/>
+                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                        <div class="h6">
+                            <span class="fw-bold text-danger">Attention ! </span>
+                            La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
+                        </div>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-around'>
+                                <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- add modal -->
+    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter une nouvelle association
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/secteurs/associations/ajout}" method="post" th:object="${association}" >
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{idSecteur}" required>
+                                <option th:each="secteur : ${secteurs}"
+                                        th:value="${secteur.id}" th:text="${secteur.designation}" ></option>
+                            </select>
+                            <label>Secteur <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select select-travaux"  name="ptravaux[]" th:id="'ptravaux-' + ${association.id}"  multiple>
+                                <option th:each="travaux : ${planningsTravaux}"
+                                        th:value="${travaux.id}"
+                                        th:text="${travaux.marche.zone.commune+' => '+travaux.village+' => '+travaux.nature}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select select-biens"  name="pbiens[]" th:id="'pbiens-' + ${association.id}"  multiple>
+                                <option th:each="biens : ${planningsBiens}"
+                                        th:value="${biens.id}"
+                                        th:text="${biens.marche.zone.commune+' => '+biens.lieuLivraison+' => '+biens.nature}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="number"  step="1" min="0" class="form-control" required id="nombre" th:field="*{prevu}" placeholder="Nombre de secteur">
+                            <label for="nombre">Nombre de secteur <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+<script>
+    const data = {
+        secteurs: []
+    };
+
+    let secteurActif = parseInt(document.body.getAttribute("data-selected-id"), 10);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        await chargerSecteurs();
+        if (secteurActif) {
+            chargerSecteur(parseInt(secteurActif));
+        }
+    });
+
+    async function chargerSecteurs() {
+        try {
+            const response = await fetch("/secteurs/api");
+            if (!response.ok) {
+                throw new Error("Erreur lors du chargement des secteurs");
+            }
+            data.secteurs = await response.json();
+            renderSecteurs();
+        } catch (error) {
+            console.error(error);
+            document.getElementById("secteursList").innerHTML = `
+                <div class="alert alert-danger">
+                    Impossible de charger les secteurs.
+                </div>
+            `;
+        }
+    }
+
+    function renderSecteurs() {
+        const filtre = document
+            .getElementById("searchSecteur")
+            .value
+            .trim()
+            .toLowerCase();
+
+        const secteursFiltres = data.secteurs.filter(secteur => {
+            const sigle = (secteur.sigle || "").toLowerCase();
+            const designation = (secteur.designation || "").toLowerCase();
+            return sigle.includes(filtre) || designation.includes(filtre);
+        });
+
+        let html = "";
+        if (secteursFiltres.length === 0) {
+            html = `
+                <div class="alert alert-warning">
+                    Aucun secteur trouvé.
+                </div>
+            `;
+        } else {
+            secteursFiltres.forEach(secteur => {
+                const prevu = secteur.associations.reduce((total, association) => total + (association.prevu || 0), 0);
+                const reel = secteur.associations.reduce((total, association) => total + (association.reel || 0), 0);
+                html += `
+                    <div class="card mb-2 secteur-item ${secteurActif == secteur.id ? 'secteur-active' : ''}"
+                        style="cursor:pointer" onclick="chargerSecteur(${secteur.id})">
+                        <div class="card-body">
+                            <div class="fw-bold">${secteur.sigle}</div>
+                            <small class="text-muted">${secteur.designation}</small>
+                            <div class="mt-2">
+                                <span class="badge badge-passation">${prevu || 0} prévus</span>
+                                <span class="badge badge-acheve">${reel || 0} réalisés</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById("secteursList").innerHTML = html;
+    }
+
+    function chargerSecteur(id){
+    secteurActif = id;
+    renderSecteurs();
+
+    const secteur = data.secteurs.find(s => s.id === id);
+    if(!secteur){ return; }
+
+    document.getElementById("titreSecteur").innerText = secteur.designation;
+    const associations = secteur.associations || [];
+    let html = "";
+    if(associations.length === 0){
+        html += `
+            <div class="alert alert-warning">
+                Aucune association disponible.
+            </div>
+        `;
+    }else{
+    associations.forEach(a => {
+        const travaux = a.planifTravaux || [];
+        const fournitures = a.planifFournitures || [];
+        html += `
+        <div class="card association-card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>${a.nom || ""}</h5>
+                        <div>
+                           Commune : <strong>${travaux?.[0]?.marche?.zone?.commune ||
+                           fournitures?.[0]?.marche?.zone?.commune || ""}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-passation p-2" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#update${a.id}" title="Modifier l'association">Modifier</span>
+                        <span class="badge badge-annule p-2" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#delete${a.id}" title="Supprimer l'association">Supprimer</span>
+                    </div>
+                </div>
+                <hr>
+
+                ${(travaux || []).map(p => `
+                    <div class="planning-row row">
+                        <div class="flex-grow-1 col-md-8">
+                            <div class="planning-title text-wrap">${p.nature || ""}</div>
+                            <small class="text-muted">Marché : ${p.marche.code || ""}</small>,
+                            <small class="text-muted">Planning : ${p.code || ""}</small>,
+                            <small class="text-muted">Village : ${p.village || ""}</small>
+                        </div>
+
+                        <div class="flex-grow-1 col-md-1 pt-3">
+                            <span class="badge badge-acheve">${p.quantite || 0}</span>
+                        </div>
+
+                        <div class="d-flex col-md-3 justify-content-end pt-3">
+                            <span class="${p.badge}">${p.statut.replace('_', ' ') || ""}</span>
+                        </div>
+                    </div>
+                `).join("")}
+
+                ${(fournitures || []).map(p => `
+                    <div class="planning-row row">
+                        <div class="flex-grow-1 col-md-8">
+                            <div class="planning-title text-wrap">${p.nature || ""}</div>
+                            <small class="text-muted">Marché : ${p.marche.code || ""}</small>,
+                            <small class="text-muted">Planning : ${p.code || ""}</small>,
+                            <small class="text-muted">Village : ${p.lieuLivraison || ""}</small>
+                        </div>
+
+                        <div class="flex-grow-1 col-md-1 pt-3">
+                            <span class="badge badge-acheve">${p.quantite || 0}</span>
+                        </div>
+
+                        <div class="d-flex col-md-3 justify-content-end pt-3">
+                            <span class="${p.badge}">${p.statut.replace('_', ' ') || ""}</span>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+        `;
+
+    });
+    }
+    document.getElementById("associationsContainer").innerHTML = html;
+}
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const travaux = document.querySelectorAll(".select-travaux");
+        travaux.forEach(select => {
+            new MultiSelectTag(select.id, {
+                placeholder: "Travaux :"
+            });
+        });
+
+        const mtravaux = document.querySelectorAll(".select-mtravaux");
+        mtravaux.forEach(select => {
+            new MultiSelectTag(select.id, {
+                placeholder: "Travaux :"
+            });
+        });
+
+        const biens = document.querySelectorAll(".select-biens");
+        biens.forEach(select => {
+            new MultiSelectTag(select.id, {
+                placeholder: "Biens :"
+            });
+        });
+
+        const mbiens = document.querySelectorAll(".select-mbiens");
+        mbiens.forEach(select => {
+            new MultiSelectTag(select.id, {
+                placeholder: "Biens :"
+            });
+        });
+    });
+</script>
+</body>
+</html>

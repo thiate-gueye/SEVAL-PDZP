@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head}">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>SPS-PDZP</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
+    <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style2.css}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -10,13 +25,13 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">📋 Suivi des marchés de travaux</h1>
+            <h1 class="h3 app-title">📋 Suivi des marchés de travaux</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
                         <li>
@@ -70,45 +85,73 @@
             </div>
         </div>
 
-        <!-- Table -->
-        <div class="card dashboard-card">
-            <div class="card-body pt-5 pb-5">
-                <div class="row align-items-end mb-3">
-                    <!-- Formulaire à gauche -->
-                    <div class="col-md-10">
-                        <form class="row">
-                            <div class="form-floating col-md-6">
-                                <select name="annees[]" id="annees" multiple>
-                                    <option value="2026" selected="selected">2026</option>
-                                    <option value="2027">2027</option>
-                                    <option value="2028">2028</option>
-                                    <option value="2029">2029</option>
-                                    <option value="2030">2030</option>
-                                </select>
-                            </div>
-                            <div class="form-floating col-md-6">
-                                <select name="regions[]" id="regions" multiple>
-                                    <option th:each="region : ${regions}"
-                                            th:value="${region}" th:text="${region}">
-                                    </option>
-                                </select>
-                            </div>
-                        </form>
+        <div class="app-wrapper">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="display-toggle" id="displayToggle" role="group">
+                        <button class="toggle-btn active" data-mode="both">
+                            <i class="fas fa-layer-group me-1"></i>Tous
+                        </button>
+                        <button class="toggle-btn" data-mode="values">
+                            <i class="me-1"><sup>123</sup></i>Valeurs
+                        </button>
+                        <button class="toggle-btn" data-mode="rates">
+                            <sup><i class="fas fa-percent me-1"></i></sup>Taux
+                        </button>
                     </div>
-
-                    <!-- Bouton à droite -->
-                    <div class="col-md-2 align-items-top">
-                        <button type="button" class="btn btn-add" onclick="generateTable()"><i class="fas fa-brands fa-sistrix"></i> Rechercher</button>
+                    <div class="year-nav d-flex align-items-center gap-2">
+                        <button class="btn-year-nav" id="prevYear"><i class="fas fa-chevron-left"></i></button>
+                        <span class="year-label" id="yearLabel">2026</span>
+                        <button class="btn-year-nav" id="nextYear"><i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="searchSecteur" class="mb-0">Rechercher:</label>
+                    <input
+                            type="text"
+                            id="searchSecteur"
+                            class="form-control w-auto"
+                            onkeyup="renderIndicateurs()">
+                </div>
+            </div>
 
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="suiviTable">
-                        <thead id="tableHead"></thead>
-                        <tbody id="tableBody"></tbody>
+            <!-- Table container -->
+            <div class="table-outer">
+                <div class="table-scroll">
+                    <table class="tracker-table" id="tasksEnCours">
+                        <thead>
+                        <tr class="thead-month-row">
+                            <th class="col-planning sticky-col-3">Planning</th>
+                            <th class="col-region sticky-col-4">Région</th>
+                            <th class="col-commune sticky-col-5">Commune</th>
+                            <th class="col-village sticky-col-6">Village</th>
+                            <th class="col-infra sticky-col-7">Type d'infrastructures</th>
+                            <th class="col-month" data-month="0">JAN</th>
+                            <th class="col-month" data-month="1">FEV</th>
+                            <th class="col-month" data-month="2">MAR</th>
+                            <th class="col-month" data-month="3">AVR</th>
+                            <th class="col-month" data-month="4">MAI</th>
+                            <th class="col-month" data-month="5">JUN</th>
+                            <th class="col-month" data-month="6">JUL</th>
+                            <th class="col-month" data-month="7">AOÛ</th>
+                            <th class="col-month" data-month="8">SEP</th>
+                            <th class="col-month" data-month="9">OCT</th>
+                            <th class="col-month" data-month="10">NOV</th>
+                            <th class="col-month" data-month="11">DEC</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        <!-- Rows generated by JS -->
+                        </tbody>
                     </table>
                 </div>
             </div>
+            <!-- Legend -->
+            <div class="legend-bar">
+
+            </div>
+
         </div>
     </div>
 
@@ -117,15 +160,17 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Ajouter un marché à suivre</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau marché
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/marches/travaux/execution/ajout}" method="post" th:object="${suivi}">
                         <div class="form-floating mb-3">
                             <select class="form-select" th:field="*{codePlanning}" required>
                                 <option th:each="planning : ${plannings}"
-                                        th:value="${planning.code}" th:text="${planning.code+' : '+planning.nature}">
+                                        th:value="${planning.code}" th:text="${planning.code+' - '+planning.marche.zone.commune+' : '+planning.nature}">
                                 </option>
                             </select>
                             <label>Réalisation <span style="color: red;">*</span></label>
@@ -133,7 +178,7 @@
 
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -193,6 +238,6 @@
         });
     });
 </script>
-<script th:src="@{/js/datatables.js}"></script>
+<script th:src="@{/js/suivi-client.js}"></script>
 </body>
 </html>

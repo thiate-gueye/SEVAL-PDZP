@@ -92,8 +92,8 @@ function renderSubsTable(){
     tr.innerHTML = `
      <td>${escapeHtml(s.code)}</td>
       <td>${escapeHtml(s.libelle)}</td>
-      <td>${fmt(s.budget)} TTC</td>
-      <td>${calcTaux(s, selected)}%</td>
+      <td>${fmt(s.budget)}</td>
+      <td>${calcTaux(s, selected)}</td>
       <td class="col-actions"><span data-bs-toggle="modal" data-bs-target="#deleteSC" data-code="${escapeHtml(s.code)}"
        data-id="${s.id}" class="badge badge-annule m-2" style="cursor: pointer" data-action="del">✕</span></td>
     `;
@@ -112,7 +112,7 @@ function calcTaux(sub, comp){
 function updateTauxs(){
   if(!selected) return;
   const subsSum = selected.sousComposantes.reduce((a,b)=>a+(Number(b.budget)||0),0);
-  dSubsSum.textContent = fmt(subsSum) + ' TTC';
+  dSubsSum.textContent = fmt(subsSum)+' TTC';
 }
 
 async function init() {
@@ -120,7 +120,7 @@ async function init() {
 
     const selectedId = document.body.getAttribute("data-selected-id");
     if (selectedId) {
-        selectCompo(parseInt(selectedId)); // ta fonction qui affiche la composante
+        selectCompo(parseInt(selectedId));
     }
 }
 
@@ -136,6 +136,5 @@ deleteModal.addEventListener('show.bs.modal', function (event) {
   const scId = button.getAttribute('data-id');
   const scCode = button.getAttribute('data-code');
 
-  document.getElementById('deleteSCLabel').textContent = `Suppression de la sous-composante ${scCode}`;
   document.getElementById('deleteSCId').value = scId;
 });

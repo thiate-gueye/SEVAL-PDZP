@@ -2,6 +2,7 @@ package com.gestion.app.model.planifications;
 
 import com.gestion.app.model.activites.Activites;
 import com.gestion.app.model.activites.Taches;
+import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.ZonesInterventions;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -33,6 +34,22 @@ public class PlanifFormations {
     private int participants;
     private int nbreJour;
     private LocalDate datePlanning;
+    @ManyToOne
+    @JoinColumn(name = "ind_session")
+    private Indicateurs indSession;
+    @Transient Long session;
+    @ManyToOne
+    @JoinColumn(name = "ind_participant")
+    private Indicateurs indParticipant;
+    @Transient Long participant;
+    @ManyToOne
+    @JoinColumn(name = "ind_femme")
+    private Indicateurs indFemme;
+    @Transient Long femme;
+    @ManyToOne
+    @JoinColumn(name = "ind_jeune")
+    private Indicateurs indJeune;
+    @Transient Long jeune;
     private StatutPlanning statut = StatutPlanning.PLANIFIE;
 
     public String getBadge() {

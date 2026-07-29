@@ -1,5 +1,6 @@
 package com.gestion.app.model.activites;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.gestion.app.model.suivis.StatutEcarts;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -21,6 +22,7 @@ public class SuiviPTBA {
     private Long id;
     @OneToOne
     @JoinColumn(name = "tache_id")
+    @JsonBackReference
     private Taches tache;
     private StatutPTBA statut = StatutPTBA.NON_DU;
     @Transient

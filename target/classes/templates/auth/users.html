@@ -95,7 +95,7 @@
                         <!-- Footer -->
                         <div class="d-flex justify-content-around">
                             <button type="submit" class="btn btn-add px-4">Réinitialiser</button>
-                            <button type="button" class="btn btn-delete px-4" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel px-4" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -108,21 +108,26 @@
             <div class="modal-content">
                 <!-- Header -->
                 <div class="modal-header  text-white">
-                    <h5 class="modal-title fw-bold" id="deleteLabel">Suppression de l'utilisateur</h5>
+                    <h5 class="modal-title fw-bold fs-5" id="deleteLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer le compte
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <!-- Body -->
                 <div class="modal-body text-center">
                     <form class="text-center" th:action="@{/users/suppression}" method="post">
                         <input hidden name="id" th:value="${user.id}"/>
-                        <div class="h5 text-danger fw-bold">Confirmation</div>
-                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet utilisateur ?
-                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                        <div class="h6">
+                            <div class="fw-bold mb-1">Êtes-vous sûr de vouloir supprimer ce compte ?</div>
+                            <span class="fw-bold text-danger">Attention ! </span>
+                            La suppression est <span class="fw-bold text-danger">irréversible</span>
                         </div>
-                        <!-- Footer -->
-                        <div class="d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add px-4">Supprimer</button>
-                            <button type="button" class="btn btn-delete px-4" data-bs-dismiss="modal">Annuler</button>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-around'>
+                                <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -134,8 +139,10 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel">Modification de l'utilisateur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier le compte
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/users/modif}" method="post">
@@ -168,8 +175,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -181,8 +188,10 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Ajout d'un utilisateur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau compte
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/register}" method="post" th:object="${user}">
@@ -218,7 +227,7 @@
 
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

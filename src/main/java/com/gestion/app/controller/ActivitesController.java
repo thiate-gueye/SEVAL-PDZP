@@ -31,7 +31,7 @@ public class ActivitesController {
     @Autowired private StructureService structureService;
     @Autowired private PrestatairesService prestatairesService;
     @Autowired private ZonesInterventionsService zonesService;
-    @GetMapping("/activites")
+    @GetMapping("/strategies")
     public String activites(Model modal){
         List<Activites> activites = activitesService.activites();
         List<Composantes> composantes = structureService.composantes();
@@ -47,7 +47,7 @@ public class ActivitesController {
         return "activites/activites";
     }
 
-    @PostMapping("/activites/ajout")
+    @PostMapping("/strategies/ajout")
     public String add_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
         try{
             activitesService.add_activite(activite);
@@ -60,14 +60,13 @@ public class ActivitesController {
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
 
-        return "redirect:/activites/activites";
+        return "redirect:/activites/strategies";
     }
 
-    @PostMapping("/activites/modif")
-    public String update_activite(@RequestParam Long id, @RequestParam String code, @RequestParam(required = false) String sous_composante,
-                                  @RequestParam String codeComp, @RequestParam String libelle, RedirectAttributes redirectAttributes){
+    @PostMapping("/strategies/modif")
+    public String update_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
         try{
-            activitesService.update_activite(id, code, sous_composante, codeComp, libelle);
+            activitesService.add_activite(activite);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -77,10 +76,10 @@ public class ActivitesController {
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
-        return "redirect:/activites/activites";
+        return "redirect:/activites/strategies";
     }
 
-    @PostMapping("/activites/suppression")
+    @PostMapping("/strategies/suppression")
     public String delete_activite(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             activitesService.delete_activite(id);
@@ -89,7 +88,7 @@ public class ActivitesController {
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
 
-        return "redirect:/activites/activites";
+        return "redirect:/activites/strategies";
     }
 
     @GetMapping("/marches")

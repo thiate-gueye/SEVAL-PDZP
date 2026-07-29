@@ -1,6 +1,7 @@
 package com.gestion.app.model.planifications;
 
 import com.gestion.app.model.activites.Marches;
+import com.gestion.app.model.projet.Indicateurs;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -33,6 +34,10 @@ public class PlanifMarchesConsultances {
     private Marches marche;
     @Transient
     private String codeMarche;
+    @ManyToOne
+    private Indicateurs indicateur;
+    @Transient
+    private Long idInd;
 
     public String getBadge() {
         return switch (this.statut) {

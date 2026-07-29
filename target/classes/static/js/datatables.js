@@ -48,12 +48,34 @@
      ordering: true,
      autoWidth: false,
      pageLength: 10,
+    dom: 'frtip',
+     buttons: [
+         { extend: 'excel', className: 'buttons-excel', title: function() { return window.exportTitle; }},
+         { extend: 'csv', className: 'buttons-csv', title: function() { return window.exportTitle; }, charset: 'utf-8', bom: true, fieldSeparator: ';' },
+         { extend: 'pdf', className: 'buttons-pdf', title: function() { return window.exportTitle; }}
+     ],
      initComplete: function () {
        if (cfg.visibleByDefault) {
          initColumnFilters(this.api()); // seulement si visible au départ
        }
      }
    });
+ });
+
+ $('.btn-export').on('click', function(e) {
+     e.preventDefault(); // bloque la navigation
+     var type = $(this).data('type');
+     var name = $(this).data('name')
+     var table = tables['#tasksEnCours'];
+
+     window.exportTitle = name;
+     if(type === 'excel') {
+         table.button('.buttons-excel').trigger();
+     } else if(type === 'csv') {
+         table.button('.buttons-csv').trigger();
+     } else if(type === 'pdf') {
+         table.button('.buttons-pdf').trigger();
+     }
  });
 
  // Gestion des onglets Bootstrap

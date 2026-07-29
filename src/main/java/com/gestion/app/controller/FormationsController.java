@@ -1,15 +1,13 @@
 package com.gestion.app.controller;
 
-import com.gestion.app.model.activites.Activites;
 import com.gestion.app.model.activites.Taches;
-import com.gestion.app.model.activites.TypeActivites;
 import com.gestion.app.model.planifications.PlanifFormations;
 import com.gestion.app.model.planifications.StatutPlanning;
 import com.gestion.app.model.projet.ZonesInterventions;
 import com.gestion.app.model.suivis.SuiviFormations;
-import com.gestion.app.service.activites.ActivitesService;
 import com.gestion.app.service.activites.PTBAService;
 import com.gestion.app.service.formations.FormationsService;
+import com.gestion.app.service.projet.IndicateursService;
 import com.gestion.app.service.projet.ZonesInterventionsService;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
@@ -17,10 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -33,6 +28,7 @@ public class FormationsController {
     @Autowired private FormationsService formationsService;
     @Autowired private ZonesInterventionsService zonesService;
     @Autowired private PTBAService ptbaService;
+    @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
     public String planning(Model modal){
@@ -47,6 +43,7 @@ public class FormationsController {
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
+        modal.addAttribute("indicateurs", indicateursService.indicateursFormationsAteliers());
         modal.addAttribute("status", status);
         modal.addAttribute("zones", zones);
         modal.addAttribute("taches", taches);
@@ -54,7 +51,7 @@ public class FormationsController {
     }
 
     @PostMapping("/planning/ajout")
-    public String add_planning(PlanifFormations formation, RedirectAttributes redirectAttributes){
+    public String add_planning(@ModelAttribute PlanifFormations formation, RedirectAttributes redirectAttributes){
         try{
             formationsService.add_formation(formation);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
@@ -71,12 +68,9 @@ public class FormationsController {
     }
 
     @PostMapping("/planning/modif")
-    public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam String codeZone,
-                                  @RequestParam StatutPlanning statut,  @RequestParam String lieu, @RequestParam int participants,
-                                  @RequestParam LocalDate datePlanning, @RequestParam int nbreJour, @RequestParam String thematique,
-                                  @RequestParam int  budget, @RequestParam int oldBudget, RedirectAttributes redirectAttributes){
+    public String update_planning(@ModelAttribute PlanifFormations formation, @RequestParam int oldBudget, RedirectAttributes redirectAttributes){
         try{
-            formationsService.update_formation(id, code, statut, codeZone, lieu, nbreJour, participants, datePlanning, thematique, budget, oldBudget);
+            formationsService.update_formation(formation, oldBudget);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

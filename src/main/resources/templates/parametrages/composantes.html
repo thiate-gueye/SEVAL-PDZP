@@ -103,19 +103,19 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <h4 id="dLabel" class="mb-1"></h4>
-                    <div id="dCode" class="small-muted"></div>
+                    <div id="dCode"></div>
                 </div>
                 <div class="text-end">
-                    <div class="small-muted" style="white-space: nowrap;">Montant composante</div>
+                    <div class="small-muted" style="white-space: nowrap;">Budget composante</div>
                     <div style="font-weight:700" id="dBudget"></div>
-                    <div class="small-muted mt-2" style="white-space: nowrap;">Montant sous‑composantes</div>
+                    <div class="small-muted mt-2" style="white-space: nowrap;">Budget sous‑composantes</div>
                     <div id="dSubsSum" style="font-weight:700"></div>
                 </div>
             </div>
 
             <div class="field mt-3">
                 <label class="form-label small">Description</label>
-                <textarea id="dDesc" readonly class="form-control form-control-sm" rows="3"></textarea>
+                <textarea id="dDesc" style="height:170px;" readonly class="form-control form-control-sm" rows="3"></textarea>
             </div>
 
             <div class="field">
@@ -126,7 +126,7 @@
                         <th class="col-code">Code</th>
                         <th class="col-name">Libellé</th>
                         <th class="col-budget">Budget (TTC)</th>
-                        <th class="col-taux">Taux (%)</th>
+                        <th class="col-taux">Part (%)</th>
                         <th class="col-actions"></th>
                     </tr>
                     </thead>
@@ -160,21 +160,24 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fs-5"  id="deleteSCLabel"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold fs-5">
+                    <i class="fas fa-trash me-2"></i> Supprimer la sous-composante
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form class="text-center"
                       th:action="@{/params/sous-composantes/suppression}" method="post">
                     <input hidden name="id" id="deleteSCId"/>
-                    <div class="h5 text-danger fw-bold">Confirmation</div>
-                    <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                        <br><span class="text-danger fw-bold">Attention !</span> cette action est irréversible
+                    <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                    <div class="h6">
+                        <span class="fw-bold text-danger">Attention ! </span>
+                        La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
                     </div>
                     <div class="modal-footer">
                         <div class='col-sm-12 d-flex justify-content-around'>
-                            <button class='btn btn-add' type='submit'>Supprimer</button>
-                            <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            <button class='btn btn-delete' type='submit'>Supprimer</button>
+                            <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
                         </div>
                     </div>
                 </form>
@@ -182,13 +185,15 @@
         </div>
     </div>
 </div>
-<!-- update Modal -->
+<!-- update modal -->
 <div class="modal fade" th:each="composante : ${composantes}" th:id="'update'+${composante.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
     <div class="modal-dialog modal-lg  modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du composante '+${composante.code}"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                    <i class="fas fa-edit me-2"></i> Modifier la composante
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form th:action="@{/params/composantes/modif}" method="post">
@@ -256,8 +261,8 @@
                     </div>
 
                     <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                        <button type="submit" class="btn btn-add">Enregistrer</button>
-                        <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-edit">Modifier</button>
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                     </div>
                 </form>
             </div>
@@ -269,22 +274,24 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du composante '+${composante.code}"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold" id="deleteLabel">
+                    <i class="fas fa-trash me-2"></i> Supprimer la composante
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form class="text-center"
                       th:action="@{/params/composantes/suppression}" method="post">
-                    <input hidden name="id"
-                           th:value="${composante.id}"/>
-                    <div class="h5 text-danger fw-bold">Confirmation</div>
-                    <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                        <br><span class="text-danger fw-bold">Attention !</span> cette action est irréversible
+                    <input hidden name="id"th:value="${composante.id}"/>
+                    <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                    <div class="h6">
+                        <span class="fw-bold text-danger">Attention ! </span>
+                        La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
                     </div>
                     <div class="modal-footer">
                         <div class='col-sm-12 d-flex justify-content-around'>
-                            <button class='btn btn-add' type='submit'>Supprimer</button>
-                            <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            <button class='btn btn-delete' type='submit'>Supprimer</button>
+                            <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
                         </div>
                     </div>
                 </form>
@@ -297,8 +304,10 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Ajouter une composante</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-plus-circle me-2"></i> Ajouter une nouvelle composante
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form th:action="@{/params/composantes/ajout}" method="post" th:object="${composante}">
@@ -331,7 +340,7 @@
 
                     <div class="col-sm-12 d-flex justify-content-around modal-footer">
                         <button type="submit" class="btn btn-add">Enregistrer</button>
-                        <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                     </div>
                 </form>
             </div>

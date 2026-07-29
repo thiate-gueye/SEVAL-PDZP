@@ -1,6 +1,8 @@
 package com.gestion.app.model.planifications;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.gestion.app.model.activites.Marches;
+import com.gestion.app.model.projet.Indicateurs;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -20,10 +22,19 @@ public class PlanifMarchesTravaux {
     private Marches marche;
     @Transient
     private String codeMarche;
+    @ManyToOne
+    private Indicateurs indicateur;
+    @Transient
+    private Long idInd;
     private String village;
     private String nature;
     private double quantite;
     private StatutPlanning statut = StatutPlanning.PLANIFIE;
+    @ManyToOne
+    @JsonBackReference
+    @JoinColumn(name = "association_id", foreignKey = @ForeignKey(name = "fk_planif_association"))
+    private Associations association;
+
 
     public String formatNumber() {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.FRENCH);

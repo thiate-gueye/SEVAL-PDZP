@@ -4,13 +4,14 @@ import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesConsultances;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.projet.CategoriesInd;
 import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesConsultancesService;
+import com.gestion.app.service.projet.IndicateursService;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ import java.util.List;
 public class MarchesConsultancesController {
     @Autowired private MarchesConsultancesService marchesConsultancesService;
     @Autowired private MarchesService marchesService;
+    @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
     public String planning(Model model) {
@@ -39,6 +41,7 @@ public class MarchesConsultancesController {
 
         model.addAttribute("marchesConsultances", marchesConsultances);
         model.addAttribute("marcheConsultance", marcheConsultance);
+        model.addAttribute("indicateurs", indicateursService.indicateurs(CategoriesInd.CONSULTANCES));
         model.addAttribute("consultances", consultances);
         model.addAttribute("marches", marches);
         model.addAttribute("statuts", statuts);
@@ -46,9 +49,9 @@ public class MarchesConsultancesController {
     }
 
     @PostMapping("/planning/ajout")
-    public String add_planing(@ModelAttribute PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
+    public String add_planing(PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
         try{
-            marchesConsultancesService.add_planning(planning);
+            marchesConsultancesService.add_planning(planning, true);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -61,11 +64,9 @@ public class MarchesConsultancesController {
     }
 
     @PostMapping("/planning/modif")
-    public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam LocalDate dpd,
-                                  @RequestParam LocalDate dnm, @RequestParam LocalDate drp, @RequestParam LocalDate drd,
-                                  @RequestParam StatutPlanning statut, @RequestParam String codeMarche, RedirectAttributes redirectAttributes){
+    public String update_planning(PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
         try{
-            marchesConsultancesService.update_planning(id, code, statut, codeMarche, dpd, dnm, drp, drd);
+            marchesConsultancesService.add_planning(planning, false);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

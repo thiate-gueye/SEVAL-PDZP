@@ -10,30 +10,18 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 📊 Plan de suivi-évaluation du projet</h1>
+            <h1 class="app-title h3"> 📌 Liste des indicateurs opérationnels</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
-                                <i class="fas fa-file-excel me-1"></i> Excel
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
-                                <i class="fas fa-file-word me-1"></i> Word
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
-                                <i class="fas fa-file-csv me-1"></i> CSV
-                            </a>
-                        </li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Liste des indicateurs du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Liste des indicateurs du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Liste des indicateurs du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
                 <!-- Add new marché button -->
@@ -74,32 +62,28 @@
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
-                        <thead class="text-primary">
+                        <thead class="thead-month-row">
                         <tr>
                             <th>Code</th>
                             <th>Résultat</th>
-                            <th style="min-width: 120px;">Niveau résultat</th>
                             <th style="min-width: 200px;">Indicateur</th>
+                            <th style="min-width: 100px;">Catégorie</th>
                             <th style="min-width: 200px;">Description</th>
-                            <th style="min-width: 110px;">Année de base</th>
-                            <th style="min-width: 110px;">Valeur de base</th>
                             <th style="min-width: 130px;">Objectif du projet</th>
                             <th style="min-width: 150px;">Méthode de collecte</th>
                             <th style="min-width: 150px;">Source de données</th>
                             <th style="min-width: 110px;">Fréquence</th>
                             <th style="min-width: 150px;">Responsable</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
                             <th>Résultat</th>
-                            <th style="min-width: 120px;">Niveau résultat</th>
                             <th style="min-width: 200px;">Indicateur</th>
+                            <th style="min-width: 100px;">Catégorie</th>
                             <th style="min-width: 200px;">Description</th>
-                            <th style="min-width: 110px;">Année de base</th>
-                            <th style="min-width: 110px;">Valeur de base</th>
                             <th style="min-width: 130px;">Objectif du projet</th>
                             <th style="min-width: 150px;">Méthode de collecte</th>
                             <th style="min-width: 150px;">Source de données</th>
@@ -109,31 +93,28 @@
                         </tr>
                         </tfoot>
                         <tbody>
-                        <tr class="text-dark" th:each="pse:${pses}">
-                            <td class="flex-grow-1" th:text="${pse.code}"></td>
-                            <td class="align-middle flex-grow-1" th:text="${pse.resultat.code}"></td>
-                            <td class="align-middle flex-grow-1">
-                                <span class="flex-grow-1 text-truncate" style="max-width: 120px;"
-                                      th:classappend="${pse.getBadge()}" th:text="${pse.resultat.niveau}"></span>
+                        <tr class="text-dark" th:each="indicateur:${indicateurs}">
+                            <td class="flex-grow-1" th:text="${indicateur.code}"></td>
+                            <td class="align-middle flex-grow-1" th:text="${indicateur.resultat.code}"></td>
+                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${indicateur.indicateur}"></td>
+                            <td>
+                                <span class="flex-grow-1" th:classappend="${indicateur.getBadge()}"  th:text="${indicateur.categorie}"></span>
                             </td>
-                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${pse.indicateur}"></td>
-                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${pse.description}"></td>
-                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 110px;" th:text="${pse.anneeRef}"></td>
-                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 110px;" th:text="${pse.valeurRef}"></td>
-                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${pse.objectifProjet}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${pse.methode}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${pse.source}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${pse.frequence}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${pse.responsable}"></td>
+                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${indicateur.description}"></td>
+                            <td class="align-middle flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${indicateur.objectifProjet}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${indicateur.methode}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${indicateur.source}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${indicateur.frequence}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${indicateur.responsable}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${pse.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${indicateur.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${pse.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${indicateur.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${pse.id}">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${indicateur.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -145,67 +126,61 @@
             </div>
         </div>
     </div>
-    <!-- info Modal -->
-    <div class="modal fade" th:each="pse : ${pses}" th:id="'info'+${pse.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+    <!-- info modal -->
+    <div class="modal fade" th:each="indicateur : ${indicateurs}" th:id="'info'+${indicateur.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le plan de suivi-évaluation</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur l'indicateur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Plan de suivi-évaluation pour : '+ ${pse.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Indicateur '+ ${indicateur.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Code</td>
-                            <td th:text="${pse.code}"></td>
+                            <td th:text="${indicateur.code}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Résultat</td>
-                            <td th:text="${pse.resultat.code+' : '+pse.resultat.libelle}"></td>
-                        </tr>
-
-                        <tr>
-                            <td class="fw-bold col-md-4">Niveau résultat</td>
-                            <td>
-                                <span class="" th:classappend="${pse.getBadge()}" th:text="${pse.resultat.niveau}"></span>
-                            </td>
+                            <td th:text="${indicateur.resultat.code+' : '+indicateur.resultat.libelle}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Indicateur</td>
-                            <td th:text="${pse.indicateur}"></td>
+                            <td th:text="${indicateur.indicateur}"></td>
+                        </tr>
+
+                        <tr>
+                            <td class="fw-bold col-md-4">Catégorie</td>
+                            <td>
+                                <span th:class="${indicateur.getBadge()}" th:text="${indicateur.categorie}"></span>
+                            </td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Description</td>
-                            <td th:text="${pse.description}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Année de base</td>
-                            <td th:text="${pse.anneeRef}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Valeur de base</td>
-                            <td th:text="${pse.valeurRef}"></td>
+                            <td th:text="${indicateur.description}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Objectif du projet</td>
-                            <td th:text="${pse.objectifProjet}"></td>
+                            <td th:text="${indicateur.objectifProjet}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Méthode de collecte</td>
-                            <td th:text="${pse.methode}"></td>
+                            <td th:text="${indicateur.methode}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Source données</td>
-                            <td th:text="${pse.source}"></td>
+                            <td th:text="${indicateur.source}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Fréquence de la collecte</td>
-                            <td th:text="${pse.frequence}"></td>
+                            <td th:text="${indicateur.frequence}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Responsable de la collecte</td>
-                            <td th:text="${pse.responsable}"></td>
+                            <td th:text="${indicateur.responsable}"></td>
                         </tr>
                     </table>
                 </div>
@@ -215,85 +190,79 @@
             </div>
         </div>
     </div>
-    <!-- update Modal -->
-    <div class="modal fade" th:each="pse : ${pses}" th:id="'update'+${pse.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <!-- update modal -->
+    <div class="modal fade" th:each="indicateur : ${indicateurs}" th:id="'update'+${indicateur.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du cadre de mesure pour '+${pse.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier l'indicateur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/params/pse/modif}" method="post">
+                    <form th:action="@{/params/indicateurs/modif}" method="post">
                         <div class="mb-3">
                             <div class="row mb-2">
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
-                                        <input hidden="hidden" readonly required name="id" th:value="${pse.id}">
-                                        <input type="text" class="form-control" required name="code" th:value="${pse.code}" placeholder="Code">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input hidden="hidden" readonly required name="id" th:value="${indicateur.id}">
+                                        <input type="text" class="form-control" required name="code" th:value="${indicateur.code}" placeholder="Code">
                                         <label>Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
-                                <div class="col-md-8">
-                                    <div class="form-floating mb-3">
-                                        <select class="form-select" name="resultat" required>
-                                            <option th:each="result : ${T(com.gestion.app.model.projet.Results).values()}"
-                                                            th:value="${result}"
-                                                            th:text="${result.code+' : '+result.libelle}"
-                                                            th:selected="${pse.resultat == result}"  >
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select" name="categorie" required>
+                                            <option th:each="categorie : ${T(com.gestion.app.model.projet.CategoriesInd).values()}"
+                                                            th:value="${categorie}"
+                                                            th:text="${categorie}"
+                                                            th:selected="${indicateur.categorie == categorie}"  >
                                             </option>
                                         </select>
-                                        <label>Résultat <span style="color: red;">*</span></label>
+                                        <label>Catégorie <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="indicateur" required th:value="${pse.indicateur}" placeholder="Libellé de l'indicateur">
+                            <select class="form-select" name="resultat" required>
+                                <option th:each="result : ${T(com.gestion.app.model.projet.Results).values()}"
+                                        th:value="${result}"
+                                        th:text="${result.code+' : '+result.libelle}"
+                                        th:selected="${indicateur.resultat == result}"  >
+                                </option>
+                            </select>
+                            <label>Résultat <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control"  name="indicateur" required th:value="${indicateur.indicateur}" placeholder="Libellé de l'indicateur">
                             <label>Libellé de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="description" required th:value="${pse.description}" placeholder="Description de l'indicateur">
-                            <label>Description de l'indicateur <span style="color: red;">*</span></label>
+                        <div class=" mb-3">
+                            <textarea class="form-control" name="description" th:text="${indicateur.description}" placeholder="Description de l'indicateur"></textarea>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" max="2025" step="1" min="2000" class="form-control" required name="anneeRef" th:value="${pse.anneeRef}" placeholder="Année de base">
-                                        <label>Année de base <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" step="0.1" min="0" class="form-control" required name="valeurRef" th:value="${pse.valeurRef}" placeholder="Valeur de base">
-                                        <label>Valeur de base <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <div class="row mb-2">
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" step="1" min="1" class="form-control" required name="objectifProjet" th:value="${pse.objectifProjet}" placeholder="Objectif du projet">
+                                    <div class="form-floating">
+                                        <input type="number" step="1" min="1" class="form-control" required name="objectifProjet" th:value="${indicateur.objectifProjet}" placeholder="Objectif du projet">
                                         <label>Objectif du projet <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <select class="form-select" name="frequence" required>
                                             <option th:each="freq : ${ {'MENSUELLE','TRIMESTRIELLE','SEMESTRIELLE','ANNUELLE'} }"
                                                     th:value="${freq}"
                                                     th:text="${freq}"
-                                                    th:selected="${pse.frequence == freq}">
+                                                    th:selected="${indicateur.frequence == freq}">
                                             </option>
                                         </select>
                                         <label>Fréquence de la collecte <span style="color: red;">*</span></label>
@@ -303,23 +272,23 @@
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="methode" required th:value="${pse.methode}" placeholder="Méthode de collecte">
+                            <input type="text" class="form-control"  name="methode" required th:value="${indicateur.methode}" placeholder="Méthode de collecte">
                             <label>Méthode de collecte <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="source" required th:value="${pse.source}" placeholder="Source de données">
+                            <input type="text" class="form-control"  name="source" required th:value="${indicateur.source}" placeholder="Source de données">
                             <label>Source de données <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control"  name="responsable" required th:value="${pse.responsable}" placeholder="Responsable de la collecte">
+                            <input type="text" class="form-control"  name="responsable" required th:value="${indicateur.responsable}" placeholder="Responsable de la collecte">
                             <label>Responsable de la collecte <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -327,26 +296,28 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="pse : ${pses}" th:id="'delete'+${pse.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="indicateur : ${indicateurs}" th:id="'delete'+${indicateur.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression de l\'indicateur '+${pse.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5"  id="deleteLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer l'indicateur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form class="text-center"
-                          th:action="@{/params/pse/suppression}" method="post">
-                        <input hidden name="id"
-                               th:value="${pse.id}"/>
-                        <div class="h5 text-danger fw-bold">Confirmation</div>
-                        <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                            <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                          th:action="@{/params/indicateurs/suppression}" method="post">
+                        <input hidden name="id" th:value="${indicateur.id}"/>
+                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                        <div class="h6">
+                            <span class="fw-bold text-danger">Attention ! </span>
+                            La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
                         </div>
                         <div class="modal-footer">
                             <div class='col-sm-12 d-flex justify-content-around'>
-                                <button class='btn btn-add' type='submit'>Supprimer</button>
-                                <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
                             </div>
                         </div>
                     </form>
@@ -354,35 +325,45 @@
             </div>
         </div>
     </div>
-    <!-- add Modal -->
+    <!-- add modal -->
     <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Ajouter un plan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouvel indicateur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form th:action="@{/params/pse/ajout}" method="post" th:object="${pse}">
+                    <form th:action="@{/params/indicateurs/ajout}" method="post" th:object="${indicateur}">
                         <div class="mb-3">
                             <div class="row mb-2">
-                                <div class="col-md-4">
-                                    <div class="form-floating mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
                                         <input type="text" class="form-control" required id="code" th:field="*{code}" placeholder="Code">
                                         <label for="code">Code <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
-                                <div class="col-md-8">
-                                    <div class="form-floating mb-3">
-                                        <select class="form-select" th:field="*{resultat}" required>
-                                            <option th:each="result : ${T(com.gestion.app.model.projet.Results).values()}"
-                                                    th:value="${result}" th:text="${result.code+' : '+result.libelle}" ></option>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select" th:field="*{categorie}" required>
+                                            <option th:each="categorie : ${T(com.gestion.app.model.projet.CategoriesInd).values()}"
+                                                    th:value="${categorie}" th:text="${categorie}" ></option>
                                         </select>
-                                        <label>Résultat <span style="color: red;">*</span></label>
+                                        <label>Catégorie <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{resultat}" required>
+                                <option th:each="result : ${T(com.gestion.app.model.projet.Results).values()}"
+                                        th:value="${result}" th:text="${result.code+' : '+result.libelle}" ></option>
+                            </select>
+                            <label>Résultat <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -390,40 +371,21 @@
                             <label for="libelle">Libellé de l'indicateur <span style="color: red;">*</span></label>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="description" th:field="*{description}" placeholder="Description de l'indicateur">
-                            <label for="description">Description de l'indicateur <span style="color: red;">*</span></label>
+                        <div class="mb-3">
+                            <textarea class="form-control" th:field="*{description}" id="desc" placeholder="Description de l'indicateur"></textarea>
                         </div>
 
                         <div class="mb-3">
                             <div class="row mb-2">
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" max="2025" step="1" min="2000" class="form-control" required id="annee" th:field="*{anneeRef}" placeholder="Année de base">
-                                        <label for="annee">Année de base <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" step="0.1" min="0" class="form-control" required id="valeur" th:field="*{valeurRef}" placeholder="Valeur de base">
-                                        <label for="valeur">Valeur de base <span style="color: red;">*</span></label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <div class="row mb-2">
-                                <div class="col-md-6">
-                                    <div class="form-floating mb-3">
-                                        <input type="number" step="0.1" min="0" class="form-control" required id="objectif" th:field="*{objectifProjet}" placeholder="Objectif du projet">
+                                    <div class="form-floating">
+                                        <input type="number" step="1" min="1" class="form-control" required id="objectif" th:field="*{objectifProjet}" placeholder="Objectif du projet">
                                         <label for="objectif">Objectif du projet <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating">
                                         <select class="form-select" th:field="*{frequence}" required>
                                             <option value="MENSUELLE">MENSUELLE</option>
                                             <option value="TRIMESTRIELLE">TRIMESTRIELLE</option>
@@ -453,7 +415,7 @@
 
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

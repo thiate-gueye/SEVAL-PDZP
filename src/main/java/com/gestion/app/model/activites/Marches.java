@@ -1,5 +1,6 @@
 package com.gestion.app.model.activites;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.gestion.app.model.projet.Prestataires;
 import com.gestion.app.model.projet.ZonesInterventions;
 import jakarta.persistence.*;
@@ -21,6 +22,7 @@ public class Marches {
     private Long codeBAD;
     @OneToOne
     @JoinColumn(name = "tache_id")
+    @JsonBackReference
     private Taches tache;
     @Transient
     private Long codeTache;

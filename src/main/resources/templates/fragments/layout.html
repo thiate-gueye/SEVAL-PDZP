@@ -15,9 +15,6 @@
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
-
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 </head>
 <body>
     <!-- Header -->
@@ -50,7 +47,8 @@
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="structureProjetDropdown">
                                 <li><a class="dropdown-item" th:href="@{/params/composantes}">🧩 Composantes</a></li>
-                                <li><a class="dropdown-item" th:href="@{/params/pse}"> 📊 Plan de suivi-évaluation</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/secteurs}"> ⚙️ Secteurs </a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/indicateurs}"> 📌 Indicateurs </a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Prestataires</a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/zones}">🌍 Zones d'intervention</a></li>
                             </ul>
@@ -63,7 +61,7 @@
                                 <i class="fas fa-solid fa-list-check me-1"></i> Activités
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="activitesDropdown">
-                                <li><a class="dropdown-item" th:href="@{/activites/activites}">🛠️ Activités</a></li>
+                                <li><a class="dropdown-item" th:href="@{/activites/strategies}">🛠️ Stratégies</a></li>
                                 <li><a class="dropdown-item" th:href="@{/ptba/}" role="button"><span> 🗓️ PTBA </span></a></li>
                                 <li><a class="dropdown-item" th:href="@{/activites/marches}">🤝 Marchés</a></li>
                             </ul>
@@ -76,10 +74,11 @@
                                 <i class="fas fa-calendar-alt me-1"></i> Planifications
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="planningsDropdown">
-                                <li><a class="dropdown-item" th:href="@{/formations/planning}">🧑‍🏫 Ateliers/Formationss</a></li>
+                                <li><a class="dropdown-item" th:href="@{/formations/planning}">🧑‍🏫 Ateliers/Formations</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/travaux/planning}">🏗️ Marchés travaux</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/fournitures/planning}">🚜 Marchés fournitures</a> </li>
                                 <li><a class="dropdown-item" th:href="@{/marches/consultances/planning}">📑 Marchés consultances</a></li>
+                                <li><a class="dropdown-item" th:href="@{/associations}"> 🔗 Associations aux secteurs </a></li>
                             </ul>
                         </li>
                         
@@ -90,8 +89,8 @@
                                 <i class="fas fa-chart-line me-1"></i> Suivis
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="suivisDropdown">
-                                <!-- <li><a class="dropdown-item" th:href="@{/params/suivi-indicateurs}">📌 Indicateurs</a></li> -->
                                 <li><a class="dropdown-item" th:href="@{/ptba/suivis}">🗓️ PTBA</a></li>
+                                <li><a class="dropdown-item" th:href="@{/params/suivi-indicateurs}">📌 Indicateurs</a></li>
                                 <li><a class="dropdown-item" th:href="@{/formations/execution}">🧑‍🏫 Ateliers/Formations</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/travaux/execution}">🏗️ Marchés travaux</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/fournitures/execution}">🚜 Marchés fournitures</a> </li>
@@ -105,12 +104,14 @@
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-money-bill-wave me-1"></i>Décaissements
                             </a>
+                            <!--
                             <ul class="dropdown-menu" aria-labelledby="decDropdown">
                                 <li><a class="dropdown-item" th:href="@{/formations/decaissement}">🧑‍🏫 Ateliers/Formations</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/travaux/decaissement}">🏗️ Marchés travaux</a></li>
                                 <li><a class="dropdown-item" th:href="@{/marches/fournitures/decaissement}">🚜 Marchés fournitures</a> </li>
                                 <li><a class="dropdown-item" th:href="@{/marches/consultances/decaissement}">📑 Marchés consultances</a></li>
                             </ul>
+                             -->
                         </li>
                     </ul>
                     
@@ -171,10 +172,15 @@
         <script th:src="@{/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js}"></script>
         <script th:src="@{/js/multi-select-tag.min.js}"></script>
         <script th:src="@{/js/datatables.min.js}"></script>
-        <!-- Chart.js -->
-        <script th:src="@{/webjars/chartjs/4.1.2/chart.umd.js}"></script>
         <!-- Custom JS -->
         <script th:src="@{/js/script.js}"></script>
+
+        <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 
         <!-- Multi-level dropdown menu script -->
         <script>
@@ -193,7 +199,6 @@
                 });
             });
         </script>
-        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     </footer>
 </body>
 </html>

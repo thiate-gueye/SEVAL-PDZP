@@ -10,13 +10,13 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 📋 Suivi physique des formations</h1>
+            <h1 class="h3 app-title"> 📋 Suivi des formations et ateliers</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
                         <li>
@@ -91,7 +91,7 @@
                     <div class="tab-pane fade show active" id="enCours" role="tabpanel">
                         <div class="table-responsive">
                             <table id="tasksEnCours" class="table table-striped table-hover mb-0">
-                                <thead class="text-primary">
+                                <thead class="thead-month-row">
                                 <tr>
                                     <th style="min-width: 100px;">Planning</th>
                                     <th>Type</th>
@@ -102,7 +102,7 @@
                                     <th style="min-width: 100px;">Échéance</th>
                                     <th style="min-width: 100px;">Écart</th>
                                     <th style="min-width: 120px;">Niveau d'alerte</th>
-                                    <th>Action</th>
+                                    <th>Actions</th>
                                 </tr>
                                 </thead>
                                 <tfoot>
@@ -151,7 +151,7 @@
                     <div class="tab-pane fade" id="realisees" role="tabpanel">
                         <div class="table-responsive">
                             <table id="tasksRealisees" class="table table-striped table-hover mb-0">
-                                <thead class="text-primary">
+                                <thead class="thead-month-row">
                                 <tr>
                                     <th style="min-width: 100px;">Planning</th>
                                     <th>Type</th>
@@ -168,7 +168,7 @@
                                     <th style="min-width: 120px;">Date formation</th>
                                     <th style="min-width: 100px;">Écart</th>
                                     <th style="min-width: 150px;">Commentaire</th>
-                                    <th>Action</th>
+                                    <th>Actions</th>
                                 </tr>
                                 </thead>
                                 <tfoot>
@@ -231,11 +231,13 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel" th:text="'Detail sur le suivi du planning '+${suivi.planning.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur le suivi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Suivi : '+ ${suivi.planning.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Suivi '+ ${suivi.planning.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Planning</td>
@@ -289,8 +291,10 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification de l’activité '+${suivi.planning.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier le suivi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/formations/execution/suivis}" method="post">
@@ -357,8 +361,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -371,11 +375,14 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="info1Label" th:text="'Detail sur le suivi du planning '+${suivi.planning.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="info1Label">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur le suivi
+                    </h5>
+
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Suivi : '+ ${suivi.planning.code}"></h4>
+                    <h4 class="fw-bold" th:text="'Suivi '+ ${suivi.planning.code}"></h4>
                     <table class="table table-bordered w-100">
                         <tr>
                             <td class="fw-bold col-md-4">Planning</td>
@@ -451,8 +458,10 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="update1Label"  th:text="'Modification de l’activité '+${suivi.planning.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="update1Label">
+                        <i class="fas fa-edit me-2"></i> Modifier le suivi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/formations/execution/suivis}" method="post">
@@ -519,8 +528,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

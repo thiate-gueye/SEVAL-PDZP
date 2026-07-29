@@ -46,28 +46,6 @@ public class ActivitesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_activite(Long id, String code, String sous_composante, String codeComp, String libelle){
-        Activites activite = new Activites();
-        Composantes composante = composantesRepo.findByCode(codeComp);
-        if(composante == null)
-            throw new EntityNotFoundException("Aucune composante trouvée avec le code : " + codeComp);
-        activite.setComposante(composante);
-
-        if(sous_composante != null && !sous_composante.equals("")){
-            SousComposantes sousComposante = sousComposantesRepo.findByCode(sous_composante);
-            if(sousComposante == null)
-                throw new EntityNotFoundException("Aucune sous-composante trouvée avec le code : " + sous_composante);
-            activite.setSousComposante(sousComposante);
-        }
-
-        activite.setId(id);
-        activite.setCode(code);
-        activite.setLibelle(libelle);
-        activitesRepo.save(activite);
-        entityManager.flush();
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_activite(Long id) {
         activitesRepo.deleteById(id);
         entityManager.flush();

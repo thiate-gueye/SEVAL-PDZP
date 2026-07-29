@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 app-title"> ⚙️ Liste des secteurs</h1>
+            <div class="d-flex gap-2">
+                <!-- Export buttons -->
+                <div class="dropdown">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>
+                        Export
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Liste des secteurs du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Liste des secteurs du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Liste des secteurs du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
+                    </ul>
+                </div>
+                <!-- Add new marché button -->
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+            </div>
+        </div>
+
+        <!-- Toast Succès -->
+        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-check-double"></i>
+                </div>
+                <div class="message text-center" th:text="${successMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Toast Danger -->
+        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card dashboard-card">
+            <div class="card-body pt-5 pb-5">
+                <div class="table-responsive">
+                    <table id="tasksEnCours" class="table table-striped table-hover mb-0">
+                        <thead class="thead-month-row">
+                        <tr>
+                            <th style="min-width: 80px;">Secteur</th>
+                            <th style="min-width: 250px;">Désignation</th>
+                            <th style="min-width: 200px;">Description</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tfoot>
+                        <tr>
+                            <th style="min-width: 80px;">Secteur</th>
+                            <th style="min-width: 250px;">Désignation</th>
+                            <th style="min-width: 200px;">Description</th>
+                            <th></th>
+                        </tr>
+                        </tfoot>
+                        <tbody>
+                        <tr class="text-dark" th:each="secteur:${secteurs}">
+                            <td class="flex-grow-1 text-truncate" style="max-width: 80px;" th:text="${secteur.sigle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 250px;" th:text="${secteur.designation}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${secteur.description}"></td>
+                            <td class="align-middle text-center">
+                                <div class="d-inline-flex gap-3">
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${secteur.id}">
+                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${secteur.id}">
+                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                    </div>
+                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${secteur.id}">
+                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- info modal -->
+    <div class="modal fade" th:each="secteur : ${secteurs}" th:id="'info'+${secteur.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur le secteur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h4 class="fw-bold" th:text="'Secteur '+ ${secteur.sigle}"></h4>
+                    <table class="table table-bordered w-100">
+                        <tr>
+                            <td class="fw-bold col-md-4">Secteur</td>
+                            <td th:text="${secteur.sigle}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Désignation</td>
+                            <td th:text="${secteur.designation}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Description</td>
+                            <td th:text="${secteur.description}"></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- update modal -->
+    <div class="modal fade" th:each="secteur : ${secteurs}" th:id="'update'+${secteur.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier le secteur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/params/secteurs/modif}" method="post">
+                        <div class="mb-3">
+                            <div class="row md-2">
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" name="sigle" required th:value="${secteur.sigle}" placeholder="Secteur">
+                                        <input required readonly hidden="hidden" name="id" th:value="${secteur.id}">
+                                        <label>Secteur <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" name="designation" required th:value="${secteur.designation}" placeholder="Désignation">
+                                        <label>Désignation <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=" mb-3">
+                            <textarea class="form-control" name="description" th:text="${secteur.description}" placeholder="Description"></textarea>
+                        </div>
+
+                        <div class="modal-footer col-sm-12 d-flex justify-content-around">
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- delete modal -->
+    <div class="modal fade" th:each="secteur : ${secteurs}" th:id="'delete'+${secteur.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold fs-5"  id="deleteLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer le secteur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form class="text-center"
+                          th:action="@{/params/secteurs/suppression}" method="post">
+                        <input hidden name="id" th:value="${secteur.id}"/>
+                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                        <div class="h6">
+                            <span class="fw-bold text-danger">Attention ! </span>
+                            La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
+                        </div>
+                        <div class="modal-footer">
+                            <div class='col-sm-12 d-flex justify-content-around'>
+                                <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- add modal -->
+    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau secteur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/params/secteurs/ajout}" method="post" th:object="${secteur}" >
+                        <div class="mb-3">
+                            <div class="row md-2">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" required id="sigle" th:field="*{sigle}" placeholder="Secteur">
+                                        <label for="sigle">Secteur <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control"  required id="designation" th:field="*{designation}" placeholder="Désignation">
+                                        <label for="designation">Désignation <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <textarea class="form-control" th:field="*{description}" id="desc" placeholder="Description"></textarea>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+<script th:src="@{/js/datatables.js}"></script>
+</body>
+</html>

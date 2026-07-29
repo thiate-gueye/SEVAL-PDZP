@@ -4,7 +4,7 @@
     --primary-dark: #1D4ED8;
     --primary-light: #60A5FA;
     --secondary: #475569;
-    --success: #10B981;
+    --success: #14d967;
     --info: #3B82F6;
     --warning: #F59E0B;
     --danger: #EF4444;
@@ -18,6 +18,8 @@
     --gray-600: #475569;
     --gray-700: #334155;
     --gray-800: #1E293B;
+    --color-muted:     #64748b;
+    --color-border:    #e2e8f0;
     --gray-900: #0F172A;
 }
 
@@ -29,6 +31,23 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+.app-title {
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: -.01em;
+}
+
+.thead-month-row th {
+  background: var(--color-primary);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 12px 8px;
+  border-bottom: 2px solid rgba(255,255,255,.15);
+  white-space: nowrap;
 }
 
 .content-wrapper {
@@ -115,17 +134,20 @@ body {
 
 .table {
     margin-bottom: 0;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: .5rem;
 }
 
 .table thead {
     background-color: var(--primary);
     color: white;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
 }
 
 .table thead th {
     font-weight: 600;
-    padding: 1rem;
-    border-bottom: none;
+    padding: 0.6rem;
 }
 
 .table tbody tr:hover {
@@ -135,6 +157,39 @@ body {
 .table-actions {
     display: flex;
     gap: 0.5rem;
+}
+
+
+.display-toggle {
+  display: flex;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.toggle-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  transition: background .15s, color .15s, box-shadow .15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+.toggle-btn:hover {
+  color: var(--color-primary);
+}
+.toggle-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(37,99,235,.25);
 }
 
 /* Forms */
@@ -165,36 +220,19 @@ body {
     font-weight: bold;
 }
 
-.badge-preparation { background-color: #007bff; }          /* Bleu */
-.badge-lance { background-color: #17a2b8; }                 /* Cyan */
-.badge-plis { background-color: #6f42c1; }                  /* Violet */
-.badge-evaluation { background-color: #ffc107; } /* Jaune */
 .badge-provisoire { background-color: #fd7e14; }            /* Orange foncé */
-.badge-definitive { background-color: #28a745; }            /* Vert */
-.badge-os { background-color: #20c997; }                    /* Vert clair */
-
 .badge-passation { background-color: #ffc107; } /* Jaune */
 .badge-planifie { background-color: #6c757d; }            /* Gris */
 .badge-non-du {background-color: #d7d8d9}               /* Gris clair */
 .badge-execution { background-color: #007bff; }          /* Bleu */
-.badge-acheve { background-color: #28a745; }            /* Vert */
+.badge-acheve { background-color: var(--success); }            /* Vert */
 .badge-annule { background-color: #dc3545; }                /* Rouge */
 .badge-resiliation { background-color: #cb3555; }                /* Rouge */
 
-.badge-travaux { background-color: #fd7e14; }                  /* Orange fort */
-.badge-fournitures { background-color: #007bff;}            /* Bleu */
-.badge-consultances { background-color: #2ecc71;}            /* Vert menthe */
-
-.badge-produit { background-color: #007bff;}            /* Bleu */
-.badge-effet { background-color: #2ecc71;}            /* Vert menthe */
-
-.badge-maitre { background-color: #fd7e14; }                  /* Orange fort */
-.badge-consultant { background-color: #2ecc71;}            /* Vert menthe */
-.badge-fournisseur { background-color: #007bff;}            /* Bleu  */
-.badge-maitre-fournis{ background-color: #b57547;}      /*brun chaud*/
-
-.badge-marche { background-color: #fd7e14; }            /* Orange foncé */
-.badge-formation { background-color: #007bff; }          /* Bleu */
+.badge-travaux { color: #fd7e14; font-weight: bold; }
+.badge-fournitures { color: #007bff; font-weight: bold;}
+.badge-consultances { color: var(--success); font-weight: bold;}
+.badge-formation { color: #ffc107; font-weight: bold; }
 
 /* toast succes and error*/
 .toast {
@@ -334,7 +372,7 @@ body {
 
 /* === Toast Success === */
 .toast-success {
-  background: #2ecc71;
+  background: var(--success);
   color: white;
 }
 
@@ -615,6 +653,14 @@ body {
         background-color: #2563EB;
     }
 
+    .btn-cancel{
+            background-color: #868a8f;
+        }
+
+    .btn-suces{
+            background-color: #219b26;
+        }
+
     .btn-edit{
         background-color: #ffc107;
     }
@@ -718,3 +764,50 @@ body {
   .form-floating > label {
     padding-top: 0.70rem;
  }
+
+.filter-btn {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 15px;
+    font-weight: 600;
+    color: #333;
+    transition: all 0.3s ease;
+}
+.filter-btn:hover {
+    background-color: #e2e6ea;
+}
+.filter-btn.active {
+    background-color: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+.filter-btn i {
+    margin-right: 6px;
+}
+
+
+:root {
+  --color-bg:        #f4f6f9;
+  --color-surface:   #ffffff;
+  --color-border:    #e2e8f0;
+  --color-header-bg: #1a2a4a;
+  --color-header-month: #1e3a8a;
+  --color-subheader: #2d4a7a;
+  --color-text:      #1e293b;
+  --color-muted:     #64748b;
+  --color-primary:   #2563eb;
+  --color-objectif:  #1d4ed8;
+
+  --rate-excellent-bg:   #dcfce7;
+  --rate-excellent-text: #166534;
+  --rate-progress-bg:    #fef9c3;
+  --rate-progress-text:  #854d0e;
+  --rate-low-bg:         #fee2e2;
+  --rate-low-text:       #991b1b;
+  --rate-none-bg:        #f1f5f9;
+  --rate-none-text:      #94a3b8;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+}
+

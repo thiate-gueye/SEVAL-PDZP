@@ -1,11 +1,13 @@
 package com.gestion.app.controller;
 
+import com.gestion.app.dto.SuiviIndicateurDTO;
 import com.gestion.app.model.projet.*;
 import com.gestion.app.service.projet.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +22,8 @@ public class PamaretragesController {
 
     @Autowired private PrestatairesService prestatairesService;
     @Autowired private StructureService structureService;
-    @Autowired private PSEService pseService;
+    @Autowired private SecteursServices secteursServices;
+    @Autowired private IndicateursService indicateursService;
     @Autowired private SuivisIndicateursService suivisIndicateursService;
     @Autowired private ZonesInterventionsService zonesInterventionsService;
 
@@ -122,62 +125,113 @@ public class PamaretragesController {
         return "redirect:/params/composantes";
     }
 
-    @GetMapping("/pse")
-    public String pses(Model model){
-        PSE pse = new PSE();
-        List<PSE> pses = pseService.pses();
+    @GetMapping("/secteurs")
+    public String secteurs(Model model){
+        Secteurs secteur = new Secteurs();
+        List<Secteurs> secteurs = secteursServices.secteurs();
 
-        model.addAttribute("pse", pse);
-        model.addAttribute("pses", pses);
-        return "parametrages/pse";
+        model.addAttribute("secteur", secteur);
+        model.addAttribute("secteurs", secteurs);
+        return "parametrages/secteurs";
     }
 
-    @PostMapping("/pse/ajout")
-    public String add_pse(@ModelAttribute PSE pse, RedirectAttributes redirectAttributes){
+    @PostMapping("/secteurs/ajout")
+    public String add_secteurs(@ModelAttribute Secteurs secteur, RedirectAttributes redirectAttributes){
         try{
-            pseService.add_pse(pse);
+            secteursServices.add_secteur(secteur);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ pse.getCode() +" est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Sigle "+ secteur.getSigle() +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
 
-        return "redirect:/params/pse";
+        return "redirect:/params/secteurs";
     }
 
-    @PostMapping("/pse/modif")
-    public String update_pse(@RequestParam Long id, @RequestParam String source, @RequestParam String code,
-                             @RequestParam Results resultat, @RequestParam String indicateur, @RequestParam String description,
-                             @RequestParam int anneeRef, @RequestParam double valeurRef, @RequestParam String methode,
-                             @RequestParam String frequence,  @RequestParam String responsable,  @RequestParam double objectifProjet,
-                             RedirectAttributes redirectAttributes){
+    @PostMapping("/secteurs/modif")
+    public String update_secteurs(@ModelAttribute Secteurs secteur, RedirectAttributes redirectAttributes){
         try{
-            pseService.update_pse(id, code, resultat, indicateur, description, anneeRef, valeurRef, objectifProjet, source, methode, frequence, responsable);
+            secteursServices.add_secteur(secteur);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ code +" est déjà utilisé.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Sigle "+ secteur.getSigle() +" est déjà utilisé.");
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
-        return "redirect:/params/pse";
+        return "redirect:/params/secteurs";
     }
 
-    @PostMapping("/pse/suppression")
-    public String delete_pse(@RequestParam Long id, RedirectAttributes redirectAttributes){
+    @PostMapping("/secteurs/suppression")
+    public String delete_secteurs(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
-            pseService.delete_pse(id);
+            secteursServices.delete_secteur(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+            System.out.println(e.getMessage());
+        }
+
+        return "redirect:/params/secteurs";
+    }
+
+    @GetMapping("/indicateurs")
+    public String indicateurs(Model model){
+        Indicateurs indicateur = new Indicateurs();
+        List<Indicateurs> indicateurs = indicateursService.indicateurs();
+
+        model.addAttribute("indicateur", indicateur);
+        model.addAttribute("indicateurs", indicateurs);
+        return "parametrages/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/ajout")
+    public String add_indicateurs(@ModelAttribute Indicateurs indicateur, RedirectAttributes redirectAttributes){
+        try{
+            indicateursService.add_indicateurs(indicateur);
+            redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ indicateur.getCode() +" est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+            System.out.println(e.getMessage());
+        }
+        return "redirect:/params/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/modif")
+    public String update_indicateurs(@ModelAttribute Indicateurs indicateur, RedirectAttributes redirectAttributes){
+        try{
+            indicateursService.add_indicateurs(indicateur);
+            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Code "+ indicateur.getCode() +" est déjà utilisé.");
+        }catch (EntityNotFoundException e){
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }catch (Exception e){
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+        }
+
+        return "redirect:/params/indicateurs";
+    }
+
+    @PostMapping("/indicateurs/suppression")
+    public String delete_indicateurs(@RequestParam Long id, RedirectAttributes redirectAttributes){
+        try{
+            indicateursService.delete_indicateurs(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
 
-        return "redirect:/params/pse";
+        return "redirect:/params/indicateurs";
     }
 
     @GetMapping("/prestataires")
@@ -289,12 +343,7 @@ public class PamaretragesController {
     }
 
     @GetMapping("/suivi-indicateurs")
-    public String suivi_indicateurs(Model model){
-        SuivisIndicateurs suiviIndicateur  = new SuivisIndicateurs();
-        List<SuivisIndicateurs> suivisIndicateurs = suivisIndicateursService.suivisIndicateurs();
-        model.addAttribute("suiviIndicateur", suiviIndicateur);
-        model.addAttribute("suivisIndicateurs", suivisIndicateurs);
-
+    public String suivi_indicateurs(){
         return "parametrages/suivi_indicateurs";
     }
 
@@ -321,7 +370,7 @@ public class PamaretragesController {
         } catch (ConstraintViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Le suivi de cet  indicateur  existe déjà.");
         } catch (Exception e) {
-            System.out.println(e.getClass());
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
 
@@ -338,6 +387,36 @@ public class PamaretragesController {
         }
 
         return "redirect:/params/suivi-indicateurs";
+    }
+
+    @GetMapping("/api/indicateurs")
+    @ResponseBody
+    public List<Indicateurs> api_indicateur(){
+        return  indicateursService.indicateurs();
+    }
+
+    @PostMapping("/api/suivis/save")
+    @ResponseBody
+    public ResponseEntity<?> saveSuivis(@RequestBody List<SuiviIndicateurDTO> suivis) {
+        for(SuiviIndicateurDTO dto : suivis){
+            Indicateurs indicateur = indicateursService.findById(dto.getIndicateurId()).orElseThrow();
+            SuivisIndicateurs suivi =
+                    indicateursService.findByIndicateurIdAndAnneeAndMois(dto.getIndicateurId(),dto.getAnnee(),dto.getMois())
+                            .orElse(new SuivisIndicateurs());
+            suivi.setIndicateur(indicateur);
+            suivi.setAnnee(dto.getAnnee());
+            suivi.setMois(dto.getMois());
+            suivi.setValeur(dto.getValeur());
+
+            int taux = 0;
+            if(indicateur.getObjectifProjet() > 0){
+                taux = (dto.getValeur() * 100) / indicateur.getObjectifProjet();
+                taux = Math.min(taux,100);
+            }
+            suivi.setTaux(taux);
+            indicateursService.saveSuivi(suivi);
+        }
+        return ResponseEntity.ok("OK");
     }
 
 }

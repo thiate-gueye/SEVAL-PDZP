@@ -10,30 +10,18 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 🛠️ Plan de travail et de budget annuel du projet</h1>
+            <h1 class="h3 app-title"> 🛠️ Plan de travail et de budget annuel (PTBA)</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
-                                <i class="fas fa-file-excel me-1"></i> Excel
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
-                                <i class="fas fa-file-word me-1"></i> Word
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
-                                <i class="fas fa-file-csv me-1"></i> CSV
-                            </a>
-                        </li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Plan de travail et de budget annuel du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Plan de travail et de budget annuel du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Plan de travail et de budget annuel du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
                 <!-- Add new -->
@@ -72,20 +60,31 @@
         <!-- Table -->
         <div class="card dashboard-card">
             <div class="card-body pt-5 pb-5">
-                <div class="col-2 ms-auto">
-                    <form class="mb-3" id="form" th:action="@{/ptba/}">
-                        <select class='form-control' id="plan" name="date">
-                            <span th:if="${date} != null">
-                                <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
-                            </span>
-                            <span th:each="date:${dates}">
-                                <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
-                            </span>
-                        </select>
-                    </form>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div class="display-toggle gap-3" id="displayToggle" role="group">
+                            <button class="toggle-btn filter-btn active" onclick="filter('all', this)"><i class="fas fa-layer-group me-1"></i>Tous </button>
+                            <button class="toggle-btn filter-btn" onclick="filter('travaux', this)"><i class="fas fa-tools me-1"></i> Travaux </button>
+                            <button class="toggle-btn filter-btn" onclick="filter('biens', this)"><i class="fas fa-box me-1"></i> Biens </button>
+                            <button class="toggle-btn filter-btn" onclick="filter('services', this)"><i class="fas fa-cogs me-1"></i> Services </button>
+                        </div>
+                    </div>
+
+                    <div class="col-2">
+                        <form class="mb-0" id="form" th:action="@{/ptba/}">
+                            <select class="form-control" id="plan" name="date">
+                                <span th:if="${date} != null">
+                                    <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
+                                </span>
+                                <span th:each="date:${dates}">
+                                    <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
+                                </span>
+                            </select>
+                        </form>
+                    </div>
                 </div>
                 <div class="accordion" id="activitiesAccordion">
-                    <span th:each="activity : ${ptbaList}">
+                    <span class="ptba" th:each="activity : ${ptbaList}" th:attr="data-category=${activity.categorie}">
                         <div class="accordion-item">
                             <h2 class="accordion-header" th:id="'heading' + ${activity.id}">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -98,7 +97,7 @@
                                 <div class="accordion-body">
                                     <div class="d-flex justify-content-start gap-5 mb-3">
                                         <div class="me-4">
-                                            Activité rattachée : <strong><span th:text="${activity.activite.code+' - '+activity.activite.libelle}"></span></strong>
+                                            Stratégie : <strong><span th:text="${activity.activite.code+' - '+activity.activite.libelle}"></span></strong>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-start gap-4 mb-3">
@@ -214,14 +213,16 @@
             <div class="modal-dialog modal-lg  modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fs-5" id="infoLabel">Détail de la sous-activité</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <h5 class="modal-title fw-bold fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails de la sous-activité
+                    </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <table class="table table-bordered w-100">
                             <tr>
-                                <td class="fw-bold col-md-4">Activité</td>
-                                <td th:text="'Activité '+ ${tache.ptba.activite.code}+' : '+${tache.ptba.activite.libelle}"></td>
+                                <td class="fw-bold col-md-4">Stratégie</td>
+                                <td th:text="${tache.ptba.activite.code}+' : '+${tache.ptba.activite.libelle}"></td>
                             </tr>
                             <tr>
                                 <td class="fw-bold col-md-4">Description de l'activité</td>
@@ -260,7 +261,9 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Modification de la sous-activité</h5>
+                        <h5 class="modal-title fw-bold fs-5">
+                            <i class="fas fa-edit me-2"></i> Modifier la sous-activité
+                        </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -309,95 +312,8 @@
                             </div>
 
                             <div class="col-sm-12 d-flex justify-content-around modal-footer">
-                                <button type="submit" class="btn btn-add">Enregistrer</button>
-                                <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- delete sub activity modal -->
-        <div class="modal fade" th:each="tache : ${activity.taches}" th:id="'deleteTache'+${tache.id}"  aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fs-5 text">Suppression de la sous-activité</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form class="text-center" th:action="@{/ptba/taches/suppression}" method="post">
-                            <input hidden name="id" th:value="${tache.id}"/>
-                            <div class="h5 text-danger fw-bold">Confirmation</div>
-                            <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                                <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
-                            </div>
-                            <div class="modal-footer">
-                                <div class='col-sm-12 d-flex justify-content-around'>
-                                    <button class='btn btn-add' type='submit'>Supprimer</button>
-                                    <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- add sub activity modal -->
-        <div class="modal fade" th:id="'addTache'+${activity.id}" aria-labelledby="editLabel" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Ajouter une sous-activité</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form th:action="@{/ptba/taches/ajout}" method="post">
-
-                            <div class="mb-3">
-                                <div class="form-floating mb-3">
-                                    <input type="text"  class="form-control" required name="tache" placeholder="Libellé de la sous-activité">
-                                    <label>Libellé de la sous-activité <span style="color: red;">*</span></label>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="row mb-2">
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input type="date"  class="form-control" required name="dateDebut" placeholder="Date de début">
-                                            <label>Date de début <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input type="date" class="form-control" required name="dateFin" placeholder="Date de fin">
-                                            <label>Date de fin <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="row mb-2">
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input pattern="^\d{1,11}([.]\d+)?$"  class="form-control" required name="budget" placeholder="Budget">
-                                            <label>Budget <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control" required name="responsable" placeholder="Responsable">
-                                            <label>Responsable <span style="color: red;">*</span></label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 d-flex justify-content-around modal-footer">
-                                <button type="submit" class="btn btn-add">Enregistrer</button>
-                                <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-edit">Modifier</button>
+                                <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                             </div>
                         </form>
                     </div>
@@ -410,7 +326,9 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-pencil"></i> Modifier du planning</h5>
+                        <h5 class="modal-title fw-bold fs-5">
+                            <i class="fas fa-edit me-2"></i> Modifier l'activité
+                        </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -442,13 +360,13 @@
                                                     th:selected="${activity.activite.code == activite.code}">
                                     </option>
                                 </select>
-                                <label>Activité <span style="color: red;">*</span></label>
+                                <label>Stratégie <span style="color: red;">*</span></label>
                             </div>
 
                             <div class="form-floating mb-3">
                                 <input type="hidden" readonly name="type" th:value="${activity.type}">
                                 <input type="text" class="form-control" required name="description" th:value="${activity.description}" placeholder="Description">
-                                <label>Description <span style="color: red;">*</span></label>
+                                <label>Description de l'activité <span style="color: red;">*</span></label>
                             </div>
 
                             <div class="mb-3">
@@ -487,8 +405,8 @@
                             </div>
 
                             <div class="col-sm-12 d-flex justify-content-around modal-footer">
-                                <button type="submit" class="btn btn-add">Enregistrer</button>
-                                <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-edit">Modifier</button>
+                                <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                             </div>
                     </form>
                     </div>
@@ -500,20 +418,24 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title fs-5"  id="deleteLabel" th:text="'Suppression du planning '+${activity.code}+' du PTBA'"></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <h5 class="modal-title fw-bold fs-5" id="deleteLabel">
+                        <i class="fas fa-trash me-2"></i> Supprimer l'activité
+                    </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
+
                     <div class="modal-body">
                         <form class="text-center" th:action="@{/ptba/suppression}" method="post">
                             <input hidden name="id" th:value="${activity.id}"/>
-                            <div class="h5 text-danger fw-bold">Confirmation</div>
-                            <div class="h6">Êtes-vous sûr de vouloir supprimer cet élément ?
-                                <br><span class="text-danger fw-bold">Attention !</span> Cette suppression est définitive et ne pourra pas être annulée.
+                            <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                            <div class="h6">
+                                <span class="fw-bold text-danger">Attention ! </span>
+                                La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
                             </div>
                             <div class="modal-footer">
                                 <div class='col-sm-12 d-flex justify-content-around'>
-                                    <button class='btn btn-add' type='submit'>Supprimer</button>
-                                    <button class='btn btn-delete' data-bs-dismiss="modal" type='button'>Annuler</button>
+                                    <button class='btn btn-delete' type='submit'>Supprimer</button>
+                                    <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
                                 </div>
                             </div>
                         </form>
@@ -522,12 +444,15 @@
             </div>
         </div>
     </span>
+
     <!-- add activity modal -->
     <div class="modal fade" id="addPTBAModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Ajouter une activité</h5>
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter une nouvelle activité
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -557,12 +482,12 @@
                                         th:value="${activite.code}" th:text="${activite.code+' : '+activite.libelle}">
                                 </option>
                             </select>
-                            <label>Activité <span style="color: red;">*</span></label>
+                            <label>Stratégie <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="description" th:field="*{description}" placeholder="Description">
-                            <label for="description">Description <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" required id="description" th:field="*{description}" placeholder="Description de l'activité">
+                            <label for="description">Description de l'activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
@@ -574,7 +499,7 @@
                                                     th:value="${type}" th:text="${type}">
                                             </option>
                                         </select>
-                                        <label>Type <span style="color: red;">*</span></label>
+                                        <label>Type d'activité<span style="color: red;">*</span></label>
                                     </div>
                                 </div>
 
@@ -613,7 +538,7 @@
 
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">
                             <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>
@@ -663,6 +588,20 @@
         });
     });
 </script>
+<script>
+    function filter(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const items = document.querySelectorAll('.ptba');
+      items.forEach(item => {
+          if (category === 'all' || item.dataset.category.toUpperCase() === category.toUpperCase()) {
+              item.style.display = 'block';
+          } else {
+              item.style.display = 'none';
+          }
+      });
+    }
+ </script>
 <script th:inline="javascript">
     $('#plan').on('change', function () {
         this.form.submit();

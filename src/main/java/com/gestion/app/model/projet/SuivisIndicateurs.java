@@ -1,5 +1,6 @@
 package com.gestion.app.model.projet;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -12,12 +13,11 @@ public class SuivisIndicateurs {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(unique = true, nullable = false)
-    private String code;
-    private double valeur;
-    private double taux;
+    @ManyToOne
+    @JsonBackReference
+    private Indicateurs indicateur;
     private int annee;
-    private String mois;
-    private LocalDate dateSuivi;
-    private String commentaire;
+    private int mois;
+    private int valeur;
+    private int taux;
 }

@@ -10,6 +10,7 @@ import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.planifications.PlanifMarchesConsultancesRepo;
+import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesConsultancesRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -29,6 +30,7 @@ public class MarchesConsultancesService {
     @Autowired private PlanifMarchesConsultancesRepo planningRepo;
     @Autowired private SuiviMarchesConsultancesRepo suiviRepo;
     @Autowired private MarchesRepo marchesRepo;
+    @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private SuiviPTBARepo suiviPTBARepo;
     @PersistenceContext private EntityManager entityManager;
 
@@ -53,7 +55,7 @@ public class MarchesConsultancesService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_planning(PlanifMarchesConsultances marcheConsultance) {
+    public void add_planning(PlanifMarchesConsultances marcheConsultance, boolean add) {
         Marches marche = marchesRepo.findByCode(marcheConsultance.getCodeMarche());
         if(marche == null)
             throw new RuntimeException("Aucun marché trouvé avec le code : " + marcheConsultance.getMarche());
@@ -67,15 +69,19 @@ public class MarchesConsultancesService {
             throw new RuntimeException("La réception du  rapport provisoire doit précéder celle du rapport définitif");
 
         marcheConsultance.setMarche(marche);
-        PlanifMarchesConsultances p = planningRepo.save(marcheConsultance);
-        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
+        marcheConsultance.setIndicateur(indicateursRepo.getReferenceById(marcheConsultance.getIdInd()));
 
-        List<SuiviMarchesConsultances> suiviList = new ArrayList<>();
-        suiviList.add(createSuivi(p, "Démarrage", marcheConsultance.getDpd()));
-        suiviList.add(createSuivi(p, "Note méthodologique", marcheConsultance.getDnm()));
-        suiviList.add(createSuivi(p, "Rapport provisoire", marcheConsultance.getDrp()));
-        suiviList.add(createSuivi(p, "Rapport définitif", marcheConsultance.getDrd()));
-        suiviRepo.saveAll(suiviList);
+        if(add) {
+            PlanifMarchesConsultances p = planningRepo.save(marcheConsultance);
+            List<SuiviMarchesConsultances> suiviList = new ArrayList<>();
+            suiviList.add(createSuivi(p, "Démarrage", marcheConsultance.getDpd()));
+            suiviList.add(createSuivi(p, "Note méthodologique", marcheConsultance.getDnm()));
+            suiviList.add(createSuivi(p, "Rapport provisoire", marcheConsultance.getDrp()));
+            suiviList.add(createSuivi(p, "Rapport définitif", marcheConsultance.getDrd()));
+            suiviRepo.saveAll(suiviList);
+        }else
+            planningRepo.save(marcheConsultance);
+        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
     }
 
@@ -85,31 +91,6 @@ public class MarchesConsultancesService {
         suivi.setEtape(etape);
         suivi.setStatut(StatutCalculator.calculerStatut(echeance));
         return suivi;
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_planning(Long id, String code, StatutPlanning statut, String codeMarche, LocalDate dpd, LocalDate dnm, LocalDate drp, LocalDate drd) {
-        Marches marche = marchesRepo.findByCode(codeMarche);
-        if(marche == null)
-            throw new RuntimeException("Aucun marché trouvé avec le code : " + codeMarche);
-        PlanifMarchesConsultances planning = new PlanifMarchesConsultances();
-        planning.setId(id);
-        planning.setCode(code);
-        planning.setMarche(marche);
-        planning.setDpd(dpd);
-        if(dpd.isAfter(dnm))
-            throw new RuntimeException("La date de démarrage doit précéder la réception du ROM");
-        planning.setDnm(dnm);
-        if(dnm.isAfter(drp))
-            throw new RuntimeException("La réception du ROM doit précéder celle du rapport provisoire");
-        planning.setDrp(drp);
-        if(drp.isAfter(drd))
-            throw new RuntimeException("La réception du rapport provisoire doit précéder celle du rapport définitif");
-        planning.setDrd(drd);
-        planning.setStatut(statut);
-        planningRepo.save(planning);
-        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
-        entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

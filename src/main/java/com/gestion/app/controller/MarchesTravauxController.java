@@ -5,10 +5,12 @@ import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.projet.CategoriesInd;
 import com.gestion.app.model.suivis.SuiviMarchesTravaux;
 import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesTravauxService;
+import com.gestion.app.service.projet.IndicateursService;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +20,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/marches/travaux")
@@ -29,6 +29,7 @@ public class MarchesTravauxController {
     @Autowired private MarchesTravauxService marchesTravauxService;
     @Autowired private MarchesService marchesService;
     @Autowired private TachesRepo tachesRepo;
+    @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
     public String planning_travaux(Model model){
@@ -42,6 +43,7 @@ public class MarchesTravauxController {
 
         model.addAttribute("statuts", statuts);
         model.addAttribute("marches", marches);
+        model.addAttribute("indicateurs", indicateursService.indicateurs(CategoriesInd.TRAVAUX));
         model.addAttribute("marcheTravaux", marcheTravaux);
         model.addAttribute("marchesTravaux", marchesTravaux);
         return "marches/travaux/planning";
@@ -50,7 +52,7 @@ public class MarchesTravauxController {
     @PostMapping("/planning/ajout")
     public String add_planning(PlanifMarchesTravaux planning, RedirectAttributes redirectAttributes){
         try{
-            marchesTravauxService.add_planning(planning);
+            marchesTravauxService.add_planning(planning, true);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -65,11 +67,9 @@ public class MarchesTravauxController {
     }
 
     @PostMapping("/planning/modif")
-    public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam String codeMarche
-            , @RequestParam(required = false) String village, @RequestParam String nature, @RequestParam StatutPlanning statut,
-                                  @RequestParam double quantite,  RedirectAttributes redirectAttributes){
+    public String update_planning(PlanifMarchesTravaux planning,  RedirectAttributes redirectAttributes){
         try{
-            marchesTravauxService.update_planning(id, code, statut, codeMarche, village, nature, quantite);
+            marchesTravauxService.add_planning(planning, false);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

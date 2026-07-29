@@ -4,11 +4,12 @@ package com.gestion.app.controller;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesFournitures;
-import com.gestion.app.model.planifications.PlanifMarchesFournitures;
 import com.gestion.app.model.planifications.StatutPlanning;
+import com.gestion.app.model.projet.CategoriesInd;
 import com.gestion.app.model.suivis.SuiviMarchesFournitures;
 import com.gestion.app.service.activites.MarchesService;
 import com.gestion.app.service.marches.MarchesFournituresService;
+import com.gestion.app.service.projet.IndicateursService;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ import java.util.List;
 public class MarchesFournituresController {
     @Autowired private MarchesFournituresService marchesFournituresService;
     @Autowired private MarchesService marchesService;
+    @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
     public String planning(Model model){
@@ -40,15 +42,16 @@ public class MarchesFournituresController {
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);
+        model.addAttribute("indicateurs", indicateursService.indicateurs(CategoriesInd.FOURNITURES));
         model.addAttribute("marches", marches);
         model.addAttribute("statuts", statuts);
         return "marches/fournitures/planning";
     }
 
     @PostMapping("/planning/ajout")
-    public String add_planing(@ModelAttribute PlanifMarchesFournitures marcheFourniture, RedirectAttributes redirectAttributes){
+    public String add_planing(PlanifMarchesFournitures marcheFourniture, RedirectAttributes redirectAttributes){
         try{
-            marchesFournituresService.add_planning(marcheFourniture);
+            marchesFournituresService.add_planning(marcheFourniture, true);
             redirectAttributes.addFlashAttribute("successMessage", "L’élément a été ajouté avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
@@ -63,11 +66,9 @@ public class MarchesFournituresController {
     }
 
     @PostMapping("/planning/modif")
-    public String update_planning(@RequestParam Long id, @RequestParam String code, @RequestParam LocalDate dateLivraison,
-                                  @RequestParam String nature, @RequestParam String lieuLivraison, @RequestParam double quantite,
-                                  @RequestParam StatutPlanning statut, @RequestParam String codeMarche, RedirectAttributes redirectAttributes){
+    public String update_planning(PlanifMarchesFournitures marcheFourniture, RedirectAttributes redirectAttributes){
         try{
-            marchesFournituresService.update_planning(id, code, statut, codeMarche, dateLivraison, lieuLivraison, quantite, nature);
+            marchesFournituresService.add_planning(marcheFourniture, false);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException | DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");

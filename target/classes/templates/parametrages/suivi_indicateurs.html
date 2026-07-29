@@ -1,7 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head}">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>SPS-PDZP</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
+    <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style2.css}">
 </head>
+
 <body class="d-flex flex-column min-vh-100">
 
 <header th:replace="~{fragments/layout :: header}"></header>
@@ -10,34 +26,20 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 🎯 Suivi des indicateurs de performance</h1>
+            <h1 class="h3 app-title"> 📌 Suivi des indicateurs opérationnels</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-download me-1"></i>
-                        Exporter
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i> Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
-                                <i class="fas fa-file-excel me-1"></i> Excel
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
-                                <i class="fas fa-file-word me-1"></i> Word
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
-                                <i class="fas fa-file-csv me-1"></i> CSV
-                            </a>
-                        </li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Répertoire des prestataires du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Répertoire des prestataires du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Répertoire des prestataires du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
-                <!-- Add new -->
-                <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a id="btnEdit" class="btn btn-add"> <i class="fas fa-edit"></i> Modifier</a>
             </div>
         </div>
 
@@ -69,73 +71,73 @@
             </div>
         </div>
 
-        <!-- Table -->
-        <div class="card dashboard-card">
-            <div class="card-body pt-5 pb-5">
-                <div class="table-responsive">
-                    <table id="multi-filter-select" class="table table-striped table-hover mb-0">
-                        <thead class="text-primary">
-                        <tr>
-                            <th>Code</th>
-                            <th>Indicateur</th>
-                            <th style="min-width: 120px;">Valeur obtenue</th>
-                            <th style="min-width: 120px;">Taux atteint</th>
-                            <th>Année</th>
-                            <th>Mois</th>
-                            <th style="min-width: 100px;">Date suivi</th>
-                            <th style="min-width: 200px;">Commentaire</th>
-                            <th>Action</th>
+        <div class="app-wrapper">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="display-toggle" id="displayToggle" role="group">
+                        <button class="toggle-btn active" data-mode="both">
+                            <i class="fas fa-layer-group me-1"></i>Tous
+                        </button>
+                        <button class="toggle-btn" data-mode="values">
+                            <i class="me-1"><sup>123</sup></i>Valeurs
+                        </button>
+                        <button class="toggle-btn" data-mode="rates">
+                            <sup><i class="fas fa-percent me-1"></i></sup>Taux
+                        </button>
+                    </div>
+                    <div class="year-nav d-flex align-items-center gap-2">
+                        <button class="btn-year-nav" id="prevYear"><i class="fas fa-chevron-left"></i></button>
+                        <span class="year-label" id="yearLabel">2026</span>
+                        <button class="btn-year-nav" id="nextYear"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="searchSecteur" class="mb-0">Rechercher:</label>
+                    <input
+                            type="text"
+                            id="searchSecteur"
+                            class="form-control w-auto"
+                            onkeyup="renderIndicateurs()">
+                </div>
+            </div>
+
+            <!-- Table container -->
+            <div class="table-outer">
+                <div class="table-scroll">
+                    <table class="tracker-table" id="tasksEnCours">
+                        <thead>
+                        <tr class="thead-month-row">
+                            <th class="col-indicator sticky-col-1">Indicateurs</th>
+                            <th class="col-objectif sticky-col-2">Objectifs</th>
+                            <th class="col-month" data-month="0">JAN</th>
+                            <th class="col-month" data-month="1">FEV</th>
+                            <th class="col-month" data-month="2">MAR</th>
+                            <th class="col-month" data-month="3">AVR</th>
+                            <th class="col-month" data-month="4">MAI</th>
+                            <th class="col-month" data-month="5">JUN</th>
+                            <th class="col-month" data-month="6">JUL</th>
+                            <th class="col-month" data-month="7">AOÛ</th>
+                            <th class="col-month" data-month="8">SEP</th>
+                            <th class="col-month" data-month="9">OCT</th>
+                            <th class="col-month" data-month="10">NOV</th>
+                            <th class="col-month" data-month="11">DEC</th>
                         </tr>
                         </thead>
-                        <tfoot class="text-primary">
-                        <tr>
-                            <th>Code</th>
-                            <th>Indicateur</th>
-                            <th style="min-width: 120px;">Valeur obtenue</th>
-                            <th style="min-width: 120px;">Taux atteint</th>
-                            <th>Année</th>
-                            <th>Mois</th>
-                            <th style="min-width: 100px;">Date suivi</th>
-                            <th style="min-width: 200px;">Commentaire</th>
-                        </tr>
-                        </tfoot>
-                        <tbody>
-                        <tr class="text-dark" th:each="suiviIndicateur : ${suivisIndicateurs}">
-                            <td class="flex-grow-1" th:text="${suiviIndicateur.code}"></td>
-                            <td class="flex-grow-1" th:text="${suiviIndicateur.indicateur.code}"></td>
-                            <td class="flex-grow-1" th:text="${suiviIndicateur.valeur}"></td>
-                            <td>
-                                <!-- th:classappend="${suiviIndicateur.getBadge()}" -->
-                                <span class="flex-grow-1"  th:text="${suiviIndicateur.taux}"></span>
-                            </td>
-                            <td class="flex-grow-1" th:text="${suiviIndicateur.annee}"></td>
-                            <td class="flex-grow-1" th:text="${suiviIndicateur.mois}"></td>
-                            <td class="flex-grow-1" th:text="${#temporals.format(suiviIndicateur.dateSuivi, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suiviIndicateur.commentaire}"></td>
-                            <td class="align-middle text-center">
-                                <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suiviIndicateur.id}">
-                                        <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
-                                    </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suiviIndicateur.id}">
-                                        <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
-                                    </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${suiviIndicateur.id}">
-                                        <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(suivisIndicateurs)}">
-                            <td colspan="9" class="text-center">Aucun suivi disponible</td>
-                        </tr>
+                        <tbody id="tableBody">
+                        <!-- Rows generated by JS -->
                         </tbody>
                     </table>
                 </div>
             </div>
+            <!-- Legend -->
+            <div class="legend-bar">
+
+            </div>
+
         </div>
     </div>
-    <!-- info Modal -->
+    <!-- info Modal
     <div class="modal fade" th:each="suiviIndicateur : ${suivisIndicateurs}" th:id="'info'+${suiviIndicateur.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
@@ -161,7 +163,7 @@
                         <tr>
                             <td class="fw-bold col-md-4">Taux atteint</td>
                             <td>
-                                <!-- th:classappend="${suiviIndicateur.getBadge()}" -->
+
                                 <span class=""  th:text="${suiviIndicateur.taux}"></span>
                             </td>
                         </tr>
@@ -190,7 +192,7 @@
             </div>
         </div>
     </div>
-    <!-- update Modal -->
+     update Modal
     <div class="modal fade" th:each="suiviIndicateur : ${suivisIndicateurs}" th:id="'update'+${suiviIndicateur.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
@@ -243,7 +245,7 @@
             </div>
         </div>
     </div>
-    <!-- delete modal -->
+     delete modal
     <div class="modal fade" th:each="suiviIndicateur : ${suivisIndicateurs}" th:id="'delete'+${suiviIndicateur.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -271,7 +273,7 @@
             </div>
         </div>
     </div>
-    <!-- add Modal -->
+     add Modal
     <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -309,6 +311,7 @@
             </div>
         </div>
     </div>
+    -->
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
@@ -339,18 +342,6 @@
   }
 /*]]>*/
 </script>
-<script th:src="@{/js/datatables.js}"></script>
-<script>
-    var tagSelector = new MultiSelectTag('indicateurs', {
-        placeholder: 'Sélectionnez les indicateurs liés :'
-    });
-
-    const selectTags = document.querySelectorAll("select[id^='select_']");
-    selectTags.forEach(select => {
-        new MultiSelectTag(select.id, {
-            placeholder: 'Sélectionnez les indicateurs liés :'
-        });
-    });
-</script>
+<script th:src="@{/js/suivi-ind.js}"></script>
 </body>
 </html>

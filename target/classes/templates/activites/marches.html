@@ -10,30 +10,18 @@
     <div class="container py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3"> 🤝 Liste des marchés du projet</h1>
+            <h1 class="h3 app-title"> 🤝 Liste des contrats de marchés</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
                     <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>
-                        Exporter
+                        Export
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="exportDropdown">
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="xlsx">
-                                <i class="fas fa-file-excel me-1"></i> Excel
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="docx">
-                                <i class="fas fa-file-word me-1"></i> Word
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item btn-export" href="#" data-url="/export/marches-travaux" data-format="csv">
-                                <i class="fas fa-file-csv me-1"></i> CSV
-                            </a>
-                        </li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Liste des marchés du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Liste des marchés du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Liste des marchés du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
             </div>
@@ -72,11 +60,11 @@
             <div class="card-body pt-5 pb-5">
                 <div class="table-responsive">
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
-                        <thead class="text-primary">
+                        <thead class="thead-month-row">
                         <tr>
                             <th style="min-width: 120px;">Numéro BAD</th>
                             <th style="min-width: 130px;">Numéro contrat</th>
-                            <th>Activité</th>
+                            <th>Stratégie</th>
                             <th style="min-width: 200px;">Désignation</th>
                             <th style="min-width: 100px;">Type</th>
                             <th style="min-width: 120px;">Commune</th>
@@ -87,14 +75,14 @@
                             <th style="min-width: 120px;">Date de clôture</th>
                             <th style="min-width: 150px;">Commentaire</th>
                             <th style="min-width: 120px;">Statut</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th style="min-width: 120px;">Numéro BAD</th>
                             <th style="min-width: 130px;">Numéro contrat</th>
-                            <th>Activité</th>
+                            <th>Stratégie</th>
                             <th style="min-width: 200px;">Désignation</th>
                             <th style="min-width: 100px;">Type</th>
                             <th style="min-width: 120px;">Commune</th>
@@ -149,8 +137,10 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="infoLabel">Detail sur le marché</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="infoLabel">
+                        <i class="fas fa-info-circle me-2"></i> Détails sur le marché
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <h4 class="fw-bold" th:text="'Marché : '+ ${marche.code}"></h4>
@@ -164,7 +154,7 @@
                             <td th:text="${marche.code}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Activité</td>
+                            <td class="fw-bold col-md-4">Stratégie</td>
                             <td th:text="${marche.tache.ptba.activite.code+' : '+marche.tache.ptba.activite.libelle}"></td>
                         </tr>
                         <tr>
@@ -178,7 +168,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Zone d'intervention</td>
+                            <td class="fw-bold col-md-4">Commune</td>
                             <td th:text="${marche.zone != null ? marche.zone.commune : ''}"></td>
                         </tr>
                         <tr>
@@ -191,7 +181,7 @@
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Délai d'exécution (jours)</td>
-                            <td th:text="${marche.delaisExecution +' Jours'}"></td>
+                            <td th:text="${marche.delaisExecution +' jours'}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Date d'ordre de service</td>
@@ -224,8 +214,10 @@
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Modification du marché '+${marche.code}"></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold fs-5" id="updateLabel">
+                        <i class="fas fa-edit me-2"></i> Modifier le marché
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form th:action="@{/activites/marches/modif}" method="post">
@@ -333,8 +325,8 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
                 </div>

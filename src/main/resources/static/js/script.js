@@ -13,10 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Dashboard charts
     initDashboardCharts();
-    
-    // Import/Export functionality
-    initExportImportButtons();
-    
+
     // Confirmation modals
     initConfirmationModals();
 });
@@ -153,33 +150,6 @@ function initDecaissementsChart() {
             }
         }
     });
-}
-
-// Initialize export/import buttons
-function initExportImportButtons() {
-    // Export buttons
-    const exportButtons = document.querySelectorAll('.btn-export');
-    exportButtons.forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            const format = this.dataset.format;
-            const url = this.dataset.url;
-            
-            // Redirect to export URL
-            window.location.href = url + '?format=' + format;
-        });
-    });
-    
-    // Import form submission
-    const importForm = document.getElementById('importForm');
-    if (importForm) {
-        importForm.addEventListener('submit', function(e) {
-            const fileInput = document.getElementById('importFile');
-            if (!fileInput.files.length) {
-                e.preventDefault();
-                alert('Veuillez sélectionner un fichier à importer.');
-            }
-        });
-    }
 }
 
 // Initialize confirmation modals

@@ -1,6 +1,6 @@
+/*
 $(document).ready(function() {generateTable();});
-
-const moisLabels = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const moisLabels = ["JAN","FEV","MAR","AVR","MAI","JUN","JUL","AOÛ","SEP","OCT","NOV","DEC"];
 
     function generateTable() {
       const select = document.getElementById('annees');
@@ -25,7 +25,7 @@ const moisLabels = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","
       row1 += '</tr>';
 
       let row2 = '<tr>';
-      years.forEach(() => moisLabels.forEach(m => row2 += `<th style="min-width: 100px;" >${m}</th>`));
+      years.forEach(() => moisLabels.forEach(m => row2 += `<th style="min-width: 80px;" >${m}</th>`));
       row2 += '</tr>';
 
       head.innerHTML = row1 + row2;
@@ -116,3 +116,188 @@ const moisLabels = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","
             });
         }
   }
+  */
+
+let suivisTravaux = [];
+let currentYear = new Date().getFullYear();
+
+function loadSuiviTravaux(){
+
+    $.ajax({
+
+        url : "/marches/travaux/suivi",
+
+        type : "GET",
+
+        dataType : "json",
+
+        success:function(response){
+
+            suivisTravaux = response;
+
+            $("#yearLabel").text(currentYear);
+
+            renderTable();
+
+        },
+
+        error:function(xhr){
+
+            console.error(xhr);
+
+        }
+
+    });
+
+}
+
+function renderTable(data = suivisTravaux){
+
+    const $body = $("#tableBody");
+
+    $body.empty();
+
+    const today = new Date();
+
+    const currentMonth = today.getMonth()+1;
+
+    data.forEach(p=>{
+
+        let row = `
+            <tr>
+
+                <td class="sticky-col-3">${p.codePlanning}</td>
+
+                <td class="sticky-col-4">${p.region}</td>
+
+                <td class="sticky-col-5">${p.commune}</td>
+
+                <td class="sticky-col-6">${p.village}</td>
+
+                <td class="sticky-col-7">${p.typeInfrastructure}</td>
+        `;
+
+        const os = new Date(p.os);
+
+        const osYear = os.getFullYear();
+
+        const osMonth = os.getMonth()+1;
+
+        for(let month=1;month<=12;month++){
+
+            const niveau = p.niveauxExecs.find(n=>
+
+                n.annee===currentYear &&
+                n.mois===month
+
+            );
+
+            const taux = niveau ? niveau.taux : 0;
+
+            const editable =
+
+                (
+                    currentYear > osYear ||
+
+                    (currentYear===osYear && month>=osMonth)
+
+                )
+
+                &&
+
+                (
+
+                    currentYear < today.getFullYear()
+
+                    ||
+
+                    (
+
+                        currentYear===today.getFullYear()
+
+                        &&
+
+                        month<=currentMonth
+
+                    )
+
+                );
+
+            row += `
+
+                <td
+
+                    class="${editable?'editable':''}"
+
+                    ${editable?'contenteditable="true"':''}
+
+                    data-id="${niveau?niveau.id:''}"
+
+                    data-suivi="${p.id}"
+
+                    data-annee="${currentYear}"
+
+                    data-mois="${month}"
+
+                    data-old="${taux}"
+
+                >
+
+                    ${taux} %
+
+                </td>
+
+            `;
+
+        }
+
+        row += "</tr>";
+
+        $body.append(row);
+
+    });
+
+}
+
+$('#prevYear').on('click',function(){
+
+    currentYear--;
+
+    $('#yearLabel').text(currentYear);
+
+    renderTable();
+
+});
+
+$('#nextYear').on('click',function(){
+
+    currentYear++;
+
+    $('#yearLabel').text(currentYear);
+
+    renderTable();
+
+});
+
+$(function(){
+
+    loadSuiviTravaux();
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

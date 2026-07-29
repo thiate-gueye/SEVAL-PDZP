@@ -39,8 +39,9 @@
                 <div class="auth-logo">
                     <i class="fas fa-user-gear"></i>
                 </div>
-                
-                <h2 class="text-center mb-4">Mise à jour du profil</h2>
+                <h2 class="text-center mb-4 fw-bold fs-5" id="updateLabel">
+                    <i class="fas fa-edit me-2"></i> Modifier le profil
+                </h2>
 
                 <form th:action="@{/users/update_profile}" method="post">
                     <div class="form-floating mb-3">
@@ -74,8 +75,8 @@
                     </div>
 
                     <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                        <button type="submit" class="btn btn-add">Enregistrer</button>
-                        <button type="button" class="btn btn-delete" onclick="goBack()">Annuler</button>
+                        <button type="submit" class="btn btn-edit">Modifier</button>
+                        <button type="button" class="btn btn-cancel" onclick="goBack()">Annuler</button>
                     </div>
                 </form>
             </div>

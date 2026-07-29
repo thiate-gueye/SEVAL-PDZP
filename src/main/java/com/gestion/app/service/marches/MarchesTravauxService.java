@@ -12,6 +12,7 @@ import com.gestion.app.model.suivis.SuiviMarchesTravaux;
 import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.planifications.PlanifMarchesTravauxRepo;
+import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.suivis.NiveauxExecRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesTravauxRepo;
 import jakarta.persistence.EntityManager;
@@ -36,6 +37,7 @@ public class MarchesTravauxService {
     @Autowired private PlanifMarchesTravauxRepo planningRepo;
     @Autowired private SuiviMarchesTravauxRepo suiviRepo;
     @Autowired private MarchesRepo marchesRepo;
+    @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private NiveauxExecRepo niveauxExecRepo;
     @Autowired private SuiviPTBARepo suiviPTBARepo;
     @PersistenceContext private EntityManager entityManager;
@@ -44,6 +46,10 @@ public class MarchesTravauxService {
         return planningRepo.findAll(
                 Sort.by(Sort.Direction.DESC, "id")
         );
+    }
+
+    public List<PlanifMarchesTravaux> associationsTravaux(){
+        return planningRepo.findAssociationsTravaux();
     }
 
     private StatutMarches getStatutMarche(Long id){
@@ -71,7 +77,7 @@ public class MarchesTravauxService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_planning(PlanifMarchesTravaux planning) {
+    public void add_planning(PlanifMarchesTravaux planning, boolean add) {
         Marches marche = marchesRepo.findByCode(planning.getCodeMarche());
         if(marche == null)
             throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + planning.getCodeMarche());
@@ -82,29 +88,13 @@ public class MarchesTravauxService {
         planning.setMarche(marche);
         planning.setNature(planning.getNature().toUpperCase());
         planning.setVillage(planning.getVillage().toUpperCase());
+        planning.setIndicateur(indicateursRepo.getReferenceById(planning.getIdInd()));
+        if(!add){
+           planning.setAssociation(planningRepo.findAssociationByPlanningId(planning.getId()));
+        }
         planningRepo.save(planning);
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
 
-        entityManager.flush();
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void update_planning(Long id, String code, StatutPlanning statut, String codeMarche, String village, String nature, double quantite) {
-        Marches marche = marchesRepo.findByCode(codeMarche);
-        if(marche == null)
-            throw new EntityNotFoundException("Aucun marché trouvé avec le code : " + codeMarche);
-        if(marche.getZone() == null)
-            throw new EntityNotFoundException("Commune porteuse du marché requise");
-        PlanifMarchesTravaux planning = new PlanifMarchesTravaux();
-        planning.setMarche(marche);
-        planning.setId(id);
-        planning.setCode(code);
-        planning.setNature(nature.toUpperCase());
-        planning.setVillage(village.toUpperCase());
-        planning.setStatut(statut);
-        planning.setQuantite(quantite);
-        planningRepo.save(planning);
-        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
     }
 
