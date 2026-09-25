@@ -61,11 +61,7 @@ public class FormationsService {
         formation.setIndParticipant(indicateursRepo.getReferenceById(formation.getParticipant()));
         formation.setIndFemme(indicateursRepo.getReferenceById(formation.getFemme()));
         formation.setIndJeune(indicateursRepo.getReferenceById(formation.getJeune()));
-        PlanifFormations pf = planifRepo.save(formation);
-
-        SuiviFormations suivi = new SuiviFormations();
-        suivi.setPlanning(pf);
-        suiviRepo.save(suivi);
+        planifRepo.save(formation);
         entityManager.flush();
     }
 
@@ -91,15 +87,20 @@ public class FormationsService {
         formation.setIndParticipant(indicateursRepo.getReferenceById(formation.getParticipant()));
         formation.setIndFemme(indicateursRepo.getReferenceById(formation.getFemme()));
         formation.setIndJeune(indicateursRepo.getReferenceById(formation.getJeune()));
-        planifRepo.save(formation);
+        if(formation.getStatut().equals(StatutPlanning.EN_COURS)){
+            SuiviFormations suivi = new SuiviFormations();
+            PlanifFormations  plan = planifRepo.save(formation);
+            suivi.setPlanning(plan);
+            suiviRepo.save(suivi);
+        }else
+            planifRepo.save(formation);
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_formation(Long id) {
-        PlanifFormations planning = planifRepo.getReferenceById(id);
-        suiviRepo.delete(suiviRepo.findByPlanning(planning));
-        planifRepo.delete(planning);
+        suiviRepo.deleteAll(suiviRepo.findAllByPlanningId(id));
+        planifRepo.deleteById(id);
         entityManager.flush();
     }
 
@@ -133,15 +134,15 @@ public class FormationsService {
         suivi.setCommentaire(commentaire);
         suivi.setTaux(100);
         suiviRepo.save(suivi);
-        planifRepo.changeStatutPlanning(StatutPlanning.ACHEVEE, suivi.getPlanning().getId());
+        planifRepo.changeStatutPlanning(StatutPlanning.TERMINEE, suivi.getPlanning().getId());
         List<StatutPlanning> allStatuts = planifRepo.getAllStatutPlanning(suivi.getPlanning().getTache().getId());
         if (allStatuts.isEmpty())
             suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
         else if(allStatuts.contains(StatutPlanning.PLANIFIE))
             suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
-        else if(allStatuts.contains(StatutPlanning.EN_EXECUTION))
+        else if(allStatuts.contains(StatutPlanning.EN_COURS))
             suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
-        else if(allStatuts.contains(StatutPlanning.ACHEVEE))
+        else if(allStatuts.contains(StatutPlanning.TERMINEE))
             suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateFormation, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getTache().getId()));
         entityManager.flush();
     }

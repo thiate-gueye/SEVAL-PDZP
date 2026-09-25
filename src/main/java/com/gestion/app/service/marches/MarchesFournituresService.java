@@ -50,13 +50,13 @@ public class MarchesFournituresService {
         if (status.isEmpty())
             return StatutMarches.NON_DU;
         if(status.contains(StatutPlanning.PLANIFIE) &&
-                (status.contains(StatutPlanning.EN_EXECUTION) || status.contains(StatutPlanning.ACHEVEE)))
+                (status.contains(StatutPlanning.EN_COURS) || status.contains(StatutPlanning.TERMINEE)))
             return StatutMarches.EN_EXECUTION;
-        else if(status.contains(StatutPlanning.EN_EXECUTION))
+        else if(status.contains(StatutPlanning.EN_COURS))
             return StatutMarches.EN_EXECUTION;
         else if(status.contains(StatutPlanning.PLANIFIE))
             return StatutMarches.PLANIFIE;
-        else if (status.contains(StatutPlanning.ACHEVEE))
+        else if (status.contains(StatutPlanning.TERMINEE))
             return StatutMarches.ACHEVE;
         else
             return StatutMarches.NON_DU;
@@ -77,13 +77,18 @@ public class MarchesFournituresService {
         planning.setIndicateur(indicateursRepo.getReferenceById(planning.getIdInd()));
 
         if(add){
-            PlanifMarchesFournitures p = planningRepo.save(planning);
-            SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
-            suivi.setPlanning(p);
-            suiviRepo.save(suivi);
+            planningRepo.save(planning);
         }else{
             planning.setAssociation(planningRepo.findAssociationByPlanningId(planning.getId()));
-            planningRepo.save(planning);
+            PlanifMarchesFournitures pmf = planningRepo.save(planning);
+            if(planning.getStatut().equals(StatutPlanning.EN_COURS)) {
+                if(marche.getMontant() <= 0 || marche.getPrestataire() == null|| marche.getDelaisExecution() <=0||
+                        marche.getOrdreService() == null)
+                    throw new EntityNotFoundException("Veuillez compléter les informations obligatoires du marché");
+                SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
+                suivi.setPlanning(pmf);
+                suiviRepo.save(suivi);
+            }
         }
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
@@ -92,7 +97,7 @@ public class MarchesFournituresService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_planning(Long id) {
         PlanifMarchesFournitures planning = planningRepo.getReferenceById(id);
-        suiviRepo.delete(suiviRepo.findByPlanning(planning));
+        suiviRepo.deleteAll(suiviRepo.findAllByPlanningId(id));
         planningRepo.deleteById(id);
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
@@ -112,14 +117,6 @@ public class MarchesFournituresService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void update_suivi(Long id, String lieuReception, LocalDate dateReception, String commentaire) {
         SuiviMarchesFournitures suivi = suiviRepo.getReferenceById(id);
-        if(suivi.getPlanning().getMarche().getMontant() <= 0)
-            throw new EntityNotFoundException("Le montant du marché requise");
-        if(suivi.getPlanning().getMarche().getPrestataire() == null)
-            throw new EntityNotFoundException("L'attributaire du marché requise");
-        if(suivi.getPlanning().getMarche().getDelaisExecution() <=0)
-            throw new EntityNotFoundException("Le délai d'exécution du marché requise");
-        if(suivi.getPlanning().getMarche().getOrdreService() == null)
-            throw new EntityNotFoundException("La date d'ordre de service du marché requise");
         if(dateReception.isAfter(LocalDate.now()))
             throw new EntityNotFoundException("La date de réception des matériels doit précéder la date du jour");
         if(dateReception.isBefore(suivi.getPlanning().getMarche().getOrdreService()))
@@ -129,7 +126,7 @@ public class MarchesFournituresService {
         suivi.setCommentaire(commentaire);
         suivi.setLieuReception(lieuReception);
         suivi.setTauxExecution(100);
-        suivi.getPlanning().setStatut(StatutPlanning.ACHEVEE);
+        suivi.getPlanning().setStatut(StatutPlanning.TERMINEE);
         suiviRepo.save(suivi);
         planningRepo.save(suivi.getPlanning());
         StatutMarches sm = getStatutMarche(suivi.getPlanning().getMarche().getId());

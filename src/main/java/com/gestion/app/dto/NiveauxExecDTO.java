@@ -2,8 +2,10 @@ package com.gestion.app.dto;
 
 import com.gestion.app.model.suivis.NiveauxExec;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class NiveauxExecDTO {
     private Long id;
     private int annee;

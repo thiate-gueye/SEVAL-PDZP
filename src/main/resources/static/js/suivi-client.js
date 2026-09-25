@@ -122,167 +122,78 @@ let suivisTravaux = [];
 let currentYear = new Date().getFullYear();
 
 function loadSuiviTravaux(){
-
     $.ajax({
-
         url : "/marches/travaux/suivi",
-
         type : "GET",
-
         dataType : "json",
-
         success:function(response){
-
             suivisTravaux = response;
-
             $("#yearLabel").text(currentYear);
-
             renderTable();
-
         },
-
         error:function(xhr){
-
             console.error(xhr);
-
         }
-
     });
-
 }
 
 function renderTable(data = suivisTravaux){
-
     const $body = $("#tableBody");
-
     $body.empty();
-
     const today = new Date();
-
     const currentMonth = today.getMonth()+1;
-
     data.forEach(p=>{
-
         let row = `
             <tr>
-
-                <td class="sticky-col-3">${p.codePlanning}</td>
-
-                <td class="sticky-col-4">${p.region}</td>
-
-                <td class="sticky-col-5">${p.commune}</td>
-
-                <td class="sticky-col-6">${p.village}</td>
-
-                <td class="sticky-col-7">${p.typeInfrastructure}</td>
+                <td class="p-3 cell-value sticky-col-3">${p.codePlanning}</td>
+                <td class="p-3 cell-value sticky-col-4">${p.region}</td>
+                <td class="p-3 cell-value sticky-col-5">${p.commune}</td>
+                <td class="p-3 cell-value sticky-col-6">${p.village}</td>
+                <td class="p-3 cell-value sticky-col-7">${p.typeInfrastructure}</td>
         `;
 
         const os = new Date(p.os);
-
         const osYear = os.getFullYear();
-
         const osMonth = os.getMonth()+1;
-
         for(let month=1;month<=12;month++){
-
             const niveau = p.niveauxExecs.find(n=>
-
                 n.annee===currentYear &&
                 n.mois===month
-
             );
-
             const taux = niveau ? niveau.taux : 0;
-
-            const editable =
-
-                (
-                    currentYear > osYear ||
-
-                    (currentYear===osYear && month>=osMonth)
-
-                )
-
-                &&
-
-                (
-
-                    currentYear < today.getFullYear()
-
-                    ||
-
-                    (
-
-                        currentYear===today.getFullYear()
-
-                        &&
-
-                        month<=currentMonth
-
-                    )
-
-                );
+            const editable = (currentYear > osYear ||(currentYear===osYear && month>=osMonth)) &&
+            (currentYear < today.getFullYear() || (currentYear===today.getFullYear() && month<=currentMonth));
 
             row += `
-
-                <td
-
-                    class="${editable?'editable':''}"
-
-                    ${editable?'contenteditable="true"':''}
-
-                    data-id="${niveau?niveau.id:''}"
-
-                    data-suivi="${p.id}"
-
-                    data-annee="${currentYear}"
-
-                    data-mois="${month}"
-
-                    data-old="${taux}"
-
-                >
-
+                <td class="cell-value ${editable?'editable':''}" ${editable?'contenteditable="true"':''} data-id="${niveau?niveau.id:''}"
+                        data-suivi="${p.id}" data-annee="${currentYear}" data-mois="${month}" data-old="${taux}">
                     ${taux} %
-
                 </td>
-
             `;
-
         }
-
         row += "</tr>";
-
         $body.append(row);
-
     });
-
 }
 
-$('#prevYear').on('click',function(){
-
-    currentYear--;
-
-    $('#yearLabel').text(currentYear);
-
-    renderTable();
-
+$('#prevYear').on('click', function () {
+    if(currentYear > 2026){
+        currentYear--;
+        $('#yearLabel').text(currentYear);
+        renderTable();
+    }
 });
 
-$('#nextYear').on('click',function(){
-
-    currentYear++;
-
-    $('#yearLabel').text(currentYear);
-
-    renderTable();
-
+$('#nextYear').on('click', function () {
+    if(currentYear < 2030){
+        currentYear++;
+        $('#yearLabel').text(currentYear);
+        renderTable();
+    }
 });
 
 $(function(){
-
     loadSuiviTravaux();
-
 });
 
 

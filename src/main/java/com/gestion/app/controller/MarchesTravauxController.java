@@ -1,6 +1,7 @@
 package com.gestion.app.controller;
 
 import com.gestion.app.dto.SuiviMarchesTravauxDTO;
+import com.gestion.app.dto.SuiviTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.TypeMarches;
 import com.gestion.app.model.planifications.PlanifMarchesTravaux;
@@ -15,6 +16,8 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/marches/travaux")
@@ -37,9 +41,8 @@ public class MarchesTravauxController {
         List<Marches> marches = marchesService.marchesByType(TypeMarches.TRAVAUX);
         List<PlanifMarchesTravaux> marchesTravaux = marchesTravauxService.planifMarchesTravaux();
         List<StatutPlanning> statuts = new ArrayList<>();
-        statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
-        statuts.add(StatutPlanning.EN_EXECUTION);
+        statuts.add(StatutPlanning.EN_COURS);
 
         model.addAttribute("statuts", statuts);
         model.addAttribute("marches", marches);
@@ -47,6 +50,11 @@ public class MarchesTravauxController {
         model.addAttribute("marcheTravaux", marcheTravaux);
         model.addAttribute("marchesTravaux", marchesTravaux);
         return "marches/travaux/planning";
+    }
+
+    @GetMapping("/api/suivi-travaux")
+    public ResponseEntity<List<SuiviTravauxDTO>> getSuiviTravaux() {
+        return ResponseEntity.ok(marchesTravauxService.getSuiviTravaux());
     }
 
     @PostMapping("/planning/ajout")
@@ -61,6 +69,7 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
+            System.out.println(e.getMessage());
         }
 
         return "redirect:/marches/travaux/planning";
@@ -77,6 +86,7 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+            System.out.println(e.getMessage());
         }
 
         return "redirect:/marches/travaux/planning";
@@ -89,6 +99,7 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
+            System.out.println(e.getMessage());
         }
 
         return "redirect:/marches/travaux/planning";
@@ -120,7 +131,24 @@ public class MarchesTravauxController {
         return "marches/travaux/execution";
     }
 
-    @PostMapping("/execution/ajout")
+    @PostMapping("/api/execution/ajout")
+    @ResponseBody
+    public ResponseEntity<?> add_suivi_api(@RequestParam("id") Long id) {
+        try {
+            marchesTravauxService.add_suivi(id);
+            return ResponseEntity.ok().body(Map.of("success", true,"message", "Le suivi a été ajouté avec succès."));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("success", false,"message", e.getMessage()));
+        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false,"message", "Ce planning fait déjà l'objet d'un suivi mensuel."));
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    Map.of("success", false,"message", "Impossible d'ajouter l’élément."));
+        }
+    }
+
+    /*@PostMapping("/execution/ajout")
     public String add_suvi(SuiviMarchesTravaux suivi, RedirectAttributes redirectAttributes){
         try{
             marchesTravauxService.add_suivi(suivi);
@@ -134,7 +162,7 @@ public class MarchesTravauxController {
         }
 
         return "redirect:/marches/travaux/execution";
-    }
+    }*/
 
     @PostMapping("/execution/modif")
     public String update_suivi(@RequestParam Long id, @RequestParam String code,  @RequestParam String codePlanning,
@@ -148,6 +176,7 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+            System.out.println(e.getMessage());
         }
 
         return "redirect:/marches/travaux/execution";

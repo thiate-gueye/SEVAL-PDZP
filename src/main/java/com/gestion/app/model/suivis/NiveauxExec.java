@@ -15,6 +15,6 @@ public class NiveauxExec {
     private int annee= LocalDate.now().getYear();
     private int mois = LocalDate.now().getMonthValue();
     private double taux = 0.0;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private SuiviMarchesTravaux suivi;
 }

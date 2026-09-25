@@ -13,6 +13,7 @@ import com.gestion.app.repository.planifications.PlanifMarchesConsultancesRepo;
 import com.gestion.app.repository.projet.IndicateursRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesConsultancesRepo;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -46,41 +47,47 @@ public class MarchesConsultancesService {
             return StatutMarches.NON_DU;
         if(status.contains(StatutPlanning.PLANIFIE))
             return StatutMarches.PLANIFIE;
-        else if(status.contains(StatutPlanning.EN_EXECUTION))
+        else if(status.contains(StatutPlanning.EN_COURS))
             return StatutMarches.EN_EXECUTION;
-        else if (status.contains(StatutPlanning.ACHEVEE))
+        else if (status.contains(StatutPlanning.TERMINEE))
             return StatutMarches.ACHEVE;
         else
             return StatutMarches.NON_DU;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_planning(PlanifMarchesConsultances marcheConsultance, boolean add) {
-        Marches marche = marchesRepo.findByCode(marcheConsultance.getCodeMarche());
+    public void add_planning(PlanifMarchesConsultances planning, boolean add) {
+        Marches marche = marchesRepo.findByCode(planning.getCodeMarche());
         if(marche == null)
-            throw new RuntimeException("Aucun marché trouvé avec le code : " + marcheConsultance.getMarche());
+            throw new RuntimeException("Aucun marché trouvé avec le code : " + planning.getMarche());
         if(marche.getTache().getResponsable() == null || marche.getTache().getResponsable().equals(""))
             throw new RuntimeException("Responsable de cette sous-activité requis au niveau du PTBA");
-        if(marcheConsultance.getDnm() != null && marcheConsultance.getDpd().isAfter(marcheConsultance.getDnm()))
+        if(planning.getDnm() != null && planning.getDpd().isAfter(planning.getDnm()))
             throw new RuntimeException("La date de démarrage doit précéder la réception du ROM");
-        if(marcheConsultance.getDrp() != null && marcheConsultance.getDnm() != null && marcheConsultance.getDnm().isAfter(marcheConsultance.getDrp()))
+        if(planning.getDrp() != null && planning.getDnm() != null && planning.getDnm().isAfter(planning.getDrp()))
             throw new RuntimeException("La réception du ROM doit précéder celle du rapport provisoire");
-        if(marcheConsultance.getDrp() != null && marcheConsultance.getDrd() != null && marcheConsultance.getDrp().isAfter(marcheConsultance.getDrd()))
+        if(planning.getDrp() != null && planning.getDrd() != null && planning.getDrp().isAfter(planning.getDrd()))
             throw new RuntimeException("La réception du  rapport provisoire doit précéder celle du rapport définitif");
 
-        marcheConsultance.setMarche(marche);
-        marcheConsultance.setIndicateur(indicateursRepo.getReferenceById(marcheConsultance.getIdInd()));
+        planning.setMarche(marche);
+        planning.setIndicateur(indicateursRepo.getReferenceById(planning.getIdInd()));
 
         if(add) {
-            PlanifMarchesConsultances p = planningRepo.save(marcheConsultance);
-            List<SuiviMarchesConsultances> suiviList = new ArrayList<>();
-            suiviList.add(createSuivi(p, "Démarrage", marcheConsultance.getDpd()));
-            suiviList.add(createSuivi(p, "Note méthodologique", marcheConsultance.getDnm()));
-            suiviList.add(createSuivi(p, "Rapport provisoire", marcheConsultance.getDrp()));
-            suiviList.add(createSuivi(p, "Rapport définitif", marcheConsultance.getDrd()));
-            suiviRepo.saveAll(suiviList);
-        }else
-            planningRepo.save(marcheConsultance);
+            planningRepo.save(planning);
+        }else{
+            if(planning.getStatut().equals(StatutPlanning.EN_COURS)){
+                if(marche.getMontant() <= 0 || marche.getPrestataire() == null|| marche.getDelaisExecution() <=0||
+                        marche.getOrdreService() == null)
+                    throw new EntityNotFoundException("Veuillez compléter les informations obligatoires du marché");
+                PlanifMarchesConsultances p = planningRepo.save(planning);
+                List<SuiviMarchesConsultances> suiviList = new ArrayList<>();
+                suiviList.add(createSuivi(p, "Démarrage", planning.getDpd()));
+                suiviList.add(createSuivi(p, "Note méthodologique", planning.getDnm()));
+                suiviList.add(createSuivi(p, "Rapport provisoire", planning.getDrp()));
+                suiviList.add(createSuivi(p, "Rapport définitif", planning.getDrd()));
+                suiviRepo.saveAll(suiviList);
+            }
+        }
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
     }
@@ -96,7 +103,7 @@ public class MarchesConsultancesService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete_planning(Long id){
         PlanifMarchesConsultances planning = planningRepo.getReferenceById(id);
-        suiviRepo.deleteAll(suiviRepo.findByPlanning(planning));
+        suiviRepo.deleteAll(suiviRepo.findAllByPlanningId(id));
         planningRepo.deleteById(id);
         marchesRepo.changeStatutMarche(getStatutMarche(planning.getMarche().getId()), planning.getMarche().getId());
         entityManager.flush();
@@ -117,15 +124,6 @@ public class MarchesConsultancesService {
     public void update_suivi(Long id, LocalDate dateReelle, String etape, String commentaire) {
         SuiviMarchesConsultances suivi = suiviRepo.getReferenceById(id);
 
-        if(suivi.getPlanning().getMarche().getMontant() <= 0)
-            throw new RuntimeException("Le montant du marché requise");
-        if(suivi.getPlanning().getMarche().getPrestataire() == null)
-            throw new RuntimeException("L'attributaire du marché requise");
-        if(suivi.getPlanning().getMarche().getDelaisExecution() <=0)
-            throw new RuntimeException("Le délai d'exécution du marché requise");
-        if(suivi.getPlanning().getMarche().getOrdreService() == null)
-            throw new RuntimeException("La date d'ordre de service du marché requise");
-
         if(etape.equals("Démarrage")){
             if(dateReelle.isAfter(LocalDate.now()))
                 throw new RuntimeException("La date de démarrage doit précéder la date du jour");
@@ -137,7 +135,7 @@ public class MarchesConsultancesService {
             suivi.setDateReelle(dateReelle);
             suivi.setCommentaire(commentaire);
             suiviRepo.save(suivi);
-            planningRepo.changeStatutPlanning(StatutPlanning.EN_EXECUTION, suivi.getPlanning().getId());
+            planningRepo.changeStatutPlanning(StatutPlanning.EN_COURS, suivi.getPlanning().getId());
             marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
             suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, commentaire, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
         }
@@ -157,7 +155,7 @@ public class MarchesConsultancesService {
             suivi.setDateReelle(dateReelle);
             suivi.setCommentaire(commentaire);
             suiviRepo.save(suivi);
-            planningRepo.changeStatutPlanning(StatutPlanning.EN_EXECUTION, suivi.getPlanning().getId());
+            planningRepo.changeStatutPlanning(StatutPlanning.EN_COURS, suivi.getPlanning().getId());
             marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
             suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, commentaire, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
         }
@@ -178,7 +176,7 @@ public class MarchesConsultancesService {
             suivi.setDateReelle(dateReelle);
             suivi.setCommentaire(commentaire);
             suiviRepo.save(suivi);
-            planningRepo.changeStatutPlanning(StatutPlanning.EN_EXECUTION, suivi.getPlanning().getId());
+            planningRepo.changeStatutPlanning(StatutPlanning.EN_COURS, suivi.getPlanning().getId());
             marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
             suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, commentaire, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
         }
@@ -196,7 +194,7 @@ public class MarchesConsultancesService {
             suivi.setDateReelle(dateReelle);
             suivi.setCommentaire(commentaire);
             suiviRepo.save(suivi);
-           planningRepo.changeStatutPlanning(StatutPlanning.ACHEVEE, suivi.getPlanning().getId());
+           planningRepo.changeStatutPlanning(StatutPlanning.TERMINEE, suivi.getPlanning().getId());
             marchesRepo.changeStatutMarche(getStatutMarche(suivi.getPlanning().getMarche().getId()), suivi.getPlanning().getMarche().getId());
             suiviPTBARepo.achevementSuivi(StatutPTBA.REALISEE, commentaire, dateReelle, suiviPTBARepo.getIdSuiviByIdTache(suivi.getPlanning().getMarche().getTache().getId()));
         }

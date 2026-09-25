@@ -2,32 +2,31 @@ package com.gestion.app.controller;
 
 import com.gestion.app.model.Roles;
 import com.gestion.app.model.User;
+import com.gestion.app.service.DashboardService;
 import com.gestion.app.service.UserService;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import org.hibernate.Session;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 @Controller
 public class AuthController {
 
     private final UserService userService;
+    private final DashboardService dashboardService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, DashboardService dashboardService) {
         this.userService = userService;
+        this.dashboardService = dashboardService;
     }
 
     @GetMapping("/login")
@@ -76,7 +75,9 @@ public class AuthController {
     }
 
     @GetMapping("/dashboard")
-    public String accueil(){
+    public String dashboard(Model modal){
+        List<Double> params = dashboardService.getParams();
+        modal.addAttribute("params", params);
         return "dashboard";
     }
 

@@ -92,10 +92,10 @@
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="flex-grow-1">
-    <div class="container py-4">
+<main class="flex-grow-1 p-3">
+    <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3 app-title"> 🔗️ Associations des plannings aux secteurs</h1>
+            <h1 class="h3 app-title"> 🔗️ Planification sectorielle</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -159,7 +159,7 @@
 
             <!-- MASTER -->
 
-            <div class="col-md-3 sidebar p-3">
+            <div class="col-md-3 sidebar">
 
                 <h5 class="mb-3">
                     SECTEURS
@@ -178,7 +178,7 @@
 
             <!-- DETAIL -->
 
-            <div class="col-md-9 details p-4">
+            <div class="col-md-9 details">
 
                 <div class="d-flex justify-content-between">
                     <h4 id="titreSecteur">

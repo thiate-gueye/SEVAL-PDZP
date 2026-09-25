@@ -6,8 +6,8 @@
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="flex-grow-1">
-    <div class="container py-4">
+<main class="flex-grow-1 p-3">
+    <div class="container-fluid">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 app-title"> ⚙️ Liste des secteurs</h1>
@@ -59,30 +59,30 @@
 
         <!-- Table -->
         <div class="card dashboard-card">
-            <div class="card-body pt-5 pb-5">
+            <div class="card-body">
                 <div class="table-responsive">
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="thead-month-row">
                         <tr>
-                            <th style="min-width: 80px;">Secteur</th>
-                            <th style="min-width: 250px;">Désignation</th>
-                            <th style="min-width: 200px;">Description</th>
+                            <th style="max-width: 100px;">Secteur</th>
+                            <th style="max-width: 250px;">Désignation</th>
+                            <th style="max-width: 300px;">Description</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot>
                         <tr>
-                            <th style="min-width: 80px;">Secteur</th>
-                            <th style="min-width: 250px;">Désignation</th>
-                            <th style="min-width: 200px;">Description</th>
+                            <th style="max-width: 100px;">Secteur</th>
+                            <th style="max-width: 250px;">Désignation</th>
+                            <th style="max-width: 300px;">Description</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="secteur:${secteurs}">
-                            <td class="flex-grow-1 text-truncate" style="max-width: 80px;" th:text="${secteur.sigle}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${secteur.sigle}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 250px;" th:text="${secteur.designation}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${secteur.description}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 300px;" th:text="${secteur.description}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${secteur.id}">

@@ -6,8 +6,8 @@
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="flex-grow-1">
-  <div class="container py-4">
+<main class="flex-grow-1 p-3">
+  <div class="container-fluid">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="h3 app-title"> 📋 Suivi du plan de travail et de budget annuel</h1>
@@ -69,7 +69,7 @@
 
     <!-- Table -->
     <div class="card dashboard-card">
-      <div class="card-body pt-5 pb-5">
+      <div class="card-body">
         <div class="col-2 ms-auto">
           <form class="mb-3" id="form" th:action="@{/ptba/suivis}">
             <select class='form-control' id="plan" name="date">
@@ -114,8 +114,8 @@
                     <th style="min-width: 120px;">Responsable</th>
                     <th style="min-width: 100px;">Échéance</th>
                     <th style="min-width: 100px;">Écart</th>
-                    <th style="min-width: 120px;">Niveau d'alerte</th>
                     <th style="min-width: 120px;">Statut</th>
+                    <th style="min-width: 120px;">Niveau d'alerte</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
@@ -131,8 +131,8 @@
                     <th style="min-width: 120px;">Responsable</th>
                     <th style="min-width: 100px;">Échéance</th>
                     <th style="min-width: 100px;">Écart</th>
-                    <th style="min-width: 120px;">Niveau d'alerte</th>
                     <th style="min-width: 120px;">Statut</th>
+                  <th style="min-width: 120px;">Niveau d'alerte</th>
                     <th></th>
                 </tr>
                 </tfoot>
@@ -148,12 +148,12 @@
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;"  th:text="${suivi.tache.responsable}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.tache.dateFin)}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
-                    <span th:classappend="${suivi.getBadgeAlert()}"  th:text="${suivi.statutAlert != null ? #strings.replace(suivi.statutAlert, '_',' ') : ''}"></span>
-                  </td>
                   <td>
                     <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
                       th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                  </td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
+                    <span th:classappend="${suivi.getBadgeAlert()}"  th:text="${suivi.statutAlert != null ? #strings.replace(suivi.statutAlert, '_',' ') : ''}"></span>
                   </td>
                   <td class="align-middle text-center">
                     <div class="d-inline-flex gap-3">

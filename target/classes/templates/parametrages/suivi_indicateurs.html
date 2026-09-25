@@ -23,7 +23,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="flex-grow-1">
-    <div class="container py-4">
+    <div class="container-fluid p-4 py-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 app-title"> 📌 Suivi des indicateurs opérationnels</h1>
@@ -163,7 +163,6 @@
                         <tr>
                             <td class="fw-bold col-md-4">Taux atteint</td>
                             <td>
-
                                 <span class=""  th:text="${suiviIndicateur.taux}"></span>
                             </td>
                         </tr>

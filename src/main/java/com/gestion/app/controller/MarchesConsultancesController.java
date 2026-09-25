@@ -35,9 +35,8 @@ public class MarchesConsultancesController {
         List<Marches> marches = marchesService.marchesByTypeConst();
         List<Marches> consultances = marchesService.marchesByType(TypeMarches.CONSULTANCES);
         List<StatutPlanning> statuts = new ArrayList<>();
-        statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
-        statuts.add(StatutPlanning.EN_EXECUTION);
+        statuts.add(StatutPlanning.EN_COURS);
 
         model.addAttribute("marchesConsultances", marchesConsultances);
         model.addAttribute("marcheConsultance", marcheConsultance);

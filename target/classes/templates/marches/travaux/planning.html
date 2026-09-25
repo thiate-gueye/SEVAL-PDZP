@@ -6,11 +6,11 @@
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="flex-grow-1">
-    <div class="container py-4">
+<main class="flex-grow-1 p-3">
+    <div class="container-fluid">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3 app-title"> 🗓️ Planning des marchés de travaux</h1>
+            <h1 class="h3 app-title"> ⚒️ Planning des marchés de travaux</h1>
             <div class="d-flex gap-2">
                 <!-- Export buttons -->
                 <div class="dropdown">
@@ -59,7 +59,7 @@
 
         <!-- Table -->
         <div class="card dashboard-card">
-            <div class="card-body pt-5 pb-5">
+            <div class="card-body">
                 <div class="table-responsive">
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="thead-month-row">
@@ -104,8 +104,12 @@
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${marcheTravaux.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
+                                    <div th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+                                            style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
+                                    </div>
+                                    <div th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
+                                        <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisé"></i>
                                     </div>
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheTravaux.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
@@ -178,7 +182,7 @@
         </div>
     </div>
     <!-- update modal -->
-    <div class="modal fade" th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).ACHEVEE}"
+    <div class="modal fade" th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
          th:each="marcheTravaux : ${marchesTravaux}" th:id="'update'+${marcheTravaux.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">

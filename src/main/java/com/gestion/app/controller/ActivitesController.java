@@ -99,9 +99,9 @@ public class ActivitesController {
         List<StatutMarches> statuts = new ArrayList<>();
         statuts.add(StatutMarches.NON_DU);
         statuts.add(StatutMarches.EN_PASSATION);
+        statuts.add(StatutMarches.PLANIFIE);
         statuts.add(StatutMarches.EN_EXECUTION);
         statuts.add(StatutMarches.RESILIE);
-
 
         modal.addAttribute("zones", zones);
         modal.addAttribute("statuts", statuts);

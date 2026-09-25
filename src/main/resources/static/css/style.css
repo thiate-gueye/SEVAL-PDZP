@@ -1,6 +1,6 @@
 /* Main styles */
 :root {
-    --primary: #2563EB;
+    --primary: #007bff;
     --primary-dark: #1D4ED8;
     --primary-light: #60A5FA;
     --secondary: #475569;
@@ -45,8 +45,7 @@ body {
   text-align: center;
   font-weight: 700;
   letter-spacing: .05em;
-  padding: 12px 8px;
-  border-bottom: 2px solid rgba(255,255,255,.15);
+  padding: 13x 12px;
   white-space: nowrap;
 }
 
@@ -134,8 +133,8 @@ body {
 
 .table {
     margin-bottom: 0;
-    border-bottom: 1px solid #dee2e6;
     border-radius: .5rem;
+    font-size: 15px;
 }
 
 .table thead {
@@ -147,7 +146,7 @@ body {
 
 .table thead th {
     font-weight: 600;
-    padding: 0.6rem;
+    padding: 13px 10px.
 }
 
 .table tbody tr:hover {
@@ -158,7 +157,6 @@ body {
     display: flex;
     gap: 0.5rem;
 }
-
 
 .display-toggle {
   display: flex;
@@ -183,9 +181,11 @@ body {
   display: flex;
   align-items: center;
 }
+
 .toggle-btn:hover {
   color: var(--color-primary);
 }
+
 .toggle-btn.active {
   background: var(--color-primary);
   color: #fff;
@@ -544,7 +544,7 @@ body {
     }
 
     .accordion-button:not(.collapsed) {
-        background: linear-gradient(135deg, #2563EB 0%, #2563EB 100%);
+        background: linear-gradient(135deg, #007bff 0%, #007bff 100%);
         color: white;
         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
@@ -567,7 +567,7 @@ body {
         border-radius: 10px;
         padding: 15px;
         margin-bottom: 10px;
-        border-left: 4px solid #2563EB;
+        border-left: 4px solid #007bff;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         transition: all 0.3s ease;
     }
@@ -596,7 +596,7 @@ body {
     }
 
     .modal-header {
-        background-color: #2563EB;
+        background-color: #007bff;
         color: white;
         border-radius: 20px 20px 0 0;
         padding: 20px 30px;
@@ -650,7 +650,7 @@ body {
     }
 
     .btn-add{
-        background-color: #2563EB;
+        background-color: #007bff;
     }
 
     .btn-cancel{
@@ -795,7 +795,7 @@ body {
   --color-subheader: #2d4a7a;
   --color-text:      #1e293b;
   --color-muted:     #64748b;
-  --color-primary:   #2563eb;
+  --color-primary:   #007bff;
   --color-objectif:  #1d4ed8;
 
   --rate-excellent-bg:   #dcfce7;
@@ -810,4 +810,3 @@ body {
   --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
   --shadow-md: 0 4px 16px rgba(0,0,0,.10);
 }
-

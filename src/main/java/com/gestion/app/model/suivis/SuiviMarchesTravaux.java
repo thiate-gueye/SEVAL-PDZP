@@ -13,7 +13,7 @@ public class SuiviMarchesTravaux {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private PlanifMarchesTravaux planning;
     @Transient
     private String codePlanning;

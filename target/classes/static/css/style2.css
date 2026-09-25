@@ -7,7 +7,7 @@
   --color-subheader: #2d4a7a;
   --color-text:      #1e293b;
   --color-muted:     #64748b;
-  --color-primary:   #2563eb;
+  --color-primary:   #007bff;
   --color-objectif:  #1d4ed8;
 
   --rate-excellent-bg:   #dcfce7;
@@ -186,7 +186,7 @@ thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-3,
   background: #f8fafc;
 }
 
-.cell-indicator {
+.cell-indicator{
   padding: 14px 14px 14px 20px;
   font-weight: 600;
   font-size: .84rem;

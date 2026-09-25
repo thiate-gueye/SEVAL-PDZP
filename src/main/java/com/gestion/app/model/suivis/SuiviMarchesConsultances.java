@@ -16,7 +16,7 @@ public class SuiviMarchesConsultances {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private PlanifMarchesConsultances planning;
     @Transient
     private String codePlanning;

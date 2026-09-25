@@ -37,9 +37,8 @@ public class FormationsController {
         List<ZonesInterventions> zones = zonesService.zonesTrie();
         List<Taches> taches = ptbaService.tachesFormations();
         List<StatutPlanning> status = new ArrayList<>();
-        status.add(StatutPlanning.NON_DU);
         status.add(StatutPlanning.PLANIFIE);
-        status.add(StatutPlanning.EN_EXECUTION);
+        status.add(StatutPlanning.EN_COURS);
 
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
@@ -78,6 +77,7 @@ public class FormationsController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
+            System.out.println(e.getMessage());
         }
 
         return "redirect:/formations/planning";

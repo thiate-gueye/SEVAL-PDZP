@@ -6,8 +6,8 @@
 
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="flex-grow-1">
-    <div class="container py-4">
+<main class="flex-grow-1 p-3">
+    <div class="container-fluid">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 app-title"> 🛠️ Plan de travail et de budget annuel (PTBA)</h1>
@@ -59,7 +59,7 @@
 
         <!-- Table -->
         <div class="card dashboard-card">
-            <div class="card-body pt-5 pb-5">
+            <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="display-toggle gap-3" id="displayToggle" role="group">
@@ -100,7 +100,7 @@
                                             Stratégie : <strong><span th:text="${activity.activite.code+' - '+activity.activite.libelle}"></span></strong>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-start gap-4 mb-3">
+                                    <div class="d-flex justify-content-around gap-3 mb-3">
                                         <div class="me-4">
                                             Budget : <strong><span th:text="${activity.formatBudget()+' TTC'}"></span></strong>
                                         </div>
@@ -114,7 +114,7 @@
                                             Parties associées : <strong><span th:text="${activity.partiesAssocies}"></span></strong>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-start gap-5 mb-3">
+                                    <div class="d-flex justify-content-around gap-3 mb-3">
                                         <div class="me-4">
                                             Date de début : <strong><span th:if="${activity.dateDebut} != null" th:text="${#temporals.format(activity.dateDebut, 'dd/MM/yyyy')}"></span></strong>
                                         </div>

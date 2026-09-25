@@ -36,9 +36,8 @@ public class MarchesFournituresController {
         List<PlanifMarchesFournitures> marchesFournitures = marchesFournituresService.planifMarchesFournitures();
         List<Marches> marches = marchesService.marchesByType(TypeMarches.FOURNITURES);
         List<StatutPlanning> statuts = new ArrayList<>();
-        statuts.add(StatutPlanning.NON_DU);
         statuts.add(StatutPlanning.PLANIFIE);
-        statuts.add(StatutPlanning.EN_EXECUTION);
+        statuts.add(StatutPlanning.EN_COURS);
 
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);
@@ -58,9 +57,8 @@ public class MarchesFournituresController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
-            System.out.println(e.getClass());
             System.out.println(e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
         return "redirect:/marches/fournitures/planning";
     }
@@ -75,6 +73,7 @@ public class MarchesFournituresController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/marches/fournitures/planning";
@@ -86,6 +85,7 @@ public class MarchesFournituresController {
             marchesFournituresService.delete_planning(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
 
@@ -121,6 +121,7 @@ public class MarchesFournituresController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/marches/fournitures/execution";

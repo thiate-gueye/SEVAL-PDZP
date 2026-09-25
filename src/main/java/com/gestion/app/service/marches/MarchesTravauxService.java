@@ -2,6 +2,7 @@ package com.gestion.app.service.marches;
 
 import com.gestion.app.dto.NiveauxExecDTO;
 import com.gestion.app.dto.SuiviMarchesTravauxDTO;
+import com.gestion.app.dto.SuiviTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.activites.StatutPTBA;
@@ -25,11 +26,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.format.TextStyle;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 
 @Service
 public class MarchesTravauxService {
@@ -56,11 +53,11 @@ public class MarchesTravauxService {
         List<StatutPlanning> status = planningRepo.getAllStatut(id);
         if (status.isEmpty())
             return StatutMarches.NON_DU;
-        else if(status.contains(StatutPlanning.EN_EXECUTION))
+        else if(status.contains(StatutPlanning.EN_COURS))
             return StatutMarches.EN_EXECUTION;
         if(status.contains(StatutPlanning.PLANIFIE))
             return StatutMarches.PLANIFIE;
-        else if (status.contains(StatutPlanning.ACHEVEE))
+        else if (status.contains(StatutPlanning.TERMINEE))
             return StatutMarches.ACHEVE;
         else
             return StatutMarches.NON_DU;
@@ -71,9 +68,9 @@ public class MarchesTravauxService {
         if(taux == null)
             return StatutPlanning.PLANIFIE;
         if (taux < 100)
-            return StatutPlanning.EN_EXECUTION;
+            return StatutPlanning.EN_COURS;
         else
-            return  StatutPlanning.ACHEVEE;
+            return  StatutPlanning.TERMINEE;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -89,12 +86,25 @@ public class MarchesTravauxService {
         planning.setNature(planning.getNature().toUpperCase());
         planning.setVillage(planning.getVillage().toUpperCase());
         planning.setIndicateur(indicateursRepo.getReferenceById(planning.getIdInd()));
-        if(!add){
-           planning.setAssociation(planningRepo.findAssociationByPlanningId(planning.getId()));
+        if(add){
+            planningRepo.save(planning);
+        }else{
+            if(planning.getStatut().equals(StatutPlanning.EN_COURS)){
+                planning.setAssociation(planningRepo.findAssociationByPlanningId(planning.getId()));
+                if(marche.getMontant() <= 0 || marche.getPrestataire() == null|| marche.getDelaisExecution() <=0||
+                        marche.getOrdreService() == null)
+                    throw new EntityNotFoundException("Veuillez compléter les informations obligatoires du marché");
+                PlanifMarchesTravaux pmt = planningRepo.save(planning);
+                SuiviMarchesTravaux smt = new SuiviMarchesTravaux();
+                smt.setPlanning(pmt);
+                NiveauxExec ne = new NiveauxExec();
+                ne.setSuivi(smt);
+                niveauxExecRepo.save(ne);
+            }else
+                planningRepo.save(planning);
         }
-        planningRepo.save(planning);
-        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
 
+        marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
     }
 
@@ -119,19 +129,9 @@ public class MarchesTravauxService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void add_suivi(SuiviMarchesTravaux suivi) {
-        PlanifMarchesTravaux planning = planningRepo.findByCode(suivi.getCodePlanning());
-        if (planning == null) {
-            throw new EntityNotFoundException("Aucun planning trouvé avec le code : " + suivi.getCodePlanning());
-        }
-        if(planning.getMarche().getMontant() <= 0)
-            throw new EntityNotFoundException("Le montant du marché requise");
-        if(planning.getMarche().getPrestataire() == null)
-            throw new EntityNotFoundException("L'attributaire du marché requise");
-        if(planning.getMarche().getDelaisExecution() <=0)
-            throw new EntityNotFoundException("Le délai d'exécution du marché requise");
-        if(planning.getMarche().getOrdreService() == null)
-            throw new EntityNotFoundException("La date d'ordre de service du marché requise");
+    public void add_suivi(Long id) {
+        SuiviMarchesTravaux suivi = suiviRepo.getReferenceById(id);
+        PlanifMarchesTravaux planning = planningRepo.getReferenceById(suivi.getPlanning().getId());
 
         suivi.setPlanning(planning);
         SuiviMarchesTravaux s = suiviRepo.save(suivi);
@@ -211,5 +211,47 @@ public class MarchesTravauxService {
 
     public List<String> getAllRegions() {
         return suiviRepo.findAllRegions();
+    }
+
+    public List<SuiviTravauxDTO> getSuiviTravaux() {
+        List<SuiviMarchesTravaux> suivis = suiviRepo.findAll();
+        return suivis.stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    private SuiviTravauxDTO toDTO(SuiviMarchesTravaux suivi) {
+        PlanifMarchesTravaux planning = suivi.getPlanning();
+        SuiviTravauxDTO dto = new SuiviTravauxDTO();
+        dto.setId(suivi.getId());
+        dto.setPlanningId(planning.getId());
+        dto.setCode(planning.getCode());
+        dto.setTitre(planning.getMarche().getTache().getPtba().getDescription());
+        dto.setPrestataire(planning.getMarche().getPrestataire().getPrestataire());
+        dto.setCommune(planning.getMarche().getZone().getCommune());
+        dto.setVillage(planning.getVillage());
+        dto.setInfrastructure(planning.getNature());
+        switch (planning.getStatut()){
+            case TERMINEE -> dto.setStatut("Terminé");
+            case PLANIFIE -> dto.setStatut("Planifié");
+            case EN_COURS -> dto.setStatut("En cours");
+        }
+
+        dto.setTauxExecution(suivi.getTauxExecution());
+        List<NiveauxExecDTO> niveaux = suivi.getNiveauxExecs()
+            .stream()
+            .map(this::toNiveauDTO)
+            .toList();
+        dto.setNiveaux(niveaux);
+
+        return dto;
+    }
+
+    private NiveauxExecDTO toNiveauDTO(NiveauxExec niveau) {
+        NiveauxExecDTO dto = new NiveauxExecDTO();
+        dto.setAnnee(niveau.getAnnee());
+        dto.setMois(niveau.getMois());
+        dto.setTaux(niveau.getTaux());
+        return dto;
     }
 }
