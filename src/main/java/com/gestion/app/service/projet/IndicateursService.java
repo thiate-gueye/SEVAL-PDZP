@@ -24,7 +24,7 @@ public class IndicateursService {
 
     public List<Indicateurs> indicateurs() {
         return indicateursRepo.findAll(
-                Sort.by(Sort.Direction.ASC, "id")
+                Sort.by(Sort.Direction.ASC, "code")
         );
     }
 

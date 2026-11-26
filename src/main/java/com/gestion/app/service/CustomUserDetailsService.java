@@ -33,10 +33,17 @@ public class CustomUserDetailsService implements UserDetailsService {
         // Update last login time
         userService.updateLastLogin(user);
 
-        return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
-                user.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().toString()))
-        );
+        List<GrantedAuthority> authorities = user.getPermissions()
+                .stream()
+                .map(permission -> new SimpleGrantedAuthority(permission.name()))
+                .collect(Collectors.toList());
+
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.getUsername())
+                .password(user.getPassword())
+                .roles(String.valueOf(Collections.singletonList(new SimpleGrantedAuthority(user.getRole().toString()))))
+                .authorities(authorities)
+                .disabled(!user.isActif())
+                .build();
     }
 }

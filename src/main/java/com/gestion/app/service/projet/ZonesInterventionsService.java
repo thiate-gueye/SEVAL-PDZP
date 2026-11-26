@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ZonesInterventionsService {
@@ -26,6 +27,13 @@ public class ZonesInterventionsService {
         );
     }
 
+    public List<String> getRegions(){
+        List<ZonesInterventions> zonesInterventions =  zonesInterventionsRepo.findAll();
+        return zonesInterventions.stream()
+                .map(ZonesInterventions::getRegion)
+                .distinct().sorted().toList();
+    }
+
     public List<ZonesInterventions> zonesTrie(){
         return zonesInterventionsRepo.findAll(Sort.by(Sort.Direction.ASC, "commune"));
     }
@@ -36,7 +44,6 @@ public class ZonesInterventionsService {
         zone.setId(id);
         zone.setRegion(region.toUpperCase());
         zone.setDepartement(departement.toUpperCase());
-        zone.setArrondissement(arrondissement.toUpperCase());
         zone.setCommune(commune.toUpperCase());
         zone.setNbreLocalite(nbreLocalite);
         zone.setNbreMenage(nbreMenage);

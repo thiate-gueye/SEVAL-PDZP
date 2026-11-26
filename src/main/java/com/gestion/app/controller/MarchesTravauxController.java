@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +37,7 @@ public class MarchesTravauxController {
     @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
+    @PreAuthorize("hasAuthority('TRAVAUX_CONSULTER')")
     public String planning_travaux(Model model){
         PlanifMarchesTravaux marcheTravaux = new PlanifMarchesTravaux();
         List<Marches> marches = marchesService.marchesByType(TypeMarches.TRAVAUX);
@@ -53,11 +55,13 @@ public class MarchesTravauxController {
     }
 
     @GetMapping("/api/suivi-travaux")
+    @PreAuthorize("hasAuthority('TRAVAUX_CONSULTER')")
     public ResponseEntity<List<SuiviTravauxDTO>> getSuiviTravaux() {
         return ResponseEntity.ok(marchesTravauxService.getSuiviTravaux());
     }
 
     @PostMapping("/planning/ajout")
+    @PreAuthorize("hasAuthority('TRAVAUX_AJOUTER')")
     public String add_planning(PlanifMarchesTravaux planning, RedirectAttributes redirectAttributes){
         try{
             marchesTravauxService.add_planning(planning, true);
@@ -76,6 +80,7 @@ public class MarchesTravauxController {
     }
 
     @PostMapping("/planning/modif")
+    @PreAuthorize("hasAuthority('TRAVAUX_MODIFIER')")
     public String update_planning(PlanifMarchesTravaux planning,  RedirectAttributes redirectAttributes){
         try{
             marchesTravauxService.add_planning(planning, false);
@@ -93,6 +98,7 @@ public class MarchesTravauxController {
     }
 
     @PostMapping("/planning/suppression")
+    @PreAuthorize("hasAuthority('TRAVAUX_SUPPRIMER')")
     public String delete_planning(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             marchesTravauxService.delete_planning(id);
@@ -101,28 +107,28 @@ public class MarchesTravauxController {
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
             System.out.println(e.getMessage());
         }
-
         return "redirect:/marches/travaux/planning";
     }
 
     @ResponseBody
     @GetMapping("/suivi")
+    @PreAuthorize("hasAuthority('TRAVAUX_CONSULTER')")
     public List<SuiviMarchesTravauxDTO> getSuivis() {
         return marchesTravauxService.getSuivis();
     }
 
     @ResponseBody
-    @GetMapping("/updateTaux")
-    public void updateTaux(@RequestParam(required = false) Long id,  @RequestParam int annee,  @RequestParam int mois,
-                           @RequestParam double taux, @RequestParam Long suivi) {
-        marchesTravauxService.updateTaux(id, annee, mois, taux, suivi);
+    @PostMapping("/updateTaux")
+    @PreAuthorize("hasAuthority('TRAVAUX_SUIVRE')")
+    public void updateTaux(@RequestParam Long suivi, @RequestParam int annee,  @RequestParam int mois, @RequestParam double taux) {
+        marchesTravauxService.updateTaux(suivi, annee, mois, taux);
     }
 
     @GetMapping("/execution")
+    @PreAuthorize("hasAuthority('TRAVAUX_CONSULTER')")
     public String suivi_travaux(Model model){
         SuiviMarchesTravaux suivi = new SuiviMarchesTravaux();
         List<PlanifMarchesTravaux> plannings = marchesTravauxService.newPlanifMT();
-        //List<SuiviMarchesTravaux> suivis = marchesTravauxService.suiviMarchesTravaux();
         List<String> regions = marchesTravauxService.getAllRegions();
 
         model.addAttribute("suivi", suivi);
@@ -131,8 +137,9 @@ public class MarchesTravauxController {
         return "marches/travaux/execution";
     }
 
-    @PostMapping("/api/execution/ajout")
     @ResponseBody
+    @PostMapping("/api/execution/ajout")
+    @PreAuthorize("hasAuthority('TRAVAUX_SUIVRE')")
     public ResponseEntity<?> add_suivi_api(@RequestParam("id") Long id) {
         try {
             marchesTravauxService.add_suivi(id);
@@ -148,41 +155,8 @@ public class MarchesTravauxController {
         }
     }
 
-    /*@PostMapping("/execution/ajout")
-    public String add_suvi(SuiviMarchesTravaux suivi, RedirectAttributes redirectAttributes){
-        try{
-            marchesTravauxService.add_suivi(suivi);
-            redirectAttributes.addFlashAttribute("successMessage", "L'élément a été ajouté avec succès.");
-        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce planning fait déjà l'objet d'un suivi mensuel.");
-        }catch (EntityNotFoundException e){
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d'ajouter l’élément.");
-        }
-
-        return "redirect:/marches/travaux/execution";
-    }*/
-
-    @PostMapping("/execution/modif")
-    public String update_suivi(@RequestParam Long id, @RequestParam String code,  @RequestParam String codePlanning,
-                               @RequestParam(required = false) String commentaire, @RequestParam double taux,  RedirectAttributes redirectAttributes){
-        try{
-            marchesTravauxService.update_suivi(id, code, codePlanning, taux, commentaire);
-            redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
-        } catch (ConstraintViolationException | DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Ce code est déjà utilisé.");
-        }catch (EntityNotFoundException e){
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
-            System.out.println(e.getMessage());
-        }
-
-        return "redirect:/marches/travaux/execution";
-    }
-
     @PostMapping("/execution/suppression")
+    @PreAuthorize("hasAuthority('TRAVAUX_SUIVRE')")
     public String delete_suivi(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             marchesTravauxService.delete_suivi(id);

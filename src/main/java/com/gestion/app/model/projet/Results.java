@@ -5,15 +5,15 @@ import lombok.Getter;
 @Getter
 public enum Results{
 
-    R1("R1",  "Les pistes de désenclavements sont fonctionnelles"),
-    R2("R2",  "Les périmètres maraichers  sont opérationnelles"),
-    R3("R3",  "Les fermes mis en valeur sont opérationnelles"),
-    R4("R4",  "Les infrastructures de stockage, de production et de commercialisation sont opérationnelles"),
-    R5("R5", "Les coopératives et les CGE des pistes sont mis en place, appuyés et fonctionnelles "),
-    R6("R6", "Les unité de transformation et de conditionnement (UTC) des produits agricoles sont fonctionnelles"),
-    R7("R7", "Les unités de productions animales sont fonctionnelles"),
-    R8("R8", "Les MPME pour femmes et jeunes appuyées et fonctionnelles"),
-    R9("R9", "Les initiatives d'amélioration de la qualité nutritionnelle des aliments pour ménages sont développées"),
+    R1("R01",  "Les pistes de désenclavements sont fonctionnelles"),
+    R2("R02",  "Les périmètres maraichers  sont opérationnelles"),
+    R3("R03",  "Les fermes mis en valeur sont opérationnelles"),
+    R4("R04",  "Les infrastructures de stockage, de production et de commercialisation sont opérationnelles"),
+    R5("R05", "Les coopératives et les CGE des pistes sont mis en place, appuyés et fonctionnelles "),
+    R6("R06", "Les unité de transformation et de conditionnement (UTC) des produits agricoles sont fonctionnelles"),
+    R7("R07", "Les unités de productions animales sont fonctionnelles"),
+    R8("R08", "Les MPME pour femmes et jeunes appuyées et fonctionnelles"),
+    R9("R09", "Les initiatives d'amélioration de la qualité nutritionnelle des aliments pour ménages sont développées"),
     R10("R10",  "Les plantations forestières et fruitières sont réalisées"),
     R11("R11", "Les capacités des acteurs et responsables territoriaux sont renforcées"),
     R12("R12",  "Les Technologies pour la Transformation de l'Agriculture Africaine (TAAT) sont élaborées");

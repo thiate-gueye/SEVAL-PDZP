@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:fragment="head">
+<th:block th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPS-PDZP</title>
@@ -15,17 +15,16 @@
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+</th:block>
 <body>
     <!-- Header -->
     <header th:fragment="header">
         <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <div class="container-fluid">
-                <a class="navbar-brand" th:href="@{/dashboard}">
-                    <i class="fas fa-chart-line me-2"></i>
-                    <span th:text="#{app.title}">SPS-PDZP</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+            <a class="navbar-brand" href="#">
+                <span><img th:src="@{/icon/logo.png}" /></span>
+            </a>
+            <div class="container-fluid" th:if="${session.inactif != null && !session.inactif}">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -47,6 +46,7 @@
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="structureProjetDropdown">
                                 <li><a class="dropdown-item" th:href="@{/params/composantes}">🧩 Composantes</a></li>
+                                <!-- <li><a class="dropdown-item" th:href="@{/params/resultats}"> 🎯 Résultats </a></li> -->
                                 <li><a class="dropdown-item" th:href="@{/params/secteurs}"> ⚙️ Secteurs </a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/indicateurs}"> 📌 Indicateurs </a></li>
                                 <li><a class="dropdown-item" th:href="@{/params/prestataires}">👥 Prestataires</a></li>
@@ -81,10 +81,10 @@
                                 <li><a class="dropdown-item" th:href="@{/associations}"> 🔗 Planification sectorielle </a></li>
                             </ul>
                         </li>
-                        
+
                         <!-- SUIVIS PHYSIQUES-->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="suivisDropdown" role="button" 
+                            <a class="nav-link dropdown-toggle" href="#" id="suivisDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-chart-line me-1"></i> Suivis
                             </a>
@@ -99,26 +99,18 @@
                         </li>
 
                         <!-- SUIVIS FINANCIERS -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="decDropdown" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-money-bill-wave me-1"></i>Décaissements
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/decaissements/}">
+                                <i class="fas fa-money-bill-wave me-1"></i>
+                                <span>Décaissements</span>
                             </a>
-                            <!--
-                            <ul class="dropdown-menu" aria-labelledby="decDropdown">
-                                <li><a class="dropdown-item" th:href="@{/formations/decaissement}">🧑‍🏫 Ateliers/Formations</a></li>
-                                <li><a class="dropdown-item" th:href="@{/marches/travaux/decaissement}">🏗️ Marchés travaux</a></li>
-                                <li><a class="dropdown-item" th:href="@{/marches/fournitures/decaissement}">🚜 Marchés fournitures</a> </li>
-                                <li><a class="dropdown-item" th:href="@{/marches/consultances/decaissement}">📑 Marchés consultances</a></li>
-                            </ul>
-                             -->
                         </li>
                     </ul>
-                    
+
                     <!-- User actions -->
                     <ul class="navbar-nav" sec:authorize="isAuthenticated()">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-user me-1"></i>
                                 <span th:text=${session.username}>Utilisateur</span>
@@ -129,7 +121,7 @@
                                         <i class="fas fa-id-card me-1"></i> Profil
                                     </a>
                                 </li>
-                                <li th:if="${param.inactif == null && (session.admin || session.role == T(com.gestion.app.model.Roles).COORDONNATEUR)}">
+                                <li sec:authorize="hasAuthority('UTILISATEURS_CONSULTER')">
                                     <a class="dropdown-item" th:href="@{/users}">
                                         <i class="fas fa-solid fa-user-gear me-1"></i>Utilisateurs
                                     </a>
@@ -160,7 +152,7 @@
     </header>
     
     <!-- Footer -->
-    <footer th:fragment="footer" class="footer mt-auto py-3 bg-light">
+    <th:block th:fragment="footer">
         <div class="container text-center">
             <span class="text-muted">
                <i class="fw-bold">Copyright &copy; 2025 - SPS - PDZP/PNDL</i>
@@ -199,6 +191,6 @@
                 });
             });
         </script>
-    </footer>
+    </th:block>
 </body>
 </html>

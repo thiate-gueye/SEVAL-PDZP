@@ -25,7 +25,9 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" sec:authorize="hasAuthority('SECTEURS_AJOUTER')" class="btn btn-add"
+                   data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau
+                </a>
             </div>
         </div>
 
@@ -64,34 +66,38 @@
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="thead-month-row">
                         <tr>
-                            <th style="max-width: 100px;">Secteur</th>
-                            <th style="max-width: 250px;">Désignation</th>
-                            <th style="max-width: 300px;">Description</th>
+                            <th>Secteur</th>
+                            <th>Désignation</th>
+                            <th>Description</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot>
                         <tr>
-                            <th style="max-width: 100px;">Secteur</th>
-                            <th style="max-width: 250px;">Désignation</th>
-                            <th style="max-width: 300px;">Description</th>
+                            <th>Secteur</th>
+                            <th>Désignation</th>
+                            <th>Description</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="secteur:${secteurs}">
                             <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${secteur.sigle}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 250px;" th:text="${secteur.designation}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 300px;" th:text="${secteur.description}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${secteur.designation}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 250px;" th:text="${secteur.description}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${secteur.id}">
+                                    <div style="cursor: pointer" class="btn-info-secteur" th:data-id="${secteur.id}" th:data-sigle="${secteur.sigle}"
+                                         th:data-designation="${secteur.designation}" th:data-description="${secteur.description}"
+                                         data-bs-toggle="modal" data-bs-target="#infoModal">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${secteur.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('SECTEURS_MODIFIER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#update'+${secteur.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${secteur.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('SECTEURS_SUPPRIMER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${secteur.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -104,35 +110,49 @@
         </div>
     </div>
     <!-- info modal -->
-    <div class="modal fade" th:each="secteur : ${secteurs}" th:id="'info'+${secteur.id}" aria-labelledby="infoLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+    <div class="modal fade" id="infoModal" tabindex="-1"
+         aria-labelledby="infoLabel" aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
+
                 <div class="modal-header">
                     <h5 class="modal-title fs-5" id="infoLabel">
-                        <i class="fas fa-info-circle me-2"></i> Détails sur le secteur
+                        <i class="fas fa-info-circle me-2"></i>
+                        Détails sur le secteur
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"></button>
                 </div>
+
                 <div class="modal-body">
-                    <h4 class="fw-bold" th:text="'Secteur '+ ${secteur.sigle}"></h4>
+                    <h4 class="fw-bold" id="infoTitre"></h4>
+
                     <table class="table table-bordered w-100">
+                        <tbody>
                         <tr>
                             <td class="fw-bold col-md-4">Secteur</td>
-                            <td th:text="${secteur.sigle}"></td>
+                            <td id="infoSigle"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Désignation</td>
-                            <td th:text="${secteur.designation}"></td>
+                            <td id="infoDesignation"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Description</td>
-                            <td th:text="${secteur.description}"></td>
+                            <td id="infoDescription"></td>
                         </tr>
+                        </tbody>
                     </table>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-delete"
+                            data-bs-dismiss="modal">
+                        Fermer
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
@@ -284,5 +304,18 @@
 /*]]>*/
 </script>
 <script th:src="@{/js/datatables.js}"></script>
+<script>
+    document.addEventListener("click", function (event) {
+    const bouton = event.target.closest(".btn-info-secteur");
+    if (!bouton) return;
+    const sigle = bouton.dataset.sigle || "";
+    const designation = bouton.dataset.designation || "";
+    const description = bouton.dataset.description || "";
+    document.getElementById("infoTitre").textContent = "Secteur " + sigle;
+    document.getElementById("infoSigle").textContent = sigle;
+    document.getElementById("infoDesignation").textContent = designation;
+    document.getElementById("infoDescription").textContent = description;
+});
+</script>
 </body>
 </html>

@@ -4,48 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPS-PDZP</title>
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
     <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
-    <!-- Font Awesome -->
     <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style rel="stylesheet" type="text/css">
-
     .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; padding: 2rem; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .master { order:1 } .detail { order:2 } }
-
     .master, .detail { background: var(--card-bg); border-radius:12px; box-shadow:0 10px 30px rgba(20,30,60,0.06); padding:1rem; height: calc(100vh - 4rem); overflow:auto; }
-
     .compo-row { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.6rem; border-radius:8px; transition: background .12s ease, transform .12s ease; cursor:pointer; }
     .compo-row:hover { background:#f1f6ff; transform: translateY(-2px); }
     .compo-row.active { background: linear-gradient(90deg,#eaf1ff,#f7fbff); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
-
     .small-muted { color:var(--muted); font-size:0.85rem; }
     .detail .field { margin-bottom:0.75rem; }
     .table-fixed { table-layout: fixed; width:100%; }
     .col-code { width:10%; } .col-name { width:47%; } .col-budget { width:20%; } .col-taux { width:15%; } .col-actions { width:8%; text-align:center; }
-
     .input-inline { width:100%; border:none; background:transparent; padding:4px 6px; border-radius:6px; }
     .input-inline:focus { outline:1px solid rgba(79,124,255,0.25); background:#fff; box-shadow:0 2px 8px rgba(79,124,255,0.06); }
-
     .muted-note { color:var(--muted); font-size:0.9rem; }
     .btn-circle { width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; }
-
-
     .meta-inline { display:flex; gap:0.6rem; align-items:center; color:var(--muted); font-size:0.9rem; }
     .meta-inline .amount { font-weight:600; color:#0b2b5a; }
-
     .sidebar{
     height:100vh;
     overflow-y:auto;
     background:white;
     border-right:1px solid #ddd;
     }
-
     .details{
     height:100vh;
     overflow-y:auto;
@@ -89,9 +75,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100" th:data-selected-id="${selectedId}">
-
 <header th:replace="~{fragments/layout :: header}"></header>
-
 <main class="flex-grow-1 p-3">
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -122,7 +106,8 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" class="btn btn-add" sec:authorize="hasAuthority('SECTORIEL_AJOUTER')"
+                   data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -154,50 +139,28 @@
             </div>
         </div>
 
-        <!-- Table -->
         <div class="row">
-
-            <!-- MASTER -->
-
             <div class="col-md-3 sidebar">
-
-                <h5 class="mb-3">
-                    SECTEURS
-                </h5>
-
-                <input
-                        type="text"
-                        id="searchSecteur"
-                        class="form-control mb-3"
-                        placeholder="Recherche..."
-                        onkeyup="renderSecteurs()">
-
+                <h5 class="mb-3">SECTEURS</h5>
+                <input type="text" id="searchSecteur" class="form-control mb-3" placeholder="Recherche..." onkeyup="renderSecteurs()">
                 <div id="secteursList"></div>
-
             </div>
 
-            <!-- DETAIL -->
-
             <div class="col-md-9 details">
-
                 <div class="d-flex justify-content-between">
-                    <h4 id="titreSecteur">
-                        Sélectionnez un secteur
-                    </h4>
+                    <h4 id="titreSecteur">Sélectionnez un secteur</h4>
                 </div>
-
                 <hr>
                 <div id="associationsContainer">
-                    <div class="alert alert-info">
-                        Choisissez un secteur à gauche.
-                    </div>
+                    <div class="alert alert-info">Choisissez un secteur à gauche.</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- update modal -->
-    <div class="modal fade" th:each="association : ${associations}" th:id="'update'+${association.id}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" th:each="association : ${associations}" sec:authorize="hasAuthority('SECTORIEL_MODIFIER')"
+         th:id="'update'+${association.id}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -265,7 +228,8 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="association : ${associations}" th:id="'delete'+${association.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="association : ${associations}" sec:authorize="hasAuthority('SECTORIEL_SUPPRIMER')"
+         th:id="'delete'+${association.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -295,7 +259,8 @@
         </div>
     </div>
     <!-- add modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="addModal" sec:authorize="hasAuthority('SECTORIEL_AJOUTER')"
+         data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -375,14 +340,15 @@
     showToast('toast-danger');
   }
 /*]]>*/
-</script>
-<script>
-    const data = {
-        secteurs: []
-    };
+
+    const data = { secteurs: [] };
+    const permissionsUtilisateur = /*[[${#authentication.authorities.![authority]}]]*/ [];
+
+    function hasPermission(permission) {
+        return permissionsUtilisateur.includes(permission);
+    }
 
     let secteurActif = parseInt(document.body.getAttribute("data-selected-id"), 10);
-
     document.addEventListener("DOMContentLoaded", async () => {
         await chargerSecteurs();
         if (secteurActif) {
@@ -409,12 +375,7 @@
     }
 
     function renderSecteurs() {
-        const filtre = document
-            .getElementById("searchSecteur")
-            .value
-            .trim()
-            .toLowerCase();
-
+        const filtre = document.getElementById("searchSecteur").value.trim().toLowerCase();
         const secteursFiltres = data.secteurs.filter(secteur => {
             const sigle = (secteur.sigle || "").toLowerCase();
             const designation = (secteur.designation || "").toLowerCase();
@@ -482,8 +443,33 @@
                         </div>
                     </div>
                     <div>
-                        <span class="badge badge-passation p-2" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#update${a.id}" title="Modifier l'association">Modifier</span>
-                        <span class="badge badge-annule p-2" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#delete${a.id}" title="Supprimer l'association">Supprimer</span>
+                    `;
+
+                    if (hasPermission('SECTORIEL_MODIFIER')) {
+                        html += `
+                            <span class="badge badge-passation p-2"
+                                  style="cursor: pointer"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#update${a.id}"
+                                  title="Modifier l'association">
+                                Modifier
+                            </span>
+                        `;
+                    }
+
+                    if (hasPermission('SECTORIEL_SUPPRIMER')) {
+                        html += `
+                            <span class="badge badge-annule p-2"
+                                  style="cursor: pointer"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#delete${a.id}"
+                                  title="Supprimer l'association">
+                                Supprimer
+                            </span>
+                        `;
+                    }
+
+                    html += `
                     </div>
                 </div>
                 <hr>
@@ -528,7 +514,6 @@
             </div>
         </div>
         `;
-
     });
     }
     document.getElementById("associationsContainer").innerHTML = html;

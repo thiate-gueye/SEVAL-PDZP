@@ -25,7 +25,8 @@
                     </ul>
                 </div>
                 <!-- Add new -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" class="btn btn-add" sec:authorize="hasAuthority('STRATEGIES_AJOUTER')"
+                   data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -91,10 +92,12 @@
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${activite.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${activite.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('STRATEGIES_MODIFIER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#update'+${activite.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${activite.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('STRATEGIES_SUPPRIMER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${activite.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -144,7 +147,8 @@
         </div>
     </div>
     <!-- update modal -->
-    <div class="modal fade" th:each="activite : ${activites}" th:id="'update'+${activite.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" th:each="activite : ${activites}" data-bs-keyboard="false" sec:authorize="hasAuthority('STRATEGIES_MODIFIER')"
+         th:id="'update'+${activite.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -199,7 +203,8 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="activite : ${activites}" th:id="'delete'+${activite.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="activite : ${activites}" sec:authorize="hasAuthority('STRATEGIES_SUPPRIMER')"
+         th:id="'delete'+${activite.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -229,7 +234,8 @@
         </div>
     </div>
     <!-- add modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="addModal" sec:authorize="hasAuthority('STRATEGIES_AJOUTER')"
+         data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">

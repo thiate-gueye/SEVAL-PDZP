@@ -17,8 +17,6 @@ public class ZonesInterventions {
     private String region;
     @Column(name = "departement", nullable = false)
     private String departement;
-    @Column(name = "arrondissement", nullable = false)
-    private String arrondissement;
     @Column(name = "commune", unique = true, nullable = false)
     private String commune;
     @Column(name = "nbre_localite")

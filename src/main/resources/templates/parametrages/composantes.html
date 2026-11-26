@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,30 +14,22 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style rel="stylesheet" type="text/css">
-
-    .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; padding: 2rem; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .master { order:1 } .detail { order:2 } }
-
-    .master, .detail { background: var(--card-bg); border-radius:12px; box-shadow:0 10px 30px rgba(20,30,60,0.06); padding:1rem; height: calc(100vh - 4rem); overflow:auto; }
-
-    .compo-row { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.6rem; border-radius:8px; transition: background .12s ease, transform .12s ease; cursor:pointer; }
-    .compo-row:hover { background:#f1f6ff; transform: translateY(-2px); }
-    .compo-row.active { background: linear-gradient(90deg,#eaf1ff,#f7fbff); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
-
-    .small-muted { color:var(--muted); font-size:0.85rem; }
-    .detail .field { margin-bottom:0.75rem; }
-    .table-fixed { table-layout: fixed; width:100%; }
-    .col-code { width:10%; } .col-name { width:47%; } .col-budget { width:20%; } .col-taux { width:15%; } .col-actions { width:8%; text-align:center; }
-
-    .input-inline { width:100%; border:none; background:transparent; padding:4px 6px; border-radius:6px; }
-    .input-inline:focus { outline:1px solid rgba(79,124,255,0.25); background:#fff; box-shadow:0 2px 8px rgba(79,124,255,0.06); }
-
-    .muted-note { color:var(--muted); font-size:0.9rem; }
-    .btn-circle { width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; }
-
-
-    .meta-inline { display:flex; gap:0.6rem; align-items:center; color:var(--muted); font-size:0.9rem; }
-    .meta-inline .amount { font-weight:600; color:#0b2b5a; }
+        .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; padding: 2rem; }
+        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .master { order:1 } .detail { order:2 } }
+        .master, .detail { background: var(--card-bg); border-radius:12px; box-shadow:0 10px 30px rgba(20,30,60,0.06); padding:1rem; height: calc(100vh - 4rem); overflow:auto; }
+        .compo-row { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.6rem; border-radius:8px; transition: background .12s ease, transform .12s ease; cursor:pointer; }
+        .compo-row:hover { background:#f1f6ff; transform: translateY(-2px); }
+        .compo-row.active { background: linear-gradient(90deg,#eaf1ff,#f7fbff); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+        .small-muted { color:var(--muted); font-size:0.85rem; }
+        .detail .field { margin-bottom:0.75rem; }
+        .table-fixed { table-layout: fixed; width:100%; }
+        .col-code { width:10%; } .col-name { width:47%; } .col-budget { width:20%; } .col-taux { width:15%; } .col-actions { width:8%; text-align:center; }
+        .input-inline { width:100%; border:none; background:transparent; padding:4px 6px; border-radius:6px; }
+        .input-inline:focus { outline:1px solid rgba(79,124,255,0.25); background:#fff; box-shadow:0 2px 8px rgba(79,124,255,0.06); }
+        .muted-note { color:var(--muted); font-size:0.9rem; }
+        .btn-circle { width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+        .meta-inline { display:flex; gap:0.6rem; align-items:center; color:var(--muted); font-size:0.9rem; }
+        .meta-inline .amount { font-weight:600; color:#0b2b5a; }
     </style>
 </head>
 
@@ -76,10 +68,9 @@
     <aside class="master" aria-label="Liste des composantes">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
-                <h5>Composantes</h5>
-                <div class="small-muted">Cliquez sur une composante pour afficher le détail</div>
+                <h5 class="app-title">🧩 Composantes</h5>
             </div>
-            <div>
+            <div sec:authorize="hasAuthority('COMPOSANTES_AJOUTER')">
                 <span id="addCompo" data-bs-toggle="modal" data-bs-target="#addModal"
                       class="badge badge-execution p-2" style="cursor: pointer"><i class="fas fa-plus me-1"></i> Nouveau</span>
             </div>
@@ -103,7 +94,7 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <h4 id="dLabel" class="mb-1"></h4>
-                    <div id="dCode"></div>
+                    <div id="dCode" class="fw-bold"></div>
                 </div>
                 <div class="text-end">
                     <div class="small-muted" style="white-space: nowrap;">Budget composante</div>
@@ -133,7 +124,7 @@
                     <tbody id="subsTable"></tbody>
                 </table>
 
-                <div class="mt-4">
+                <div class="mt-4" sec:authorize="hasAuthority('COMPOSANTES_AJOUTER')">
                     <form method="post" th:action="@{/params/sous_composantes/add}" th:object="${sc}" id="addSC">
                         <div class="input-group">
                             <input id="idComp" hidden="hidden" readonly required th:field="*{idComp}"/>
@@ -148,14 +139,18 @@
             </div>
 
             <div class="actions col-sm-12 d-flex justify-content-around mt-3">
-                <span id="editBtn" class="badge badge-passation p-3 m-2" data-bs-toggle="modal" style="cursor: pointer" title="Modification de la composante et des sous composantes associées">Modifier</span>
-                <span id="deleteBtn" class="badge badge-annule p-3 m-2" data-bs-toggle="modal" style="cursor: pointer" title="Suppression de la composante et des sous composantes associées">Supprimer</span>
+                <span id="editBtn" class="badge badge-passation p-2 m-2" data-bs-toggle="modal"
+                      style="cursor: pointer" sec:authorize="hasAuthority('COMPOSANTES_MODIFIER')"
+                      title="Modification de la composante et des sous composantes associées">Modifier</span>
+                <span id="deleteBtn" class="badge badge-annule p-2 m-2" data-bs-toggle="modal"
+                      style="cursor: pointer" sec:authorize="hasAuthority('COMPOSANTES_SUPPRIMER')"
+                      title="Suppression de la composante et des sous composantes associées">Supprimer</span>
             </div>
         </div>
     </main>
 </div>
 
-<!-- delete sous-composante modal -->
+<!-- delete sc modal -->
 <div class="modal fade" id="deleteSC" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -261,7 +256,7 @@
                     </div>
 
                     <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                        <button type="submit" class="btn btn-edit">Modifier</button>
+                        <button type="submit" class="btn btn-edit">Valider</button>
                         <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                     </div>
                 </form>
@@ -348,10 +343,10 @@
     </div>
 </div>
 
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:src="@{/js/compo.js}"></script>
 <script th:inline="javascript">
+ const permissionsUtilisateur = /*[[${#authentication.authorities.![authority]}]]*/ [];
 /*<![CDATA[*/
   function showToast(id) {
     const toast = document.getElementById(id);

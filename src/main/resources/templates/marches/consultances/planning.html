@@ -25,7 +25,8 @@
                     </ul>
                 </div>
                 <!-- Add new button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
+                <a href="#" class="btn btn-add" sec:authorize="hasAuthority('CONSULTANCES_AJOUTER')"
+                   data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
             </div>
         </div>
 
@@ -65,37 +66,40 @@
                         <thead class="thead-month-row">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 140px;">Marché</th>
-                            <th style="min-width: 120px;">Date démarrage</th>
-                            <th style="min-width: 120px;">Date note méthodologique</th>
-                            <th style="min-width: 120px;">Date rapport provisoire</th>
-                            <th style="min-width: 120px;">Date rapport définitif</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Marché</th>
+                            <th>Date démarrage</th>
+                            <th>Date note méthodologique</th>
+                            <th>Date rapport provisoire</th>
+                            <th>Date rapport définitif</th>
+                            <th>Indicateur</th>
+                            <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 140px;">Marché</th>
-                            <th style="min-width: 120px;">Date démarrage</th>
-                            <th style="min-width: 120px;">Date note méthodologique</th>
-                            <th style="min-width: 120px;">Date rapport provisoire</th>
-                            <th style="min-width: 120px;">Date rapport définitif</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Marché</th>
+                            <th>Date démarrage</th>
+                            <th>Date note méthodologique</th>
+                            <th>Date rapport provisoire</th>
+                            <th>Date rapport définitif</th>
+                            <th>Indicateur</th>
+                            <th>Statut</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="marcheConsultance : ${marchesConsultances}">
-                            <td class="flex-grow-1" th:text="${marcheConsultance.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${marcheConsultance.marche.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.dpd, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.dnm, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.drp, 'dd/MM/yyyy')}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(marcheConsultance.drd, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${marcheConsultance.code}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${marcheConsultance.marche.code}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${#temporals.format(marcheConsultance.dpd, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${#temporals.format(marcheConsultance.dnm, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${#temporals.format(marcheConsultance.drp, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${#temporals.format(marcheConsultance.drd, 'dd/MM/yyyy')}"></td>
+                            <td class="flex-grow-1" th:text="${marcheConsultance.indicateur != null ? marcheConsultance.indicateur.code : ''}"></td>
                             <td>
-                                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${marcheConsultance.getBadge()}" style="max-width: 120px;"
+                                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${marcheConsultance.getBadge()}"
                                       th:text="${#strings.replace(marcheConsultance.statut, '_',' ')}"></span>
                             </td>
 
@@ -104,11 +108,17 @@
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${marcheConsultance.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div th:if="${marcheConsultance.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+                                    <div sec:authorize="hasAuthority('CONSULTANCES_MODIFIER')"
+                                            th:if="${marcheConsultance.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
                                             style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheConsultance.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheConsultance.id}">
+                                    <div sec:authorize="hasAuthority('CONSULTANCES_MODIFIER')"
+                                            th:if="${marcheConsultance.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
+                                        <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisée"></i>
+                                    </div>
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('CONSULTANCES_SUPPRIMER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheConsultance.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -180,7 +190,8 @@
         </div>
     </div>
     <!-- update modal -->
-    <div class="modal fade" th:if="${marcheConsultance.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+    <div class="modal fade" sec:authorize="hasAuthority('CONSULTANCES_MODIFIER')"
+         th:if="${marcheConsultance.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
          th:each="marcheConsultance : ${marchesConsultances}" th:id="'update'+${marcheConsultance.id}" aria-labelledby="updateLabel"
          tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -219,7 +230,7 @@
 
                         <div class="form-floating mb-3">
                             <select class="form-select" name="codeMarche"  required>
-                                <option th:each="marche : ${consultances}"
+                                <option th:each="marche : ${marches}"
                                         th:value="${marche.code}" th:text="${marche.code+' : '+marche.tache.ptba.description}"
                                         th:selected="${marcheConsultance.marche.code == marche.code}">
                                 </option>
@@ -291,7 +302,8 @@
         </div>
     </div>
    <!-- delete modal -->
-    <div class="modal fade" th:each="marcheConsultance : ${marchesConsultances}" th:id="'delete'+${marcheConsultance.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" sec:authorize="hasAuthority('CONSULTANCES_SUPPRIMER')" th:each="marcheConsultance : ${marchesConsultances}"
+         th:id="'delete'+${marcheConsultance.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -321,7 +333,8 @@
         </div>
     </div>
     <!-- add modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="addModal" sec:authorize="hasAuthority('CONSULTANCES_AJOUTER')"
+         data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -411,7 +424,6 @@
         </div>
     </div>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/

@@ -81,19 +81,21 @@ public class MarchesConsultancesService {
                     throw new EntityNotFoundException("Veuillez compléter les informations obligatoires du marché");
                 PlanifMarchesConsultances p = planningRepo.save(planning);
                 List<SuiviMarchesConsultances> suiviList = new ArrayList<>();
-                suiviList.add(createSuivi(p, "Démarrage", planning.getDpd()));
-                suiviList.add(createSuivi(p, "Note méthodologique", planning.getDnm()));
-                suiviList.add(createSuivi(p, "Rapport provisoire", planning.getDrp()));
-                suiviList.add(createSuivi(p, "Rapport définitif", planning.getDrd()));
+                suiviList.add(createSuivi("01", p, "Démarrage", planning.getDpd()));
+                suiviList.add(createSuivi("02", p, "Note méthodologique", planning.getDnm()));
+                suiviList.add(createSuivi("03", p, "Rapport provisoire", planning.getDrp()));
+                suiviList.add(createSuivi("04", p, "Rapport définitif", planning.getDrd()));
                 suiviRepo.saveAll(suiviList);
-            }
+            }else
+                planningRepo.save(planning);
         }
         marchesRepo.changeStatutMarche(getStatutMarche(marche.getId()), marche.getId());
         entityManager.flush();
     }
 
-    private SuiviMarchesConsultances createSuivi(PlanifMarchesConsultances p, String etape, LocalDate echeance) {
+    private SuiviMarchesConsultances createSuivi(String code, PlanifMarchesConsultances p, String etape, LocalDate echeance) {
         SuiviMarchesConsultances suivi = new SuiviMarchesConsultances();
+        suivi.setCode(p.getCode()+'.'+code);
         suivi.setPlanning(p);
         suivi.setEtape(etape);
         suivi.setStatut(StatutCalculator.calculerStatut(echeance));

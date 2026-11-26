@@ -56,7 +56,6 @@ public class TachesActivites {
     }
 
     // CONTRAT FORFAITAIRE
-
     public static List<TachesActivites> etude() {
         List<TachesActivites> liste = new ArrayList<>();
         liste.add(new TachesActivites("01",TypeActivites.ETUDE, false,"Elaborer et valider les TDR", 10, "TDR élaborés et validés", "COORDONNATEUR"));
@@ -71,7 +70,7 @@ public class TachesActivites {
         List<TachesActivites> liste = new ArrayList<>();
         liste.add(new TachesActivites("01",TypeActivites.SUPERVISION, false,"Elaborer et valider les TDR", 10, "TDR élaborés et validés", "COORDONNATEUR"));
         liste.add(new TachesActivites("02",TypeActivites.SUPERVISION, false,"Sélectionner un cabinet", 20, "Contrat signé", "SPM"));
-        liste.add(new TachesActivites("03",TypeActivites.SUPERVISION, true, "Controle des travaux", 70, "Travaux controlés", "CONSULTANT"));
+        liste.add(new TachesActivites("03",TypeActivites.SUPERVISION, true, "Contrôler les travaux", 70, "Travaux controlés", "CONSULTANT"));
         return liste;
     }
 }

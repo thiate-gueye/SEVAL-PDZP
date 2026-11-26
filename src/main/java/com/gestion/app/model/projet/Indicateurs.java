@@ -19,8 +19,6 @@ public class Indicateurs {
     private Results resultat;
     private String indicateur;
     private CategoriesInd categorie;
-    @Lob
-    private String description;
     private int objectifProjet;
     private String source;
     private String methode;

@@ -28,13 +28,11 @@ public class MarchesService {
     @PersistenceContext  private EntityManager entityManager;
 
     public List<Marches> marches(){
-        return marchesRepo.findAll(
-                Sort.by(Sort.Direction.DESC, "id")
-        );
+        return marchesRepo.findAllPTBApprouve();
     }
 
     public List<Marches> marchesByType(TypeMarches type){
-        return marchesRepo.findAllByTypeMarche(type);
+        return marchesRepo.findAllByTypeMarcheAndZoneNotNull(type);
     }
 
     public List<Marches> marchesByTypeConst(){

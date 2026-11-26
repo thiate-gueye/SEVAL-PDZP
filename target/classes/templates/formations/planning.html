@@ -25,7 +25,8 @@
                     </ul>
                 </div>
                 <!-- Add new button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" sec:authorize="hasAuthority('ATL_FORM_AJOUTER')"
+                   data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
             </div>
         </div>
 
@@ -65,46 +66,49 @@
                         <thead class="thead-month-row">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 100px;">Sous-activité</th>
+                            <th>Activité</th>
                             <th>Type</th>
-                            <th style="min-width: 200px;">Description</th>
-                            <th style="min-width: 200px;">Thématique</th>
-                            <th style="min-width: 130px;">Commune</th>
-                            <th style="min-width: 130px;">Lieu formation</th>
-                            <th style="min-width: 100px;">Participants</th>
-                            <th style="min-width: 120px;">Nombre de jour</th>
-                            <th style="min-width: 120px;">Date formation</th>
-                            <th style="min-width: 100px;">Budget TTC</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Description</th>
+                            <th>Thématique</th>
+                            <th>Région</th>
+                            <th>Commune</th>
+                            <th>Lieu formation</th>
+                            <th>Participants</th>
+                            <th>Nombre de jour</th>
+                            <th>Date formation</th>
+                            <th>Budget TTC</th>
+                            <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 100px;">Sous-activité</th>
+                            <th>Activité</th>
                             <th>Type</th>
-                            <th style="min-width: 200px;">Description</th>
-                            <th style="min-width: 200px;">Thématique</th>
-                            <th style="min-width: 130px;">Commune</th>
-                            <th style="min-width: 130px;">Lieu formation</th>
-                            <th style="min-width: 100px;">Participants</th>
-                            <th style="min-width: 120px;">Nombre de jour</th>
-                            <th style="min-width: 120px;">Date formation</th>
-                            <th style="min-width: 100px;">Budget TTC</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Description</th>
+                            <th>Thématique</th>
+                            <th>Région</th>
+                            <th>Commune</th>
+                            <th>Lieu formation</th>
+                            <th>Participants</th>
+                            <th>Nombre de jour</th>
+                            <th>Date formation</th>
+                            <th>Budget TTC</th>
+                            <th>Statut</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="formation : ${formations}">
-                            <td class="flex-grow-1" th:text="${formation.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;"  th:text="${formation.tache.code}"></td>
-                            <td class="flex-grow-1" th:text="${formation.tache.type}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${formation.code}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;"  th:text="${formation.tache.ptba.code}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${formation.tache.type}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${formation.tache.ptba.description}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${formation.thematique}"></td>
-                            <td class="flex-grow-1" th:text="${formation.zone != null ? formation.zone.commune : ''}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 130;"  th:text="${formation.lieu}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${formation.zone != null ? formation.zone.region : ''}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${formation.zone != null ? formation.zone.commune : ''}"></td>
+                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;"  th:text="${formation.lieu}"></td>
                             <td class="flex-grow-1" th:text="${formation.participants}"></td>
                             <td class="flex-grow-1" th:text="${formation.nbreJour}"></td>
                             <td class="flex-grow-1" th:text="${#temporals.format(formation.datePlanning, 'dd/MM/yyyy')}"></td>
@@ -120,10 +124,16 @@
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
                                     <div th:if="${formation.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
-                                            style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${formation.id}">
+                                            style="cursor: pointer" sec:authorize="hasAuthority('ATL_FORM_MODIFIER')"
+                                            data-bs-toggle="modal"th:attr="data-bs-target='#update'+${formation.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${formation.id}">
+                                    <div sec:authorize="hasAuthority('ATL_FORM_MODIFIER')"
+                                            th:if="${formation.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
+                                        <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisée"></i>
+                                    </div>
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('ATL_FORM_SUPPRIMER')"
+                                             data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${formation.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -157,20 +167,20 @@
                             <td th:text="${formation.tache.type}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Activité</td>
+                            <td class="fw-bold col-md-4">Stratégie</td>
                             <td th:text="${formation.tache.ptba.activite.code+' : '+formation.tache.ptba.activite.libelle}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Description de l'activité</td>
+                            <td class="fw-bold col-md-4">Activité</td>
                             <td th:text="${formation.tache.ptba.description}"></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold col-md-4">Sous-activité</td>
-                            <td th:text="${formation.tache.code+' : '+formation.tache.tache}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Thématique</td>
                             <td th:text="${formation.thematique}"></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Région</td>
+                            <td th:text="${formation.zone != null ? formation.zone.region : ''}"></td>
                         </tr>
                         <tr>
                             <td class="fw-bold col-md-4">Commune</td>
@@ -221,7 +231,8 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="formation : ${formations}" th:id="'delete'+${formation.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="formation : ${formations}" sec:authorize="hasAuthority('ATL_FORM_SUPPRIMER')"
+         th:id="'delete'+${formation.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -251,7 +262,8 @@
         </div>
     </div>
     <!-- update modal -->
-    <div class="modal fade" th:if="${formation.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+    <div class="modal fade" sec:authorize="hasAuthority('ATL_FORM_MODIFIER')"
+         th:if="${formation.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
          th:each="formation : ${formations}" th:id="'update'+${formation.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true"
          data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
@@ -315,11 +327,11 @@
                             <select class="form-select" name="codeTache" required>
                                 <option th:each="tache : ${taches}"
                                         th:value="${tache.id}"
-                                        th:text="${tache.code+' : '+tache.ptba.description}"
+                                        th:text="${tache.ptba.code+' : '+tache.ptba.description}"
                                         th:selected="${formation.tache.id == tache.id}">
                                 </option>
                             </select>
-                            <label>Sous-activité <span style="color: red;">*</span></label>
+                            <label>Activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">
@@ -441,7 +453,8 @@
         </div>
     </div>
     <!-- add modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="addModal" sec:authorize="hasAuthority('ATL_FORM_AJOUTER')"
+         data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -484,10 +497,10 @@
                         <div class="form-floating mb-3">
                             <select class="form-select" th:field="*{codeTache}" required>
                                 <option th:each="tache : ${taches}"
-                                        th:value="${tache.id}" th:text="${tache.code+' : '+tache.ptba.description}">
+                                        th:value="${tache.id}" th:text="${tache.ptba.code+' : '+tache.ptba.description}">
                                 </option>
                             </select>
-                            <label>Sous-activité <span style="color: red;">*</span></label>
+                            <label>Activité <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="form-floating mb-3">

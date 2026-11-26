@@ -134,7 +134,7 @@ body {
 .table {
     margin-bottom: 0;
     border-radius: .5rem;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .table thead {
@@ -190,6 +190,24 @@ body {
   background: var(--color-primary);
   color: #fff;
   box-shadow: 0 1px 4px rgba(37,99,235,.25);
+}
+
+/* filter card */
+.filter-card {
+    background: #fff;
+    border: 1px solid var(--pdzp-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+.filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6c757d;
+    margin-bottom: 6px;
+    text-transform: uppercase;
 }
 
 /* Forms */
@@ -448,14 +466,19 @@ body {
     top: 0;
 }
 
-/* Login and Registration pages */
-.auth-container {
-    max-width: 450px;
+.auth-reg{
     margin: 2rem auto;
     padding: 2rem;
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+.reg-container {
+    max-width: 650px;
+}
+
+.auth-container {
+    max-width: 450px;
 }
 
 .auth-logo {
@@ -643,6 +666,8 @@ body {
         transition: all 0.3s ease;
         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
     }
+
+    .btn{border:1px solid transparent;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 
     .btn:hover {
         transform: translateY(-2px);

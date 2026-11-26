@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class PTBAService {
 
     public List<PTBA> ptbaList(Integer date){
         return ptbaRepo.findAllByAnnee(Objects.requireNonNullElseGet(date, () -> LocalDate.now().getYear()));
+
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -41,21 +43,9 @@ public class PTBAService {
         Activites activite = activitesRepo.findByCode(ptba.getCodeActivite());
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
-        boolean isSC = activite.getSousComposante() != null;
-        Long totalBudget = isSC ? ptbaRepo.getAllBudgetsBySousComposanteId(activite.getSousComposante().getId()) :
-                ptbaRepo.getAllBudgetsByComposanteId(activite.getComposante().getId());
-        totalBudget = totalBudget != null ? totalBudget : 0L;
-        Long budget = isSC ? activite.getSousComposante().getBudget() : activite.getComposante().getBudget();
-        String code = isSC ? activite.getSousComposante().getCode() : ptba.getActivite().getComposante().getCode();
-        String mes = isSC ? "Budget sous-composante : " +code+ " insuffisant" : "Budget composante : " +code+ " insuffisant";
-
-        if(totalBudget + ptba.getBudget() > budget)
-            throw new EntityNotFoundException(mes);
-
         ptba.setActivite(activite);
         ptba.setAnnee(LocalDate.now().getYear());
         ptba.setFinancements(bailleurs);
-
         List<TachesActivites> taches;
 
         switch (ptba.getType()){
@@ -84,7 +74,7 @@ public class PTBAService {
                 Marches marche = new Marches();
                 marche.setTache(th);
                 marche.setCodeZone("-1");
-                marche.setCode(th.getCode());
+                marche.setCode(th.getPtba().getCode());
                 marche.setMontant(th.getBudget());
                 marche.setStatut(StatutMarches.NON_DU);
 
@@ -100,27 +90,22 @@ public class PTBAService {
         }
         ptba.setTaches(tacheList);
         ptbaRepo.save(ptba);
-
         entityManager.flush();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void update_ptba(PTBA ptba, List<Bailleurs> bailleurs) {
         PTBA p = ptbaRepo.getReferenceById(ptba.getId());
-
         Activites activite = activitesRepo.findByCode(ptba.getCodeActivite());
         if(activite == null)
             throw new EntityNotFoundException("Aucune activité trouvée avec le code : " + ptba.getCodeActivite());
         ptba.setActivite(activite);
         int montant = 0;
         ptba.setTaches(p.getTaches());
-
-        for (Taches t: ptba.getTaches()) {
+        for (Taches t: ptba.getTaches())
             montant+=t.getBudget();
-        }
         if(montant > ptba.getBudget())
             throw new EntityNotFoundException("Le budget des sous-activités dépasse celle de l'activité");
-
         ptba.setFinancements(bailleurs.stream().distinct().toList());
         ptba.setAnnee(p.getAnnee());
         ptba.setDateDebut(p.getDateDebut());
@@ -260,7 +245,7 @@ public class PTBAService {
             ptba.setDateFin(dateFin);
 
         Taches taches = new Taches();
-        taches.setCode(ptba.getCode()+"."+code);
+        taches.setCode(code);
         taches.setPtba(ptba);
         taches.setBudget(budget);
         taches.setTache(tache);
@@ -274,4 +259,9 @@ public class PTBAService {
         return taches;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void approuve_ptba(Long id) {
+        ptbaRepo.approuve(id);
+        entityManager.flush();
+    }
 }

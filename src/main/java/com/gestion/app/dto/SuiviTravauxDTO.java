@@ -16,6 +16,7 @@ public class SuiviTravauxDTO {
     private String village;
     private String infrastructure;
     private String statut;
+    private double nombre;
     private double tauxExecution;
     private List<NiveauxExecDTO> niveaux;
 }

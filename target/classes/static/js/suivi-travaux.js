@@ -13,6 +13,7 @@ $.getJSON("/marches/travaux/api/suivi-travaux",
                 village: item.village,
                 infrastructure: item.infrastructure,
                 statut: item.statut,
+                nombre: item.nombre,
                 tauxExecution: item.tauxExecution,
                 suivis: buildSuivis(item.niveaux)
             };
@@ -373,31 +374,38 @@ function renderWorkDetail(work) {
             </div>
 
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col">
                     <div class="detail-info-card">
                         <div class="detail-info-label">Infrastructure</div>
                         <div class="detail-info-value">${escapeHtml(work.infrastructure)}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <div class="detail-info-card">
                         <div class="detail-info-label">Commune</div>
                         <div class="detail-info-value">${escapeHtml(work.commune)}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <div class="detail-info-card">
                         <div class="detail-info-label">Village</div>
                         <div class="detail-info-value">${escapeHtml(work.village)}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <div class="detail-info-card">
                         <div class="detail-info-label">Prestataire</div>
                         <div class="detail-info-value">${escapeHtml(work.prestataire)}</div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="detail-info-card">
+                        <div class="detail-info-label">Nombre / Linéaire</div>
+                        <div class="detail-info-value">${escapeHtml(work.nombre)}</div>
                     </div>
                 </div>
             </div>
@@ -553,10 +561,35 @@ function saveMonthRate(workId, year, month, inputElement) {
         return;
     }
 
-    if (!work.suivis) { work.suivis = {}; }
-    if (!work.suivis[year]) { work.suivis[year] = {}; }
-    work.suivis[year][month] = { taux: rate };
-    renderTable();
+    const csrfToken = $('meta[name="_csrf"]').attr('content');
+    const csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+    let mois = MONTH_ORDER[month]+1;
+
+    $.ajax({
+        url: "/marches/travaux/updateTaux",
+        type: "POST",
+        data: {
+            suivi: workId,
+            annee: year,
+            mois: mois,
+            taux: rate
+        },
+          beforeSend: function(xhr) {
+              xhr.setRequestHeader(csrfHeader, csrfToken);
+          },
+        success: function(response) {
+            if (!work.suivis) { work.suivis = {}; }
+                    if (!work.suivis[year]) { work.suivis[year] = {}; }
+                    work.suivis[year][month] = { taux: rate };
+            renderTable();
+        },
+        error: function(xhr, status, error) {
+            console.error("HTTP status :", xhr.status);
+            console.error("Status :", status);
+            console.error("Error :", error);
+            renderTable();
+        }
+    });
 }
 
 
@@ -694,30 +727,3 @@ $("#btnResetFilters").on(
 $(document).ready(function() {
     renderTable();
 });
-
-/*
-
-const csrfToken = $('meta[name="_csrf"]').attr('content');
-const csrfHeader = $('meta[name="_csrf_header"]').attr('content');
-
-$.ajax({
-    url: "/marches/travaux/api/execution/ajout",
-    type: "POST",
-    data: {
-        id: work.id
-    },
-      beforeSend: function(xhr) {
-          xhr.setRequestHeader(csrfHeader, csrfToken);
-      },
-    success: function(response) {
-        work.statut = status;
-        console.log("Suivi ajouté avec succès");
-    },
-    error: function(xhr, status, error) {
-        console.error("HTTP status :", xhr.status);
-        console.error("Status :", status);
-        console.error("Error :", error);
-    }
-});
-
-*/

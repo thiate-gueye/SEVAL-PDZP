@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface NiveauxExecRepo extends JpaRepository<NiveauxExec, Long> {
@@ -17,4 +18,5 @@ public interface NiveauxExecRepo extends JpaRepository<NiveauxExec, Long> {
 
     @Query("SELECT max(ne.taux) FROM NiveauxExec ne WHERE ne.suivi.id = ?1")
     Double getTaux(Long id);
+    Optional<NiveauxExec> findBySuiviIdAndAnneeAndMois(Long suiviId, int annee, int mois);
 }

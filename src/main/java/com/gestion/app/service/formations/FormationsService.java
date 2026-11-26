@@ -1,15 +1,12 @@
 package com.gestion.app.service.formations;
 
-import com.gestion.app.model.activites.StatutMarches;
 import com.gestion.app.model.activites.StatutPTBA;
 import com.gestion.app.model.activites.Taches;
 import com.gestion.app.model.planifications.PlanifFormations;
 import com.gestion.app.model.planifications.StatutPlanning;
-import com.gestion.app.model.projet.Indicateurs;
 import com.gestion.app.model.projet.ZonesInterventions;
 import com.gestion.app.model.suivis.StatutCalculator;
 import com.gestion.app.model.suivis.SuiviFormations;
-import com.gestion.app.model.suivis.SuiviMarchesConsultances;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.activites.TachesRepo;
 import com.gestion.app.repository.planifications.PlanifFormationsRepo;
@@ -53,7 +50,7 @@ public class FormationsService {
         if(planifRepo.getAllBudget(tache.getId()) != null)
             budgets = planifRepo.getAllBudget(tache.getId());
         if(budgets + formation.getBudget() > tache.getBudget())
-            throw new EntityNotFoundException("Le budget de la sous-activité : "+tache.getCode()+" est insuffisant");
+            throw new EntityNotFoundException("Le budget de la sous-activité : "+tache.getPtba().getCode()+'.'+tache.getCode()+" est insuffisant");
         formation.setTache(tache);
         formation.setZone(zone);
         formation.setLieu(formation.getLieu().toUpperCase());

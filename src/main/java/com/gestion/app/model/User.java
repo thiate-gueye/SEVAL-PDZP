@@ -3,18 +3,20 @@ package com.gestion.app.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Data
 @Entity
 @Table(name = "users",  schema = "usr")
 public class User {
-    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false)
-    private String fullName;
+    private String firstName;
+    @Column(nullable = false)
+    private String lastName;
     @Column(nullable = false, unique = true)
     private String username;
     private String phone;
@@ -28,5 +30,8 @@ public class User {
     private LocalDateTime createdAt = LocalDateTime.now();
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
-    private Roles role = Roles.VISITEUR;
+    private Roles role = Roles.Visiteur;
+    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Convert(converter = PermissionCodeSetConverter.class)
+    private Set<PermissionCode> permissions = new HashSet<>();
 }

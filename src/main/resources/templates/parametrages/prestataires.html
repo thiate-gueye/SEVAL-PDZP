@@ -3,12 +3,9 @@
 <head th:replace="~{fragments/layout :: head}">
 </head>
 <body class="d-flex flex-column min-vh-100">
-
 <header th:replace="~{fragments/layout :: header}"></header>
-
 <main class="flex-grow-1 p-3">
     <div class="container-fluid">
-
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="app-title h3"> 👥 Répertoire des prestataires</h1>
             <div class="d-flex gap-2">
@@ -25,7 +22,8 @@
                     </ul>
                 </div>
                 <!-- Add new marché button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+                <a href="#" sec:authorize="hasAuthority('PRESTATAIRES_AJOUTER')" class="btn btn-add"
+                   data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
             </div>
         </div>
 
@@ -64,43 +62,42 @@
                     <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                         <thead class="thead-month-row">
                         <tr>
-                            <th style="min-width: 100px;">Référence</th>
+                            <th>Référence</th>
                             <th style="min-width: 180px;">Types d'acquisitions</th>
                             <th style="min-width: 150px;">Dénomination</th>
-                            <th style="min-width: 150px;">Sigle</th>
-                            <th style="min-width: 110px;">Contact</th>
-                            <th style="min-width: 130px;">Email</th>
+                            <th>Contact</th>
+                            <th>Email</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot>
                         <tr>
-                            <th style="min-width: 100px;">Référence</th>
+                            <th>Référence</th>
                             <th style="min-width: 180px;">Types d'acquisitions</th>
                             <th style="min-width: 150px;">Dénomination</th>
-                            <th style="min-width: 150px;">Sigle</th>
-                            <th style="min-width: 110px;">Contact</th>
-                            <th style="min-width: 130px;">Email</th>
+                            <th>Contact</th>
+                            <th>Email</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="prestataire:${prestataires}">
-                            <td class="flex-grow-1 text-truncate" style="max-width: 100px;" th:text="${prestataire.reference}"></td>
+                            <td class="flex-grow-1" th:text="${prestataire.reference}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 180px;" th:text="${#strings.replace(#strings.listJoin(prestataire.acquisitions, ', '), '_',' ')}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${prestataire.prestataire}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${prestataire.sigle}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 110px;" th:text="${prestataire.contact}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 130px;" th:text="${prestataire.email}"></td>
+                            <td class="flex-grow-1" th:text="${prestataire.contact}"></td>
+                            <td class="flex-grow-1" th:text="${prestataire.email}"></td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${prestataire.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${prestataire.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('PRESTATAIRES_MODIFIER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#update'+${prestataire.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${prestataire.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('PRESTATAIRES_SUPPRIMER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${prestataire.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -140,10 +137,6 @@
                             <td th:text="${prestataire.prestataire}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Sigle</td>
-                            <td th:text="${prestataire.sigle}"></td>
-                        </tr>
-                        <tr>
                             <td class="fw-bold col-md-4">Contact</td>
                             <td th:text="${prestataire.contact}"></td>
                         </tr>
@@ -160,7 +153,8 @@
         </div>
     </div>
     <!-- update modal -->
-    <div class="modal fade" th:each="prestataire : ${prestataires}" th:id="'update'+${prestataire.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" sec:authorize="hasAuthority('PRESTATAIRES_MODIFIER')" th:each="prestataire : ${prestataires}"
+         th:id="'update'+${prestataire.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -183,10 +177,11 @@
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" name="sigle" th:value="${prestataire.sigle}" placeholder="Sigle">
-                                        <label>Sigle <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control" required name="prestataire" th:value="${prestataire.prestataire}" placeholder="Dénomination">
+                                        <label>Dénomination <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
 
@@ -198,11 +193,6 @@
                                         th:selected="${prestataire.acquisitions != null and prestataire.acquisitions.contains(acquisition)}">
                                 </option>
                             </select>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required name="prestataire" th:value="${prestataire.prestataire}" placeholder="Dénomination">
-                            <label>Dénomination <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
@@ -235,7 +225,8 @@
         </div>
     </div>
     <!-- delete modal -->
-    <div class="modal fade" th:each="prestataire : ${prestataires}" th:id="'delete'+${prestataire.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" th:each="prestataire : ${prestataires}" sec:authorize="hasAuthority('PRESTATAIRES_SUPPRIMER')"
+         th:id="'delete'+${prestataire.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -265,7 +256,8 @@
         </div>
     </div>
     <!-- add modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="addModal" sec:authorize="hasAuthority('PRESTATAIRES_AJOUTER')"
+         data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -287,8 +279,8 @@
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" required id="sigle" th:field="*{sigle}" placeholder="Sigle">
-                                        <label for="sigle">Sigle <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control" required id="prestataire" th:field="*{prestataire}" placeholder="Dénomination">
+                                        <label for="prestataire">Dénomination <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -300,11 +292,6 @@
                                         th:value="${acquisition}" th:text="${#strings.replace(acquisition, '_',' ')}">
                                 </option>
                             </select>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" required id="prestataire" th:field="*{prestataire}" placeholder="Dénomination">
-                            <label for="prestataire">Dénomination <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="mb-3">
@@ -337,7 +324,6 @@
         </div>
     </div>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/
@@ -370,7 +356,6 @@
     var tagSelector = new MultiSelectTag('acquisitions', {
         placeholder: "Types d'acquisitions :"
     });
-
     const selectTags = document.querySelectorAll("select[id^='select_']");
     selectTags.forEach(select => {
         new MultiSelectTag(select.id, {

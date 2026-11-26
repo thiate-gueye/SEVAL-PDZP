@@ -108,7 +108,7 @@ function renderTable(data = indicators) {
         $body.append(`
             <tr class="filter-ind">
                 <td class="cell-indicator sticky-col-1">
-                    ${ind.indicateur}
+                    ${ind.code}- ${ind.indicateur}
                 </td>
                 <td class="cell-objectif sticky-col-2">
                     ${Number(ind.objectifProjet).toLocaleString("fr-FR")}
@@ -133,7 +133,6 @@ function loadIndicators() {
         dataType: "json",
         success: function (response) {
             indicators = response;
-            console.log("Indicateurs rechargés :", indicators);
             renderTable();
         },
         error: function (xhr) {
@@ -147,7 +146,7 @@ $(function () {
     loadIndicators();
 
     $('#prevYear').on('click', function () {
-        if(currentYear > 2026){
+        if(currentYear > 2020){
             currentYear--;
             $('#yearLabel').text(currentYear);
             renderTable();
@@ -202,10 +201,7 @@ $(function () {
               renderTable();
           },
           error: function(xhr) {
-              console.error(
-                  "Erreur lors de l'enregistrement :",
-                  xhr.responseText
-              );
+              console.error("Erreur lors de l'enregistrement :", xhr.responseText);
               alert("Erreur pendant l'enregistrement.");
           }
       });

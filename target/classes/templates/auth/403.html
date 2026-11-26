@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS-PDZP</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
+    <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+      .error-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 620px;
+            padding: 45px 30px;
+            margin: 20px;
+            text-align: center;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
+        }
+
+        .error-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #b3cff2;
+            color: #007bff;
+            font-size: 42px;
+        }
+
+        .error-code {
+            font-size: 58px;
+            font-weight: 800;
+            color: #007bff;
+            line-height: 1.2;
+        }
+
+        .error-title {
+            margin: 16px 0;
+            font-size: 25px;
+            font-weight: 700;
+            color: #263238;
+        }
+
+        .error-message {
+            color: #6c757d;
+            line-height: 1.7;
+        }
+
+        .btn-dashboard {
+            margin-top: 22px;
+            padding: 11px 24px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="flex-grow-1 p-3">
+    <div class="error-wrapper">
+        <div class="error-container">
+        <div class="error-icon">
+            <i class="fas fa-light fa-shield"></i>
+        </div>
+        <div class="error-code">403</div>
+        <h1 class="error-title">Accès refusé</h1>
+        <p class="error-message">
+            Vous ne disposez pas des privilèges nécessaires pour accéder à cette page ou effectuer cette action.<br>
+            Si vous pensez qu'il s'agit d'une erreur, veuillez contacter l'administrateur du système.
+        </p>
+        <span style="cursor:pointer" onclick="goBack()" class="btn btn-add btn-dashboard">
+            <i class="fas fa-light fa-square-caret-left"></i> Retour
+        </span>
+    </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+  function goBack() {
+    window.history.back();
+  }
+</script>
+</body>
+</html>

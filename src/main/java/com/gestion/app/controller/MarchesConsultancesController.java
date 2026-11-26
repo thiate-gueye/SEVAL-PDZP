@@ -12,6 +12,7 @@ import com.gestion.app.service.projet.IndicateursService;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +30,7 @@ public class MarchesConsultancesController {
     @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
+    @PreAuthorize("hasAuthority('CONSULTANCES_CONSULTER')")
     public String planning(Model model) {
         PlanifMarchesConsultances marcheConsultance = new PlanifMarchesConsultances();
         List<PlanifMarchesConsultances> marchesConsultances = marchesConsultancesService.planifMarchesConsultances();
@@ -37,7 +39,6 @@ public class MarchesConsultancesController {
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.PLANIFIE);
         statuts.add(StatutPlanning.EN_COURS);
-
         model.addAttribute("marchesConsultances", marchesConsultances);
         model.addAttribute("marcheConsultance", marcheConsultance);
         model.addAttribute("indicateurs", indicateursService.indicateurs(CategoriesInd.CONSULTANCES));
@@ -48,6 +49,7 @@ public class MarchesConsultancesController {
     }
 
     @PostMapping("/planning/ajout")
+    @PreAuthorize("hasAuthority('CONSULTANCES_AJOUTER')")
     public String add_planing(PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
         try{
             marchesConsultancesService.add_planning(planning, true);
@@ -57,12 +59,14 @@ public class MarchesConsultancesController {
         }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
         return "redirect:/marches/consultances/planning";
     }
 
     @PostMapping("/planning/modif")
+    @PreAuthorize("hasAuthority('CONSULTANCES_MODIFIER')")
     public String update_planning(PlanifMarchesConsultances planning, RedirectAttributes redirectAttributes){
         try{
             marchesConsultancesService.add_planning(planning, false);
@@ -72,39 +76,41 @@ public class MarchesConsultancesController {
         }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/marches/consultances/planning";
     }
 
     @PostMapping("/planning/suppression")
+    @PreAuthorize("hasAuthority('CONSULTANCES_SUPPRIMER')")
     public String delete_planning(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             marchesConsultancesService.delete_planning(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/marches/consultances/planning";
     }
 
     @GetMapping("/execution")
+    @PreAuthorize("hasAuthority('CONSULTANCES_CONSULTER')")
     public String execution(Model model) {
         SuiviMarchesConsultances suivi = new SuiviMarchesConsultances();
         List<PlanifMarchesConsultances> plannings = marchesConsultancesService.planifMarchesConsultances();
         List<SuiviMarchesConsultances> suivisEnCours = marchesConsultancesService.suiviMarchesEnCours();
         List<SuiviMarchesConsultances> suivisRealises = marchesConsultancesService.suiviMarchesRealises();
-
         model.addAttribute("plannings", plannings);
         model.addAttribute("suivisEnCours", suivisEnCours);
         model.addAttribute("suivisRealises", suivisRealises);
         model.addAttribute("suivi", suivi);
-
         return "marches/consultances/execution";
     }
 
     @PostMapping("/execution/suivi")
+    @PreAuthorize("hasAuthority('CONSULTANCES_SUIVRE')")
     public String update_suivi(@RequestParam Long id, @RequestParam LocalDate dateReelle, @RequestParam String etape,
                                @RequestParam(required = false) String commentaire, RedirectAttributes redirectAttributes){
         try{
@@ -115,6 +121,7 @@ public class MarchesConsultancesController {
         }catch (RuntimeException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
         return "redirect:/marches/consultances/execution";
@@ -126,6 +133,4 @@ public class MarchesConsultancesController {
         model.addAttribute("marcheConsultance", marcheConsultance);
         return "marches/consultances/decaissement";
     }
-
-
 }

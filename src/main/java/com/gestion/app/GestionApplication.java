@@ -28,8 +28,9 @@ public class GestionApplication {
 				user.setId(0L);
 				user.setActif(true);
 				user.setAdmin(true);
-				user.setRole(Roles.VISITEUR);
-				user.setFullName("Khadim GUEYE");
+				user.setRole(Roles.Visiteur);
+				user.setFirstName("Khadim");
+				user.setLastName("GUEYE");
 				user.setUsername("gsi.pdzp@gmail.com");
 				user.setPassword("$2a$10$1cq0dlFrkjP2MyTwjjkOIeQJKKKFcO/Wby28jvtb1Rp5HDawnX1oK");
 				userRepository.save(user);

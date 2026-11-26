@@ -1,0 +1,4364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+    <!-- CSS -->
+    <style>
+        :root {
+
+    --pdzp-primary: #007bff;
+    --pdzp-primary-dark: #0069d9;
+
+    --pdzp-orange: #fd7e14;
+    --pdzp-orange-light: #ffedd5;
+
+    --pdzp-success: #14d967;
+
+    --pdzp-danger: #dc3545;
+
+    --pdzp-dark: #243447;
+
+    --pdzp-muted: #7b8794;
+
+    --pdzp-bg: #f5f7fa;
+
+    --pdzp-border: #e8ebef;
+
+    --pdzp-white: #ffffff;
+
+}
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+body {
+
+    margin: 0;
+
+    background: var(--pdzp-bg);
+
+    color: var(--pdzp-dark);
+
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+}
+
+
+.decaissement-page {
+
+    max-width: 1800px;
+
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+}
+
+
+.page-title {
+
+    margin: 0;
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+}
+
+
+.page-title i {
+
+    color: var(--pdzp-primary);
+
+}
+
+
+.page-subtitle {
+
+    margin: 5px 0 0;
+
+    color: var(--pdzp-muted);
+
+    font-size: 13px;
+
+}
+
+
+.btn-new {
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   FILTRES
+========================================================= */
+
+.filter-card {
+
+    padding: 18px;
+
+    background: var(--pdzp-white);
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 2px 8px rgba(30, 50, 70, 0.04);
+
+}
+
+
+.filter-header {
+
+    margin-bottom: 18px;
+
+}
+
+
+.filter-title {
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+}
+
+
+.filter-title i {
+
+    color: var(--pdzp-primary);
+
+}
+
+
+.filter-subtitle {
+
+    margin-top: 3px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 11px;
+
+}
+
+.search-wrapper {
+
+    position: relative;
+
+}
+
+
+.search-wrapper i {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 13px;
+
+    z-index: 2;
+
+    color: var(--pdzp-muted);
+
+    transform: translateY(-50%);
+
+}
+
+
+.search-wrapper .form-control {
+
+    padding-left: 36px;
+
+}
+
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.panel {
+
+    overflow: hidden;
+
+    background: var(--pdzp-white);
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 2px 8px rgba(30, 50, 70, 0.04);
+
+}
+
+
+.panel-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 17px 18px;
+
+    border-bottom: 1px solid var(--pdzp-border);
+
+}
+
+
+.panel-title {
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+}
+
+
+.panel-subtitle {
+
+    margin-top: 3px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 11px;
+
+}
+
+
+.master-count {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 27px;
+
+    height: 27px;
+
+    padding: 0 8px;
+
+    background: rgba(0, 123, 255, 0.08);
+
+    color: var(--pdzp-primary);
+
+    border-radius: 7px;
+
+    font-size: 11px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   LISTE MASTER SCROLLABLE
+========================================================= */
+
+.master-list {
+
+    height: 680px;
+
+    max-height: 680px;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+}
+
+
+.master-list::-webkit-scrollbar {
+
+    width: 6px;
+
+}
+
+
+.master-list::-webkit-scrollbar-track {
+
+    background: #f5f7fa;
+
+}
+
+
+.master-list::-webkit-scrollbar-thumb {
+
+    background: #cfd6dd;
+
+    border-radius: 10px;
+
+}
+
+
+/* =========================================================
+   MASTER ITEM
+========================================================= */
+
+.master-item {
+
+    padding: 15px 17px;
+
+    border-bottom: 1px solid #edf0f3;
+
+    cursor: pointer;
+
+    transition: 0.15s ease;
+
+}
+
+
+.master-item:hover {
+
+    background: #f8fbff;
+
+}
+
+
+.master-item.active {
+
+    padding-left: 14px;
+
+    background: rgba(0, 123, 255, 0.055);
+
+    border-left: 3px solid var(--pdzp-primary);
+
+}
+
+
+.master-reference {
+
+    margin-bottom: 6px;
+
+    color: var(--pdzp-primary);
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+}
+
+
+.master-title {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    line-height: 1.45;
+
+}
+
+
+.master-location {
+
+    margin-top: 7px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.master-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-top: 10px;
+
+}
+
+
+.master-amount {
+
+    color: var(--pdzp-dark);
+
+    font-size: 11px;
+
+    font-weight: bold;
+
+}
+
+
+.master-rate {
+
+    padding: 3px 7px;
+
+    background: var(--pdzp-orange-light);
+
+    color: var(--pdzp-orange);
+
+    border-radius: 5px;
+
+    font-size: 9px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   DETAIL HEADER
+========================================================= */
+
+.detail-header {
+
+    padding: 19px 20px;
+
+    border-bottom: 1px solid var(--pdzp-border);
+
+}
+
+.detail-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+
+.detail-reference {
+
+    margin-bottom: 5px;
+
+    color: var(--pdzp-primary);
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+}
+
+
+.detail-title {
+
+    margin: 0;
+
+    color: var(--pdzp-dark);
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    line-height: 1.4;
+
+}
+
+.detail-commune {
+    flex: 0 0 auto;
+    text-align: right;
+    font-size: 1rem;
+    font-weight: bold;
+
+}
+
+
+.detail-content {
+
+    padding: 20px;
+
+}
+
+
+.detail-section {
+
+    margin-bottom: 25px;
+
+}
+
+
+.detail-section:last-child {
+
+    margin-bottom: 0;
+
+}
+
+
+.detail-section-title {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom: 13px;
+
+    color: var(--pdzp-dark);
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+}
+
+
+.detail-section-title-left {
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+
+.detail-section-title-left i {
+
+    margin-right: 8px;
+
+    color: var(--pdzp-primary);
+
+}
+
+
+/* =========================================================
+   INFORMATIONS GENERALES
+========================================================= */
+
+.general-info-card {
+
+    height: 100%;
+
+    padding: 14px;
+
+    background: #fafbfd;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+/*
+   Border gauche sur les TROIS informations :
+   Prestataire
+   Type
+   Taux
+*/
+
+.general-info-pres {
+
+    border-left: 3px solid var(--pdzp-primary);
+
+}
+
+.general-info-type {
+
+    border-left: 3px solid var(--pdzp-success);
+
+}
+
+.general-info-taux {
+
+    border-left: 3px solid var(--pdzp-orange);
+
+}
+
+
+.general-info-label {
+
+    margin-bottom: 5px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.general-info-value {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   MONTANTS
+========================================================= */
+
+.amount-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+
+.amount-card {
+
+    min-height: 75px;
+
+    padding: 13px 14px;
+
+    background: #fff;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+.amount-card.contract {
+
+    border-top: 3px solid var(--pdzp-primary);
+
+}
+
+
+.amount-card.disbursed {
+
+    border-top: 3px solid var(--pdzp-success);
+
+}
+
+
+.amount-card.balance {
+
+    border-top: 3px solid var(--pdzp-orange);
+
+}
+
+
+.amount-card.rate {
+
+    border-top: 3px solid #6c757d;
+
+}
+
+
+.amount-label {
+
+    margin-bottom: 8px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.amount-value {
+
+    color: var(--pdzp-dark);
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   FINANCEMENT
+========================================================= */
+
+.financing-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+
+.financing-card {
+
+    padding: 13px 14px;
+
+    background: #fff;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+.financing-bailleur {
+
+    border-top: 3px solid var(--pdzp-primary);
+
+}
+
+
+.financing-counterpart {
+
+    border-top: 3px solid var(--pdzp-orange);
+
+}
+
+
+.financing-top {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+}
+
+
+.financing-name {
+
+    color: var(--pdzp-dark);
+
+    font-size: 11px;
+
+    font-weight: bold;
+
+}
+
+
+.financing-rate {
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+}
+
+
+.financing-amount {
+
+    margin-top: 9px;
+
+    color: var(--pdzp-dark);
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   BOUTONS SECTION
+========================================================= */
+
+.btn-section {
+
+    padding: 6px 10px;
+
+    border-radius: 6px;
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   TABLE DECOMPTES
+========================================================= */
+
+.decompte-table-wrapper {
+
+    overflow-x: auto;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+.decompte-table {
+
+    width: 100%;
+
+    min-width: 850px;
+
+    margin: 0;
+
+    border-collapse: collapse;
+
+    font-size: 10px;
+
+}
+
+
+.decompte-table th {
+
+    padding: 10px 9px;
+
+    background: #f7f9fb;
+
+    border-bottom: 1px solid var(--pdzp-border);
+
+    color: #66727f;
+
+    font-size: 9px;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+}
+
+
+.decompte-table td {
+
+    padding: 10px 9px;
+
+    border-bottom: 1px solid #edf0f3;
+
+    white-space: nowrap;
+
+}
+
+
+.decompte-table tfoot td {
+
+    background: #fafbfd;
+
+    border-top: 1px solid var(--pdzp-border);
+
+    font-weight: bold;
+
+}
+
+
+.decompte-number {
+
+    color: var(--pdzp-primary);
+
+    font-weight: bold;
+
+}
+
+
+.btn-edit-decompte {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 27px;
+
+    height: 27px;
+
+    padding: 0;
+
+    border: 1px solid #dce2e7;
+
+    background: #fff;
+
+    color: var(--pdzp-primary);
+
+    border-radius: 5px;
+
+}
+
+
+.btn-edit-decompte:hover {
+
+    background: rgba(0, 123, 255, 0.07);
+
+}
+
+
+/* =========================================================
+   VALIDATION DECOMPTE
+========================================================= */
+
+.decompte-validation {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 10px;
+
+    padding: 9px 11px;
+
+    border-radius: 7px;
+
+    font-size: 10px;
+
+    font-weight: bold;
+
+}
+
+
+.decompte-validation.valid {
+
+    background: rgba(20, 217, 103, 0.08);
+
+    color: #0a9947;
+
+}
+
+
+.decompte-validation.pending {
+
+    background: rgba(0, 123, 255, 0.06);
+
+    color: #2475b9;
+
+}
+
+
+.decompte-validation.invalid {
+
+    background: rgba(220, 53, 69, 0.08);
+
+    color: #c52f40;
+
+}
+
+
+/* =========================================================
+   DEPENSES AFFICHAGE
+========================================================= */
+
+.expense-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+
+.expense-item {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    min-height: 64px;
+
+    padding: 11px 13px;
+
+    background: #fff;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+.expense-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+}
+
+
+.expense-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 34px;
+
+    width: 34px;
+
+    height: 34px;
+
+    background: rgba(0, 123, 255, 0.08);
+
+    color: var(--pdzp-primary);
+
+    border-radius: 8px;
+
+}
+
+
+.expense-label {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.expense-provider {
+
+    margin-top: 3px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.expense-value {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+}
+
+
+/* =========================================================
+   MODIFICATION DEPENSES
+========================================================= */
+
+.expense-edit-row {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 5px;
+
+    padding: 12px 13px;
+
+
+    background: #fafbfd;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+.expense-edit-row:last-child {
+    margin-right: 0;
+    margin-bottom: 0;
+}
+
+
+.expense-edit-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+}
+
+
+.expense-edit-input {
+
+    width: 200px;
+
+    flex: 0 0 200px;
+
+}
+
+
+.expense-edit-input .form-control {
+
+    text-align: right;
+
+    font-weight: bold;
+
+}
+
+
+/* =========================================================
+   GARANTIES
+========================================================= */
+
+.guarantees-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+
+.guarantee-item {
+
+    padding: 13px 14px;
+
+    background: #fff;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 8px;
+
+}
+
+
+.guarantee-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+}
+
+
+.guarantee-name {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.guarantee-status {
+
+    padding: 3px 7px;
+
+    background: rgba(20, 217, 103, 0.10);
+
+    color: #0c9e4a;
+
+    border-radius: 5px;
+
+    font-size: 9px;
+
+    font-weight: bold;
+
+}
+
+
+.guarantee-details {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-top: 12px;
+
+}
+
+
+.guarantee-detail {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+
+}
+
+
+.guarantee-detail span {
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.guarantee-detail strong {
+
+    color: var(--pdzp-dark);
+
+    font-size: 11px;
+
+}
+
+
+.guarantee-period {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+}
+
+
+.btn-delete-guarantee {
+
+    padding: 0 0 0 5px;
+
+    border: 0;
+
+    background: transparent;
+
+    color: var(--pdzp-danger);
+
+    cursor: pointer;
+
+}
+
+
+/* =========================================================
+   FINANCEMENT CONTROL
+========================================================= */
+
+.financement-control {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 10px 12px;
+
+    background: #f7f9fb;
+
+    border: 1px solid var(--pdzp-border);
+
+    border-radius: 7px;
+
+    color: #66727f;
+
+    font-size: 11px;
+
+}
+
+
+.financement-control strong {
+
+    color: var(--pdzp-dark);
+
+    font-size: 12px;
+
+}
+
+
+.financement-control.valid {
+
+    background: rgba(20, 217, 103, 0.07);
+
+}
+
+
+.financement-control.valid strong {
+
+    color: #0a9c48;
+
+}
+
+
+.financement-control.invalid {
+
+    background: rgba(220, 53, 69, 0.06);
+
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.empty-state {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 250px;
+
+    padding: 30px;
+
+    text-align: center;
+
+}
+
+
+.empty-state i {
+
+    margin-bottom: 12px;
+
+    color: #cbd3da;
+
+    font-size: 35px;
+
+}
+
+
+.empty-state-title {
+
+    color: var(--pdzp-dark);
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+}
+
+
+.empty-state-text {
+
+    margin-top: 4px;
+
+    color: var(--pdzp-muted);
+
+    font-size: 10px;
+
+}
+
+
+.section-form-title {
+
+    margin-bottom: 13px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.section-form-title i {
+
+    color: var(--pdzp-primary);
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1199.98px) {
+
+    .amount-grid,
+    .financing-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+
+@media (max-width: 767.98px) {
+
+    .page-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+
+    .btn-new {
+
+        width: 100%;
+
+    }
+
+
+    .master-list {
+
+        height: 450px;
+
+        max-height: 450px;
+
+    }
+
+
+    .expense-grid,
+    .guarantees-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .expense-edit-row {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+
+    .expense-edit-input {
+
+        width: 100%;
+
+        flex: none;
+
+    }
+
+}
+
+
+@media (max-width: 575.98px) {
+
+    .amount-grid,
+    .financing-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .detail-content {
+
+        padding: 15px;
+
+    }
+
+}
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-grow-1 p-3">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 app-title">Gestion des décaissements</h1>
+            <div class="d-flex gap-2">
+                <!-- Export buttons -->
+                <div class="dropdown">
+                    <button class="btn btn-add dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>
+                        Export
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="excel" data-name="Liste des resultats du PDZP/PNDL"><i class="fas fa-file-excel me-1"></i> Excel</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="csv" data-name="Liste des resultats du PDZP/PNDL"><i class="fas fa-file-csv me-1"></i> CSV</a></li>
+                        <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Liste des resultats du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
+                    </ul>
+                </div>
+                <!-- Add new marché button -->
+                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau</a>
+            </div>
+        </div>
+
+        <!-- Toast Succès -->
+        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-check-double"></i>
+                </div>
+                <div class="message text-center" th:text="${successMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <!-- Toast Danger -->
+        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+            <div class="content">
+                <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
+                <div class="icon-circle" aria-hidden="true">
+                    <i class="fa fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="message text-center" th:text="${errorMessage}"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <div class="container-fluid decaissement-page py-4">
+            <div class="filter-card mb-4">
+                <div class="row g-3">
+                    <div class="col-xl-3 col-md-6">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="filterType">
+                            <option value="">Tous les types</option>
+                            <option value="Formation">Formation</option>
+                            <option value="Atelier">Atelier</option>
+                            <option value="Travaux">Travaux</option>
+                            <option value="Consultance">Consultance</option>
+                            <option value="Fournitures">Fournitures</option>
+                        </select>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <label class="form-label">Période</label>
+                        <select class="form-select" id="filterPeriode">
+                            <option value="">
+                                Toutes les périodes
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label class="form-label">
+                            Prestataire
+                        </label>
+
+                        <select class="form-select" id="filterPrestataire">
+
+                            <option value="">
+                                Tous les prestataires
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label class="form-label">
+                            Commune
+                        </label>
+                        <select
+                                class="form-select"
+                                id="filterCommune"
+                        >
+
+                            <option value="">
+                                Toutes les communes
+                            </option>
+
+                        </select>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================================
+                 MASTER / DETAIL
+            ====================================================== -->
+
+            <div class="row g-4">
+
+
+                <!-- =================================================
+                     MASTER
+                ================================================== -->
+
+                <div class="col-xl-4 col-lg-4 col-12">
+
+                    <div class="panel master-panel">
+
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <div class="panel-title">
+                                    Marchés / Activités
+                                </div>
+
+                                <div class="panel-subtitle">
+                                    Liste des opérations financières
+                                </div>
+
+                            </div>
+
+
+                            <span
+                                    class="master-count"
+                                    id="masterCount"
+                            >
+                        0
+                    </span>
+
+                        </div>
+
+
+                        <div
+                                class="master-list"
+                                id="masterList"
+                        ></div>
+
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     DETAIL
+                ================================================== -->
+
+                <div class="col-xl-8 col-lg-8 col-12">
+
+                    <div class="panel detail-panel">
+
+
+                        <div
+                                class="detail-header"
+                                id="detailHeader"
+                        ></div>
+
+
+                        <div
+                                class="detail-content"
+                                id="detailContent"
+                        >
+
+                            <!-- =================================================
+                                 INFORMATIONS GENERALES
+                            ================================================== -->
+
+                            <section class="detail-section">
+
+                                <div class="detail-section-title">
+
+                                    <div class="detail-section-title-left">
+
+                                        <i class="fas fa-info-circle"></i>
+
+                                        Informations générales
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- GENERALITES -->
+
+                                <div class="row g-3 mb-3">
+
+
+                                    <!-- PRESTATAIRE -->
+
+                                    <div class="col-md-4">
+
+                                        <div class="
+                                    general-info-card
+                                    general-info-pres
+                                ">
+
+                                            <div class="general-info-label">
+                                                Prestataire
+                                            </div>
+
+                                            <div
+                                                    class="general-info-value"
+                                                    id="detailPrestataire"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- TYPE -->
+
+                                    <div class="col-md-4">
+
+                                        <div class="
+                                    general-info-card
+                                    general-info-type
+                                ">
+
+                                            <div class="general-info-label">
+                                                Type
+                                            </div>
+
+                                            <div
+                                                    class="general-info-value"
+                                                    id="detailType"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- TAUX -->
+
+                                    <div class="col-md-4">
+
+                                        <div class="
+                                    general-info-card
+                                    general-info-taux
+                                ">
+
+                                            <div class="general-info-label">
+                                                Taux de décaissement
+                                            </div>
+
+                                            <div
+                                                    class="general-info-value"
+                                                    id="detailRate"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <!-- =================================================
+                                     MONTANTS
+                                ================================================== -->
+
+                                <div class="amount-grid">
+
+
+                                    <div class="amount-card contract">
+
+                                        <div class="amount-label">
+                                            Montant du contrat
+                                        </div>
+
+                                        <div
+                                                class="amount-value"
+                                                id="detailContractAmount"
+                                        ></div>
+
+                                    </div>
+
+
+                                    <div class="amount-card disbursed">
+
+                                        <div class="amount-label">
+                                            Montant décaissé
+                                        </div>
+
+                                        <div
+                                                class="amount-value"
+                                                id="detailDisbursedAmount"
+                                        ></div>
+
+                                    </div>
+
+
+                                    <div class="amount-card balance">
+
+                                        <div class="amount-label">
+                                            Solde
+                                        </div>
+
+                                        <div
+                                                class="amount-value"
+                                                id="detailBalance"
+                                        ></div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+
+                            <!-- =================================================
+                                 SOURCES DE FINANCEMENT
+                            ================================================== -->
+
+                            <section class="detail-section">
+
+                                <div class="detail-section-title">
+
+                                    <div class="detail-section-title-left">
+
+                                        <i class="fas fa-chart-pie"></i>
+
+                                        Sources de financement
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="financing-grid">
+
+
+                                    <div class="
+                                financing-card
+                                financing-bailleur
+                            ">
+
+                                        <div class="financing-top">
+
+                                    <span class="financing-name">
+                                        BAD
+                                    </span>
+
+                                            <span
+                                                    class="financing-rate"
+                                                    id="rateBAD"
+                                            ></span>
+
+                                        </div>
+
+                                        <div
+                                                class="financing-amount"
+                                                id="amountBAD"
+                                        ></div>
+
+                                    </div>
+
+
+
+                                    <div class="
+                                financing-card
+                                financing-bailleur
+                            ">
+
+                                        <div class="financing-top">
+
+                                    <span class="financing-name">
+                                        OFID
+                                    </span>
+
+                                            <span
+                                                    class="financing-rate"
+                                                    id="rateOFID"
+                                            ></span>
+
+                                        </div>
+
+                                        <div
+                                                class="financing-amount"
+                                                id="amountOFID"
+                                        ></div>
+
+                                    </div>
+
+
+
+                                    <div class="
+                                financing-card
+                                financing-counterpart
+                            ">
+
+                                        <div class="financing-top">
+
+                                    <span class="financing-name">
+                                        ETAT
+                                    </span>
+
+                                            <span
+                                                    class="financing-rate"
+                                                    id="rateETAT"
+                                            ></span>
+
+                                        </div>
+
+                                        <div
+                                                class="financing-amount"
+                                                id="amountETAT"
+                                        ></div>
+
+                                    </div>
+
+
+
+                                    <div class="
+                                financing-card
+                                financing-counterpart
+                            ">
+
+                                        <div class="financing-top">
+
+                                    <span class="financing-name">
+                                        CT
+                                    </span>
+
+                                            <span
+                                                    class="financing-rate"
+                                                    id="rateCT"
+                                            ></span>
+
+                                        </div>
+
+                                        <div
+                                                class="financing-amount"
+                                                id="amountCT"
+                                        ></div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+
+                            <!-- =================================================
+                                 DECOMPTES
+                            ================================================== -->
+
+                            <section class="detail-section">
+
+                                <div class="detail-section-title">
+
+                                    <div class="detail-section-title-left">
+
+                                        <i class="fas fa-receipt"></i>
+
+                                        Décomptes
+
+                                    </div>
+
+
+                                    <button
+                                            type="button"
+                                            class="
+                                    btn
+                                    btn-add sm
+                                    btn-section
+                                    btn-add-decompte
+                                "
+                                            id="btnAddDecompte"
+                                    >
+
+                                        <i class="fas fa-plus me-1"></i>
+
+                                        Nouveau
+
+                                    </button>
+
+                                </div>
+
+
+                                <div id="decompteContainer"></div>
+
+                            </section>
+
+
+
+                            <!-- =================================================
+                                 DEPENSES
+                            ================================================== -->
+
+                            <section
+                                    class="detail-section"
+                                    id="expensesSection"
+                            >
+
+                                <div class="detail-section-title">
+
+                                    <div class="detail-section-title-left">
+
+                                        <i class="fas fa-list-check"></i>
+
+                                        Détail des dépenses
+
+                                    </div>
+
+
+                                    <button
+                                            type="button"
+                                            class="
+                                    btn
+                                    btn-edit sm
+                                    btn-section
+                                "
+                                            id="btnEditExpenses"
+                                    >
+
+                                        <i class="fas fa-pen-alt me-1"></i>
+
+                                        Modifier
+
+                                    </button>
+
+                                </div>
+
+
+                                <div
+                                        id="expenseGrid"
+                                        class="expense-grid"
+                                ></div>
+
+                            </section>
+
+                            <section class="detail-section">
+
+                                <div class="detail-section-title">
+
+                                    <div class="detail-section-title-left">
+
+                                        <i class="fas fa-shield"></i>
+
+                                        Cautions et garanties
+
+                                    </div>
+
+
+                                    <button
+                                            type="button"
+                                            class="
+                                    btn
+                                    btn-add sm
+                                    btn-section
+                                "
+                                            id="btnAddGarantie"
+                                    >
+
+                                        <i class="fas fa-plus me-1"></i>
+
+                                        Nouveau
+
+                                    </button>
+
+                                </div>
+
+
+                                <div
+                                        id="guaranteesGrid"
+                                        class="guarantees-grid"
+                                ></div>
+
+                            </section>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold fs-5">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau décaissement
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newDecaissementForm" method="post">
+                        <div class="section-form-title">
+                            <i class="fas fa-info-circle me-2"></i>Informations générales
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-8">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="newTitre" required placeholder="Marché / activité">
+                                        <label>Marché / activité <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <select class="form-select" id="newType" required>
+                                            <option value="">Sélectionner</option>
+                                            <option value="Formation">Formation</option>
+                                            <option value="Atelier">Atelier</option>
+                                            <option value="Travaux">Travaux</option>
+                                            <option value="Consultance">Consultance</option>
+                                            <option value="Fournitures">Fournitures</option>
+                                        </select>
+                                        <label>Type <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="row mb-2">
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control"  id="newPrestataire" required placeholder="Prestataire">
+                                        <label>Prestataire <span style="color: red;">*</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <div class="form-floating">
+                                            <input type="number" step="1" class="form-control" id="newPeriode" min="2020" required placeholder="Période">
+                                            <label>Période <span style="color: red;">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="number" class="form-control" id="newMontant" min="0" required placeholder="Montant du contrat">
+                                        <label>Montant du contrat <span style="color: red;">*</span></label>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-form-title mt-4">
+                                <i class="fas fa-chart-pie me-2"></i> Sources de financement
+                            </div>
+
+                        <div class="mb-3">
+                                <div class="row mb-2">
+                                    <div class="col-md-3">
+                                        <label>BAD <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control financement-input" required data-source="BAD"value="0" min="0" step="1">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label>OFID <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control financement-input" required data-source="OFID" value="0" min="0" step="1">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label>ETAT <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control financement-input" required data-source="ETAT" value="0" min="0" strep="1">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label>CT <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control financement-input" required data-source="CT" value="0" min="0" step="1">
+                                    </div>
+                                </div>
+                            </div>
+
+                        <div id="financementControl" class="financement-control mt-3">
+                            <span>
+                                <i class="fas fa-check me-2"></i> Total des sources de financement
+                            </span>
+                            <strong id="financementTotal">0 FCFA</strong>
+                        </div>
+
+                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
+                            <button type="submit" class="btn btn-add">Enregistrer</button>
+                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+            class="modal fade"
+            id="decompteModal"
+            tabindex="-1"
+    >
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+
+                        <h5
+                                class="modal-title"
+                                id="decompteModalTitle"
+                        >
+                            Ajouter un décompte
+                        </h5>
+
+                        <div class="modal-subtitle">
+                            Enregistrer les informations du décompte
+                        </div>
+
+                    </div>
+
+
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+
+                <form id="decompteForm">
+
+                    <input
+                            type="hidden"
+                            id="decompteItemId"
+                    >
+
+                    <input
+                            type="hidden"
+                            id="decompteEditIndex"
+                            value="-1"
+                    >
+
+
+                    <div class="modal-body">
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    N°
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control"
+                                        id="decompteNumero"
+                                        min="1"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Date
+                                </label>
+
+                                <input
+                                        type="date"
+                                        class="form-control"
+                                        id="decompteDate"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Référence
+                                </label>
+
+                                <input
+                                        type="text"
+                                        class="form-control"
+                                        id="decompteReference"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-12">
+
+                                <label class="form-label">
+                                    Montant du décompte
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control"
+                                        id="decompteMontant"
+                                        min="0"
+                                        required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+
+                        <div class="section-form-title mt-4">
+
+                            <i class="fas fa-chart-pie me-2"></i>
+
+                            Répartition du décompte
+
+                        </div>
+
+
+                        <div class="row g-3">
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Part FAD
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control decompte-source-input"
+                                        id="decompteFad"
+                                        min="0"
+                                        value="0"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Part OFID
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control decompte-source-input"
+                                        id="decompteOfid"
+                                        min="0"
+                                        value="0"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Part ETAT
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control decompte-source-input"
+                                        id="decompteEtat"
+                                        min="0"
+                                        value="0"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Part CT
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control decompte-source-input"
+                                        id="decompteCt"
+                                        min="0"
+                                        value="0"
+                                        required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                                id="decompteControl"
+                                class="financement-control mt-3"
+                        >
+
+                        <span>
+
+                            <i class="fas fa-check me-2"></i>
+
+                            Total des sources
+
+                        </span>
+
+
+                            <strong id="decompteSourceTotal">
+                                0 FCFA
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                                type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal"
+                        >
+                            Annuler
+                        </button>
+
+
+                        <button
+                                type="submit"
+                                class="btn btn-primary"
+                                id="btnSaveDecompte"
+                        >
+
+                            <i class="fas fa-check me-2"></i>
+
+                            Ajouter
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div
+            class="modal fade"
+            id="garantieModal"
+            tabindex="-1"
+    >
+
+        <div class="modal-dialog modal-md modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Ajouter une caution / garantie
+                    </h5>
+
+
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+
+                <form id="garantieForm">
+
+                    <input
+                            type="hidden"
+                            id="garantieItemId"
+                    >
+
+
+                    <div class="modal-body">
+
+                        <div class="row g-3">
+
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Type de garantie
+                                </label>
+
+                                <input
+                                        type="text"
+                                        class="form-control"
+                                        id="garantieType"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Statut
+                                </label>
+
+                                <select
+                                        class="form-select"
+                                        id="garantieStatut"
+                                >
+
+                                    <option value="Valide">
+                                        Valide
+                                    </option>
+
+                                    <option value="En attente">
+                                        En attente
+                                    </option>
+
+                                    <option value="Expirée">
+                                        Expirée
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Montant
+                                </label>
+
+                                <input
+                                        type="number"
+                                        class="form-control"
+                                        id="garantieMontant"
+                                        min="0"
+                                        value="0"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Début
+                                </label>
+
+                                <input
+                                        type="date"
+                                        class="form-control"
+                                        id="garantieDebut"
+                                        required
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Fin
+                                </label>
+
+                                <input
+                                        type="date"
+                                        class="form-control"
+                                        id="garantieFin"
+                                        required
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                                type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal"
+                        >
+                            Annuler
+                        </button>
+
+
+                        <button
+                                type="submit"
+                                class="btn btn-primary"
+                        >
+
+                            <i class="fas fa-check me-2"></i>
+
+                            Ajouter
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</main>
+<footer class="footer mt-auto py-3 bg-light">
+    <th:block th:replace="~{fragments/layout :: footer}"></th:block>
+    <script>
+  /* =========================================================
+   DONNEES
+========================================================= */
+
+let decaissements = [
+
+    {
+        id: 1,
+
+        reference: "FOR-2026-001",
+        commune: "KEUR BAKA",
+        titre:
+            "Formation des bénéficiaires sur la gestion des infrastructures",
+
+        type: "Formation",
+
+        prestataire:
+            "Cabinet Expertise & Développement",
+
+        periode: "2026",
+
+        montant: 15000000,
+
+        financement: {
+            bad: 9000000,
+            ofid: 3000000,
+            etat: 2000000,
+            ct: 1000000
+        },
+
+        decomptes: [
+
+            {
+                numero: 1,
+                date: "15/02/2026",
+                reference: "DEC-001",
+                montant: 5000000,
+                fad: 3000000,
+                ofid: 1000000,
+                etat: 700000,
+                ct: 300000
+            },
+
+            {
+                numero: 2,
+                date: "20/04/2026",
+                reference: "DEC-002",
+                montant: 5000000,
+                fad: 3000000,
+                ofid: 1000000,
+                etat: 700000,
+                ct: 300000
+            }
+
+        ],
+
+        depenses: [
+
+            {
+                libelle: "Coût du formateur",
+                prestataire: "Cabinet Expertise & Développement",
+                montant: 3500000
+            },
+
+            {
+                libelle: "Hôtel",
+                prestataire: "Hôtel partenaire",
+                montant: 2800000
+            },
+
+            {
+                libelle: "Restauration",
+                prestataire: "Prestataire restauration",
+                montant: 2500000
+            },
+
+            {
+                libelle: "Carburant",
+                prestataire: "Fournisseur carburant",
+                montant: 1200000
+            },
+
+            {
+                libelle: "Perdiems",
+                prestataire: "Bénéficiaires",
+                montant: 3200000
+            },
+
+            {
+                libelle: "Logistique",
+                prestataire: "Prestataire logistique",
+                montant: 1800000
+            }
+
+        ],
+
+        garanties: [
+
+            {
+                type: "Caution de bonne exécution",
+                statut: "Valide",
+                montant: 750000,
+                debut: "10/01/2026",
+                fin: "10/01/2027"
+            },
+
+            {
+                type: "Garantie d'avance",
+                statut: "Valide",
+                montant: 1500000,
+                debut: "10/01/2026",
+                fin: "30/06/2026"
+            }
+
+        ]
+
+    },
+
+
+    {
+        id: 2,
+
+        reference: "TRX-2026-014",
+        commune: "TOURE MBONDE",
+
+        titre:
+            "Réhabilitation de pistes rurales",
+
+        type: "Travaux",
+
+        prestataire:
+            "Entreprise Générale des Travaux SA",
+
+        periode: "2026",
+
+        montant: 2650000000,
+
+        financement: {
+            bad: 1800000000,
+            ofid: 600000000,
+            etat: 150000000,
+            ct: 100000000
+        },
+
+        decomptes: [
+
+            {
+                numero: 1,
+                date: "10/03/2026",
+                reference: "DCP-001",
+                montant: 650000000,
+                fad: 450000000,
+                ofid: 150000000,
+                etat: 30000000,
+                ct: 20000000
+            },
+
+            {
+                numero: 2,
+                date: "15/05/2026",
+                reference: "DCP-002",
+                montant: 500000000,
+                fad: 340000000,
+                ofid: 110000000,
+                etat: 30000000,
+                ct: 20000000
+            }
+
+        ],
+
+        depenses: null,
+
+        garanties: [
+
+            {
+                type: "Caution de bonne exécution",
+                statut: "Valide",
+                montant: 132500000,
+                debut: "15/01/2026",
+                fin: "15/01/2028"
+            }
+
+        ]
+
+    },
+
+
+    {
+        id: 3,
+
+        reference: "CONS-2025-008",
+        commune: "TOCKY GARE",
+
+        titre:
+            "Assistance technique et accompagnement des organisations",
+
+        type: "Consultance",
+
+        prestataire:
+            "Bureau d'Études Conseil Afrique",
+
+        periode: "2025",
+
+        montant: 185000000,
+
+        financement: {
+            bad: 120000000,
+            ofid: 45000000,
+            etat: 10000000,
+            ct: 10000000
+        },
+
+        decomptes: [
+
+            {
+                numero: 1,
+                date: "20/06/2025",
+                reference: "DEC-CONS-001",
+                montant: 92500000,
+                fad: 60000000,
+                ofid: 22500000,
+                etat: 5000000,
+                ct: 5000000
+            }
+
+        ],
+
+        depenses: null,
+
+        garanties: [
+
+            {
+                type: "Garantie de bonne exécution",
+                statut: "Valide",
+                montant: 9250000,
+                debut: "10/02/2025",
+                fin: "10/02/2026"
+            }
+
+        ]
+
+    },
+
+
+    {
+        id: 4,
+
+        reference: "FOU-2025-021",
+
+        titre:
+            "Acquisition de matériel et équipements",
+            commune: "FONGOLEMI",
+
+        type: "Fournitures",
+
+        prestataire:
+            "Société Africaine de Fournitures",
+
+        periode: "2025",
+
+        montant: 420000000,
+
+        financement: {
+            bad: 260000000,
+            ofid: 100000000,
+            etat: 30000000,
+            ct: 30000000
+        },
+
+        decomptes: [
+
+            {
+                numero: 1,
+                date: "12/08/2025",
+                reference: "DEC-FOU-001",
+                montant: 210000000,
+                fad: 130000000,
+                ofid: 50000000,
+                etat: 15000000,
+                ct: 15000000
+            },
+
+            {
+                numero: 2,
+                date: "20/10/2025",
+                reference: "DEC-FOU-002",
+                montant: 210000000,
+                fad: 130000000,
+                ofid: 50000000,
+                etat: 15000000,
+                ct: 15000000
+            }
+
+        ],
+
+        depenses: null,
+
+        garanties: [
+
+            {
+                type: "Caution de bonne exécution",
+                statut: "Valide",
+                montant: 21000000,
+                debut: "05/03/2025",
+                fin: "05/03/2026"
+            }
+
+        ]
+
+    }
+
+];
+
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let selectedDecaissementId = null;
+
+/* =========================================================
+   FORMATAGE
+========================================================= */
+
+function formatFCFA(value) {
+
+    return new Intl.NumberFormat(
+        "fr-FR",
+        {
+            maximumFractionDigits: 0
+        }
+    ).format(value || 0) + " FCFA";
+
+}
+
+
+function formatPercent(value) {
+
+    return new Intl.NumberFormat(
+        "fr-FR",
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    ).format(value || 0) + " %";
+
+}
+
+
+function escapeHtml(value) {
+
+    return String(value ?? "")
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;")
+
+        .replace(/"/g, "&quot;")
+
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* =========================================================
+   CALCULS
+========================================================= */
+
+function getDisbursedAmount(item) {
+
+    return (item.decomptes || [])
+        .reduce(
+            (sum, dec) =>
+                sum +
+                Number(dec.montant || 0),
+            0
+        );
+
+}
+
+
+function getBalance(item) {
+
+    return Math.max(
+
+        Number(item.montant || 0) -
+        getDisbursedAmount(item),
+
+        0
+
+    );
+
+}
+
+
+function calculateDisbursementRate(item) {
+
+    if (!item.montant) {
+
+        return 0;
+
+    }
+
+
+    return (
+
+        getDisbursedAmount(item) /
+        item.montant
+
+    ) * 100;
+
+}
+
+
+function getFinancingRate(
+    value,
+    total
+) {
+
+    if (!total) {
+
+        return 0;
+
+    }
+
+
+    return (
+
+        Number(value || 0) /
+        Number(total)
+
+    ) * 100;
+
+}
+
+
+/* =========================================================
+   INITIALISATION
+========================================================= */
+
+$(document).ready(function() {
+
+    initFilters();
+
+    initEvents();
+
+    renderMaster(decaissements);
+
+    if (decaissements.length) {
+        selectDecaissement(decaissements[0].id);
+    }
+
+});
+
+
+/* =========================================================
+   EVENEMENTS
+========================================================= */
+
+function initEvents() {
+
+    // Les filtres restent pleinement fonctionnels.
+    $("#filterType, #filterPeriode, #filterPrestataire, #filterCommune")
+        .on("change", applyFilters);
+
+    // Suppression des garanties avec confirmation native du navigateur.
+    $(document).on("click", ".btn-delete-guarantee", function() {
+        deleteGarantie(
+            Number($(this).data("item-id")),
+            Number($(this).data("index"))
+        );
+    });
+
+}
+
+
+/* =========================================================
+   FILTRES
+========================================================= */
+
+function initFilters() {
+
+    const periodes = [
+        ...new Set(
+            decaissements.map(
+                item => item.periode
+            )
+        )
+    ].sort();
+
+
+    periodes.forEach(
+        periode => {
+
+            $("#filterPeriode")
+                .append(
+                    new Option(
+                        periode,
+                        periode
+                    )
+                );
+
+        }
+    );
+
+    populatePrestataires();
+    populateCommunes();
+
+}
+
+
+function populatePrestataires() {
+
+    const prestataires = [
+        ...new Set(
+            decaissements.map(
+                item => item.prestataire
+            )
+        )
+    ].sort();
+
+
+    const select =
+        $("#filterPrestataire");
+
+
+    select
+        .find("option:not(:first)")
+        .remove();
+
+
+    prestataires.forEach(
+        prestataire => {
+
+            select.append(
+                new Option(
+                    prestataire,
+                    prestataire
+                )
+            );
+
+        }
+    );
+
+}
+
+function populateCommunes() {
+
+    const communes = [
+        ...new Set(
+            decaissements.map(
+                item => item.commune
+            )
+        )
+    ].sort();
+
+
+    const select =
+        $("#filterCommune");
+
+
+    select
+        .find("option:not(:first)")
+        .remove();
+
+
+    communes.forEach(
+        commune => {
+
+            select.append(
+                new Option(
+                    commune,
+                    commune
+                )
+            );
+
+        }
+    );
+
+}
+
+
+function applyFilters() {
+
+    const type =
+        $("#filterType").val();
+
+
+    const periode =
+        $("#filterPeriode").val();
+
+
+    const prestataire =
+        $("#filterPrestataire").val();
+
+
+    const commune =
+        $("#filterCommune").val();
+
+
+    const filtered =
+        decaissements.filter(
+            item => {
+
+
+                const text = (
+
+                    item.reference +
+                    " " +
+                    item.titre +
+                    " " +
+                    item.prestataire
+
+                ).toLowerCase();
+
+
+                return (
+
+                    (!type ||
+                        item.type === type) &&
+
+                    (!periode ||
+                        item.periode === periode) &&
+
+                    (!prestataire ||
+                        item.prestataire === prestataire) &&
+
+                    (!commune ||
+                        item.commune === commune)
+
+                );
+
+            }
+        );
+
+
+    renderMaster(filtered);
+
+    if (
+        filtered.some(
+            item =>
+                item.id ===
+                selectedDecaissementId
+        )
+    ) {
+
+        renderDetail(
+            decaissements.find(
+                item =>
+                    item.id ===
+                    selectedDecaissementId
+            )
+        );
+
+    }
+    else if (filtered.length) {
+
+        selectDecaissement(
+            filtered[0].id
+        );
+
+    }
+    else {
+
+        selectedDecaissementId = null;
+
+        renderEmptyDetail();
+
+    }
+
+}
+
+
+/* =========================================================
+   MASTER
+========================================================= */
+
+function renderMaster(list) {
+
+    const container =
+        $("#masterList");
+
+
+    container.empty();
+
+
+    $("#masterCount")
+        .text(list.length);
+
+
+    if (!list.length) {
+
+        container.html(`
+
+            <div class="empty-state">
+
+                <i class="fas fa-search"></i>
+
+                <div class="empty-state-title">
+                    Aucun résultat
+                </div>
+
+                <div class="empty-state-text">
+                    Aucun marché ou activité ne correspond aux filtres.
+                </div>
+
+            </div>
+
+        `);
+
+        return;
+
+    }
+
+
+    list.forEach(item => {
+
+        const rate =
+            calculateDisbursementRate(item);
+
+
+        const active =
+            item.id ===
+            selectedDecaissementId
+                ? "active"
+                : "";
+
+
+        container.append(`
+
+            <div
+                class="master-item ${active}"
+                data-id="${item.id}"
+            >
+
+                <div class="master-reference">
+
+                    ${escapeHtml(item.reference)}
+
+                </div>
+
+
+                <div class="master-title">
+
+                    ${escapeHtml(item.titre)}
+
+                </div>
+
+
+                <div class="master-location">
+
+                    <i class="fas fa-map me-1"></i>
+
+                    ${escapeHtml(item.commune)}
+
+                </div>
+
+
+                <div class="master-footer">
+
+                    <span class="master-amount">
+
+                        ${formatFCFA(item.montant)}
+
+                    </span>
+
+
+                    <span class="master-rate">
+
+                        ${formatPercent(rate)}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        `);
+
+    });
+
+
+    $(".master-item")
+        .on(
+            "click",
+            function() {
+
+                selectDecaissement(
+                    Number(
+                        $(this).data("id")
+                    )
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   SELECTION
+========================================================= */
+
+function selectDecaissement(id) {
+
+    selectedDecaissementId = id;
+
+
+    $(".master-item")
+        .removeClass("active");
+
+
+    $(
+        `.master-item[data-id="${id}"]`
+    )
+        .addClass("active");
+
+
+    const item =
+        decaissements.find(
+            item => item.id === id
+        );
+
+
+    renderDetail(item);
+
+}
+
+
+/* =========================================================
+   DETAIL
+========================================================= */
+
+function renderDetail(item) {
+
+    if (!item) {
+
+        renderEmptyDetail();
+
+        return;
+
+    }
+
+
+    /* HEADER */
+
+    $("#detailHeader").html(`
+        <div class="detail-meta">
+            <span class="detail-reference">
+                ${escapeHtml(item.reference)}
+            </span>
+
+            <div class="detail-commune">
+                ${escapeHtml(item.commune || "")}
+            </div>
+        </div>
+
+        <h2 class="detail-title">
+            ${escapeHtml(item.titre)}
+        </h2>
+
+    `);
+
+
+    /* GENERALITES */
+
+    const rate =
+        calculateDisbursementRate(item);
+
+
+    $("#detailPrestataire")
+        .text(item.prestataire);
+
+
+    $("#detailType")
+        .text(item.type);
+
+
+    $("#detailRate")
+        .text(formatPercent(rate));
+
+
+    /* MONTANTS */
+
+    const disbursed =
+        getDisbursedAmount(item);
+
+
+    const balance =
+        getBalance(item);
+
+
+    $("#detailContractAmount")
+        .text(formatFCFA(item.montant));
+
+
+    $("#detailDisbursedAmount")
+        .text(formatFCFA(disbursed));
+
+
+    $("#detailBalance")
+        .text(formatFCFA(balance));
+
+
+    $("#detailAmountRate")
+        .text(formatPercent(rate));
+
+
+    /* FINANCEMENT */
+
+    renderFinancing(item);
+
+
+    /* DECOMPTES */
+
+    renderDecomptes(item);
+
+
+    /* DEPENSES */
+
+    if (item.type === "Formation" || item.type === "Atelier") {
+
+        $("#expensesSection")
+            .show();
+
+        renderExpenses(item);
+
+    }
+    else {
+
+        $("#expensesSection")
+            .hide();
+
+    }
+
+
+    /* GARANTIES */
+
+    renderGuarantees(item);
+
+}
+
+
+/* =========================================================
+   FINANCEMENT
+========================================================= */
+
+function renderFinancing(item) {
+
+    const financing =
+        item.financement || {};
+
+
+    const sources = {
+
+        BAD:
+            Number(financing.bad || 0),
+
+        OFID:
+            Number(financing.ofid || 0),
+
+        ETAT:
+            Number(financing.etat || 0),
+
+        CT:
+            Number(financing.ct || 0)
+
+    };
+
+
+    Object.entries(sources)
+        .forEach(
+            ([source, value]) => {
+
+                $("#amount" + source)
+                    .text(
+                        formatFCFA(value)
+                    );
+
+
+                $("#rate" + source)
+                    .text(
+                        formatPercent(
+                            getFinancingRate(
+                                value,
+                                item.montant
+                            )
+                        )
+                    );
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   DECOMPTES
+========================================================= */
+
+function renderDecomptes(item) {
+
+    const container =
+        $("#decompteContainer");
+
+
+    container.empty();
+
+
+    if (
+        !item.decomptes ||
+        !item.decomptes.length
+    ) {
+
+        container.html(`
+
+            <div class="empty-state">
+
+                <i class="fas fa-receipt"></i>
+
+                <div class="empty-state-title">
+                    Aucun décompte enregistré
+                </div>
+
+            </div>
+
+        `);
+
+        return;
+
+    }
+
+
+    let totalMontant = 0;
+
+    let totalFad = 0;
+
+    let totalOfid = 0;
+
+    let totalEtat = 0;
+
+    let totalCt = 0;
+
+
+    const rows =
+        item.decomptes
+            .map(
+                (dec, index) => {
+
+
+                    totalMontant +=
+                        Number(
+                            dec.montant || 0
+                        );
+
+
+                    totalFad +=
+                        Number(
+                            dec.fad || 0
+                        );
+
+
+                    totalOfid +=
+                        Number(
+                            dec.ofid || 0
+                        );
+
+
+                    totalEtat +=
+                        Number(
+                            dec.etat || 0
+                        );
+
+
+                    totalCt +=
+                        Number(
+                            dec.ct || 0
+                        );
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+
+                                <span class="decompte-number">
+
+                                    ${escapeHtml(
+                                        dec.numero
+                                    )}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+                                ${escapeHtml(dec.date)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(dec.reference)}
+                            </td>
+
+                            <td class="text-end">
+                                ${formatFCFA(dec.montant)}
+                            </td>
+
+                            <td class="text-end">
+                                ${formatFCFA(dec.fad)}
+                            </td>
+
+                            <td class="text-end">
+                                ${formatFCFA(dec.ofid)}
+                            </td>
+
+                            <td class="text-end">
+                                ${formatFCFA(dec.etat)}
+                            </td>
+
+                            <td class="text-end">
+                                ${formatFCFA(dec.ct)}
+                            </td>
+                            <td class="text-end">
+                                <span style="cursor: pointer">
+                                   <i class="fas btn-circle text-warning fa-pen-alt fa-lg me"></i>
+                                </span>
+                            </td>
+                        </tr>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+
+    container.html(`
+
+        <div class="decompte-table-wrapper">
+
+            <table class="decompte-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>N°</th>
+
+                        <th>Date</th>
+
+                        <th>Référence</th>
+
+                        <th class="text-end">
+                            Montant
+                        </th>
+
+                        <th class="text-end">
+                            Part FAD
+                        </th>
+
+                        <th class="text-end">
+                            Part OFID
+                        </th>
+
+                        <th class="text-end">
+                            Part ETAT
+                        </th>
+
+                        <th class="text-end">
+                            Part CT
+                        </th>
+                        <th class="text-end">
+                        </th>
+</tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    ${rows}
+
+                </tbody>
+
+
+                <tfoot>
+
+                    <tr>
+
+                        <td colspan="3">
+                            TOTAL
+                        </td>
+
+                        <td class="text-end">
+                            ${formatFCFA(totalMontant)}
+                        </td>
+
+                        <td class="text-end">
+                            ${formatFCFA(totalFad)}
+                        </td>
+
+                        <td class="text-end">
+                            ${formatFCFA(totalOfid)}
+                        </td>
+
+                        <td class="text-end">
+                            ${formatFCFA(totalEtat)}
+                        </td>
+
+                        <td class="text-end">
+                            ${formatFCFA(totalCt)}
+                        </td>
+</tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+
+        <div
+            id="decompteValidation"
+            class="decompte-validation"
+        ></div>
+
+    `);
+
+
+    validateDecomptes(
+
+        item,
+        totalMontant,
+        totalFad +
+        totalOfid +
+        totalEtat +
+        totalCt
+
+    );
+
+}
+
+
+/* =========================================================
+   VALIDATION DECOMPTES
+========================================================= */
+
+function validateDecomptes(
+    item,
+    totalMontant,
+    totalSources
+) {
+
+    const box =
+        $("#decompteValidation");
+
+
+    if (
+        Math.abs(
+            totalSources -
+            totalMontant
+        ) > 0.01
+    ) {
+
+        box
+            .removeClass(
+                "valid pending"
+            )
+            .addClass("invalid")
+            .html(`
+
+                <i class="fas fa-exclamation"></i>
+
+                La répartition des sources doit correspondre
+                aux montants des décomptes.
+
+            `);
+
+        return;
+
+    }
+
+
+    if (
+        Math.abs(
+            totalMontant -
+            item.montant
+        ) < 0.01
+    ) {
+
+        box
+            .removeClass(
+                "invalid pending"
+            )
+            .addClass("valid")
+            .html(`
+
+                <i class="fas fa-check-circle"></i>
+
+                Cohérence validée — la somme des décomptes
+                correspond au montant contractuel.
+
+            `);
+
+        return;
+
+    }
+
+
+    box
+        .removeClass(
+            "valid invalid"
+        )
+        .addClass("pending")
+        .html(`
+
+            <i class="fas fa-info-circle"></i>
+
+            Suivi en cours —
+            ${formatPercent(
+                totalMontant /
+                item.montant *
+                100
+            )}
+            du montant contractuel est actuellement décompté.
+
+        `);
+
+}
+
+
+/* =========================================================
+   DEPENSES
+========================================================= */
+
+function renderExpenses(item) {
+
+    const container =
+        $("#expenseGrid");
+
+
+    container.empty();
+
+
+    if (
+        !item.depenses ||
+        !item.depenses.length
+    ) {
+
+        container.html(`
+
+            <div class="text-muted small">
+
+                Aucun détail de dépense renseigné.
+
+            </div>
+
+        `);
+
+        return;
+
+    }
+
+
+    item.depenses.forEach(
+        depense => {
+
+            container.append(`
+
+                <div class="expense-item">
+
+                    <div class="expense-left">
+
+                        <div class="expense-icon">
+
+                            <i class="fas fa-coins"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="expense-label">
+
+                                ${escapeHtml(
+                                    depense.libelle
+                                )}
+
+                            </div>
+
+                            <div class="expense-provider">
+
+                                ${escapeHtml(
+                                    depense.prestataire
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="expense-value">
+
+                        ${formatFCFA(
+                            depense.montant
+                        )}
+
+                    </div>
+
+                </div>
+
+            `);
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GARANTIES
+========================================================= */
+
+function renderGuarantees(item) {
+
+    const container =
+        $("#guaranteesGrid");
+
+
+    container.empty();
+
+
+    if (
+        !item.garanties ||
+        !item.garanties.length
+    ) {
+
+        container.html(`
+
+            <div class="text-muted small">
+
+                Aucune caution ou garantie enregistrée.
+
+            </div>
+
+        `);
+
+        return;
+
+    }
+
+
+    item.garanties.forEach(
+        (garantie, index) => {
+
+            container.append(`
+
+                <div class="guarantee-item">
+
+                    <div class="guarantee-header">
+
+                        <span class="guarantee-name">
+
+                            <i class="
+                                bi
+                                bi-shield-check
+                                me-1
+                            "></i>
+
+                            ${escapeHtml(
+                                garantie.type
+                            )}
+
+                        </span>
+
+
+                        <span class="guarantee-status">
+
+                            ${escapeHtml(
+                                garantie.statut
+                            )}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="guarantee-details">
+
+
+                        <div class="guarantee-detail">
+
+                            <span>
+                                Montant
+                            </span>
+
+                            <strong>
+
+                                ${formatFCFA(
+                                    garantie.montant
+                                )}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="guarantee-detail">
+
+                            <span>
+                                Période
+                            </span>
+
+                            <strong class="guarantee-period">
+
+                                ${escapeHtml(
+                                    garantie.debut
+                                )}
+
+                                →
+
+                                ${escapeHtml(
+                                    garantie.fin
+                                )}
+
+
+                                <button
+                                    type="button"
+                                    class="btn-delete-guarantee"
+                                    data-item-id="${item.id}"
+                                    data-index="${index}"
+                                    title="Supprimer"
+                                >
+
+                                    <i class="fas fa-x"></i>
+
+                                </button>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `);
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   SUPPRIMER GARANTIE
+========================================================= */
+
+function deleteGarantie(
+    itemId,
+    index
+) {
+
+    const item =
+        decaissements.find(
+            item => item.id === itemId
+        );
+
+
+    if (!item?.garanties?.[index]) {
+
+        return;
+
+    }
+
+
+    if (
+        !confirm(
+            "Voulez-vous supprimer cette caution / garantie ?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    item.garanties.splice(
+        index,
+        1
+    );
+
+
+    renderDetail(item);
+
+}
+
+$(".financement-input, #newMontant").on("input", updateFinancementControl);
+
+function updateFinancementControl() {
+    const montant = Number($("#newMontant").val() || 0);
+    let total = 0;
+
+    $(".financement-input").each(
+        function() {
+            total += Number($(this).val() || 0);
+        }
+    );
+
+    $("#financementTotal").text(formatFCFA(total));
+
+    const control = $("#financementControl");
+    control.removeClass("valid invalid");
+
+    if (montant > 0 && Math.abs(total - montant) < 0.01) {
+        control.addClass("valid");
+    } else if (total > 0) {
+        control.addClass("invalid");
+    }
+}
+
+/* =========================================================
+   DETAIL VIDE
+========================================================= */
+
+function renderEmptyDetail() {
+
+    $("#detailHeader")
+        .empty();
+
+
+    $("#detailContent")
+        .html(`
+
+            <div class="empty-state">
+
+                <i class="fas fa-wallet"></i>
+
+                <div class="empty-state-title">
+
+                    Aucun décaissement sélectionné
+
+                </div>
+
+                <div class="empty-state-text">
+
+                    Sélectionnez un marché ou une activité
+                    dans la liste.
+
+                </div>
+
+            </div>
+
+        `);
+
+}
+
+  </script>
+</footer>
+<script th:inline="javascript">
+/*<![CDATA[*/
+  function showToast(id) {
+    const toast = document.getElementById(id);
+    if (toast) {
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+      }, 5000);
+
+      setTimeout(() => {
+        toast.classList.remove('hide');
+      }, 5500);
+    }
+  }
+
+  if(/*[[${successMessage != null}]]*/) {
+    showToast('toast-success');
+  }
+
+  if(/*[[${errorMessage != null}]]*/) {
+    showToast('toast-danger');
+  }
+/*]]>*/
+</script>
+</body>
+</html>

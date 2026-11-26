@@ -25,7 +25,10 @@
                     </ul>
                 </div>
                 <!-- Add new button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
+                <a href="#" sec:authorize="hasAuthority('TRAVAUX_AJOUTER')" class="btn btn-add"
+                   data-bs-toggle="modal" data-bs-target="#addModal">
+                    <i class="fas fa-plus me-1"></i> Nouveau
+                </a>
             </div>
         </div>
 
@@ -65,37 +68,43 @@
                         <thead class="thead-month-row">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 140px;">Marché</th>
-                            <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 150px;">Village</th>
-                            <th style="min-width: 160px;">Type d'infrastructures</th>
-                            <th style="min-width: 100px;">Nombre</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Marché</th>
+                            <th>Région</th>
+                            <th>Commune</th>
+                            <th>Village</th>
+                            <th>Type d'infrastructures</th>
+                            <th>Nombre</th>
+                            <th>Indicateur</th>
+                            <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
                         <tfoot class="text-primary">
                         <tr>
                             <th>Code</th>
-                            <th style="min-width: 140px;">Marché</th>
-                            <th style="min-width: 140px;">Commune</th>
-                            <th style="min-width: 150px;">Village</th>
-                            <th style="min-width: 160px;">Type d'infrastructures</th>
-                            <th style="min-width: 100px;">Nombre</th>
-                            <th style="min-width: 120px;">Statut</th>
+                            <th>Marché</th>
+                            <th>Région</th>
+                            <th>Commune</th>
+                            <th>Village</th>
+                            <th>Type d'infrastructures</th>
+                            <th>Nombre</th>
+                            <th>Indicateur</th>
+                            <th>Statut</th>
                             <th></th>
                         </tr>
                         </tfoot>
                         <tbody>
                         <tr class="text-dark" th:each="marcheTravaux : ${marchesTravaux}">
                             <td class="flex-grow-1" th:text="${marcheTravaux.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${marcheTravaux.marche.code}"></td>
-                            <td class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${marcheTravaux.marche.zone.commune}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${marcheTravaux.marche.code}"></td>
+                            <td class="flex-grow-1" th:text="${marcheTravaux.marche.zone.region}"></td>
+                            <td class="flex-grow-1 text-truncate" th:text="${marcheTravaux.marche.zone.commune}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${marcheTravaux.village}"></td>
                             <td class="flex-grow-1 text-truncate" style="max-width: 160px;" th:text="${marcheTravaux.nature}"></td>
                             <td class="flex-grow-1" th:text="${marcheTravaux.formatNumber()}"></td>
+                            <td class="flex-grow-1" th:text="${marcheTravaux.indicateur != null ? marcheTravaux.indicateur.code : ''}"></td>
                             <td>
-                                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${marcheTravaux.getBadge()}" style="max-width: 120px;"
+                                <span class="align-middle flex-grow-1 text-truncate" th:classappend="${marcheTravaux.getBadge()}"
                                       th:text="${#strings.replace(marcheTravaux.statut, '_',' ')}"></span>
                             </td>
 
@@ -104,14 +113,17 @@
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${marcheTravaux.id}">
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
-                                    <div th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+                                    <div sec:authorize="hasAuthority('TRAVAUX_MODIFIER')"
+                                            th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
                                             style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
-                                    <div th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
+                                    <div sec:authorize="hasAuthority('TRAVAUX_MODIFIER')"
+                                            th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
                                         <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisée"></i>
                                     </div>
-                                    <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheTravaux.id}">
+                                    <div style="cursor: pointer" sec:authorize="hasAuthority('TRAVAUX_SUPPRIMER')"
+                                         data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${marcheTravaux.id}">
                                         <i class="fas btn-circle text-danger fa-eraser fa-lg" title="Suppression"></i>
                                     </div>
                                 </div>
@@ -145,6 +157,10 @@
                             <td th:text="${marcheTravaux.marche.code+' : '+marcheTravaux.marche.tache.ptba.description}"></td>
                         </tr>
                         <tr>
+                            <td class="fw-bold col-md-4">Région</td>
+                            <td th:text="${marcheTravaux.marche.zone.region}"></td>
+                        </tr>
+                        <tr>
                             <td class="fw-bold col-md-4">Commune</td>
                             <td th:text="${marcheTravaux.marche.zone.commune}"></td>
                         </tr>
@@ -157,7 +173,7 @@
                             <td th:text="${marcheTravaux.nature}"></td>
                         </tr>
                         <tr>
-                            <td class="fw-bold col-md-4">Nombre</td>
+                            <td class="fw-bold col-md-4">Nombre / Linéaire</td>
                             <td th:text="${marcheTravaux.formatNumber()}"></td>
                         </tr>
                         <tr>
@@ -248,8 +264,8 @@
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" class="form-control" min="1" max="1000" step="1" name="quantite" th:value="${marcheTravaux.formatNumber()}" placeholder="Nombre">
-                                        <label>Nombre <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control" min="1" max="1000" step="0.1" name="quantite" th:value="${marcheTravaux.formatNumber()}" placeholder="Nombre">
+                                        <label>Nombre / Linéaire <span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>
@@ -274,7 +290,7 @@
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-edit">Modifier</button>
+                            <button type="submit" class="btn btn-edit">Valider</button>
                             <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
                         </div>
                     </form>
@@ -361,8 +377,8 @@
 
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" class="form-control" min="1" max="1000" step="1"  required id="quantite" th:field="*{quantite}" placeholder="Nombre">
-                                        <label for="quantite">Nombre <span style="color: red;">*</span></label>
+                                        <input type="number" class="form-control" min="1" max="1000" step="0.1"  required id="quantite" th:field="*{quantite}" placeholder="Nombre">
+                                        <label for="quantite">Nombre / Linéaire<span style="color: red;">*</span></label>
                                     </div>
                                 </div>
                             </div>

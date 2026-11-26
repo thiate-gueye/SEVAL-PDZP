@@ -20,6 +20,10 @@ const deleteBtn = document.getElementById("deleteBtn");
 const idComp = document.getElementById("idComp");
 const deleteModal = document.getElementById('deleteSC');
 
+function hasPermission(permission) {
+    return permissionsUtilisateur.includes(permission);
+}
+
 async function loadComposantes() {
   try {
     const res = await fetch("/params/api/composantes");
@@ -71,10 +75,12 @@ async function selectCompo(id){
     dBudget.textContent = fmt(selected.budget) + ' TTC';
     dDesc.textContent = selected.description || '';
 
-
-     editBtn.setAttribute("data-bs-target", "#update" + selected.id);
-     deleteBtn.setAttribute("data-bs-target", "#delete" + selected.id);
-     idComp.setAttribute("value", selected.id);
+    if(hasPermission('COMPOSANTES_MODIFIER'))
+        editBtn.setAttribute("data-bs-target", "#update" + selected.id);
+     if(hasPermission('COMPOSANTES_SUPPRIMER'))
+        deleteBtn.setAttribute("data-bs-target", "#delete" + selected.id);
+     if(hasPermission('COMPOSANTES_AJOUTER'))
+        idComp.setAttribute("value", selected.id);
 
 
     renderSubsTable();
@@ -94,8 +100,12 @@ function renderSubsTable(){
       <td>${escapeHtml(s.libelle)}</td>
       <td>${fmt(s.budget)}</td>
       <td>${calcTaux(s, selected)}</td>
-      <td class="col-actions"><span data-bs-toggle="modal" data-bs-target="#deleteSC" data-code="${escapeHtml(s.code)}"
-       data-id="${s.id}" class="badge badge-annule m-2" style="cursor: pointer" data-action="del">✕</span></td>
+      <td class="col-actions">
+          ${hasPermission('COMPOSANTES_SUPPRIMER') ? `
+              <span data-bs-toggle="modal" data-bs-target="#deleteSC" data-code="${escapeHtml(s.code)}"
+               data-id="${s.id}" class="badge badge-annule m-2" style="cursor: pointer" data-action="del">✕</span>` : ''
+           }
+      </td>
     `;
     subsTable.appendChild(tr);
   });
@@ -126,10 +136,11 @@ async function init() {
 
 // Initial render
 init();
-
-document.getElementById("submitForm").addEventListener("click", function() {
-    document.getElementById("addSC").submit();
-});
+if(hasPermission('COMPOSANTES_AJOUTER')){
+    document.getElementById("submitForm").addEventListener("click", function() {
+        document.getElementById("addSC").submit();
+    });
+}
 
 deleteModal.addEventListener('show.bs.modal', function (event) {
   const button = event.relatedTarget;

@@ -8,9 +8,8 @@
 
 <main class="flex-grow-1 p-3">
   <div class="container-fluid">
-
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="h3 app-title"> 📋 Suivi du plan de travail et de budget annuel</h1>
+      <h1 class="h3 app-title"> 🗓️ Suivi du plan de travail et de budget annuel</h1>
       <div class="d-flex gap-2">
         <!-- Export buttons -->
         <div class="dropdown">
@@ -73,12 +72,11 @@
         <div class="col-2 ms-auto">
           <form class="mb-3" id="form" th:action="@{/ptba/suivis}">
             <select class='form-control' id="plan" name="date">
-                <span th:if="${date} != null">
-                    <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
-                </span>
-              <span th:each="date:${dates}">
-                  <option th:text="'PTBA '+${date == now ? 'en cours' : date}" th:value="${date}"></option>
-              </span>
+              <option th:each="selectDate : ${dates}"
+                      th:value="${selectDate}"
+                      th:text="'PTBA ' + (${selectDate == now ? 'en cours' : selectDate})"
+                      th:selected="${selectDate == (date != null ? date : now)}">
+              </option>
             </select>
           </form>
         </div>
@@ -106,53 +104,52 @@
                 <tr>
                     <th>Code</th>
                     <th>Composante</th>
-                    <th style="min-width: 140px;">Sous-composante</th>
+                    <th>Sous-composante</th>
                     <th>Stratégie</th>
-                    <th style="min-width: 200px;">Activité</th>
-                    <th style="min-width: 150px;">Sous-activité</th>
-                    <th style="min-width: 150px;">Extrant</th>
-                    <th style="min-width: 120px;">Responsable</th>
-                    <th style="min-width: 100px;">Échéance</th>
-                    <th style="min-width: 100px;">Écart</th>
-                    <th style="min-width: 120px;">Statut</th>
-                    <th style="min-width: 120px;">Niveau d'alerte</th>
+                    <th>Activité</th>
+                    <th>Sous-activité</th>
+                    <th>Extrant</th>
+                    <th>Responsable</th>
+                    <th>Échéance</th>
+                    <th>Écart</th>
+                    <th>Statut</th>
+                    <th>Niveau d'alerte</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tfoot>
                 <tr>
-                    <th>Code</th>
-                    <th>Composante</th>
-                    <th style="min-width: 140px;">Sous-composante</th>
-                    <th>Stratégie</th>
-                    <th style="min-width: 200px;">Activité</th>
-                    <th style="min-width: 150px;">Sous-activité</th>
-                    <th style="min-width: 150px;">Extrant</th>
-                    <th style="min-width: 120px;">Responsable</th>
-                    <th style="min-width: 100px;">Échéance</th>
-                    <th style="min-width: 100px;">Écart</th>
-                    <th style="min-width: 120px;">Statut</th>
-                  <th style="min-width: 120px;">Niveau d'alerte</th>
+                  <th>Code</th>
+                  <th>Composante</th>
+                  <th>Sous-composante</th>
+                  <th>Stratégie</th>
+                  <th>Activité</th>
+                  <th>Sous-activité</th>
+                  <th>Extrant</th>
+                  <th>Responsable</th>
+                  <th>Échéance</th>
+                  <th>Écart</th>
+                  <th>Statut</th>
+                  <th>Niveau d'alerte</th>
                     <th></th>
                 </tr>
                 </tfoot>
                 <tbody>
                 <tr th:each="suivi : ${suivisEnCours}" class="text-dark">
-                  <td class="flex-grow-1" th:text="${suivi.tache.code}"></td>
-                  <td class="flex-grow-1"  th:text="'Composante '+${suivi.tache.ptba.activite.composante.code}"></td>
-                  <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="'Sous-composante '+${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+                  <td class="flex-grow-1"  th:text="${suivi.tache.ptba.activite.composante.code}"></td>
+                  <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.tache.tache}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 150px;"  th:text="${suivi.tache.resultat}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 120px;"  th:text="${suivi.tache.responsable}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 120px;" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
-                  <td class="flex-grow-1 text-truncate" style="max-width:100px;" th:text="${suivi.getEcart(suivi.tache.dateFin)}"></td>
+                  <td class="flex-grow-1" th:text="${#temporals.format(suivi.tache.dateFin, 'dd/MM/yyyy')}"></td>
+                  <td class="flex-grow-1 text-truncate" style="max-width: 110px;" th:text="${suivi.getEcart(suivi.tache.dateFin)}"></td>
                   <td>
-                    <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" style="max-width: 120px;"
-                      th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
+                    <span class="align-middle flex-grow-1 text-truncate" th:classappend="${suivi.getBadge()}" th:text="${#strings.replace(suivi.statut, '_',' ')}"></span>
                   </td>
-                  <td class="flex-grow-1 text-truncate" style="max-width: 130px;">
+                  <td class="flex-grow-1 text-truncate" style="max-width: 120px;">
                     <span th:classappend="${suivi.getBadgeAlert()}"  th:text="${suivi.statutAlert != null ? #strings.replace(suivi.statutAlert, '_',' ') : ''}"></span>
                   </td>
                   <td class="align-middle text-center">
@@ -160,7 +157,11 @@
                       <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                       </div>
-                      <div style="cursor: pointer" data-bs-toggle="modal"  th:attr="data-bs-target='#update'+${suivi.id}">
+                      <div th:if="${suivi.tache.isSuivi()}" sec:authorize="hasAuthority('PTBA_SUIVRE')">
+                        <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisée"></i>
+                      </div>
+                      <div style="cursor: pointer" th:if="${!suivi.tache.isSuivi()}" sec:authorize="hasAuthority('PTBA_SUIVRE')"
+                           data-bs-toggle="modal"  th:attr="data-bs-target='#update'+${suivi.id}">
                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                       </div>
                     </div>
@@ -213,9 +214,9 @@
                 </tfoot>
                 <tbody>
                 <tr th:each="suivi : ${suivisRealises}" class="text-dark">
-                  <td class="flex-grow-1" th:text="${suivi.tache.code}"></td>
-                  <td class="flex-grow-1"  th:text="'Composante '+${suivi.tache.ptba.activite.composante.code}"></td>
-                  <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="'Sous-composante '+${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
+                  <td class="flex-grow-1" th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
+                  <td class="flex-grow-1"  th:text="${suivi.tache.ptba.activite.composante.code}"></td>
+                  <td  class="flex-grow-1 text-truncate" style="max-width: 140px;" th:text="${suivi.tache.ptba.activite.sousComposante != null ? suivi.tache.ptba.activite.sousComposante.code : ''}"></td>
                   <td class="flex-grow-1" th:text="${suivi.tache.ptba.activite.code}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 200px;" th:text="${suivi.tache.ptba.description}"></td>
                   <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${suivi.tache.tache}"></td>
@@ -231,7 +232,8 @@
                       <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                       </div>
-                      <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                      <div style="cursor: pointer" data-bs-toggle="modal" sec:authorize="hasAuthority('PTBA_SUIVRE')"
+                           th:attr="data-bs-target='#update'+${suivi.id}">
                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                       </div>
                     </div>
@@ -254,11 +256,11 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.code}"></h4>
+          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h4>
           <table class="table table-bordered w-100">
             <tr>
               <td class="fw-bold col-md-4">Code</td>
-              <td th:text="${suivi.tache.code}"></td>
+              <td th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Composante</td>
@@ -278,7 +280,7 @@
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Sous-activité</td>
-              <td th:text="${suivi.tache.code+' : '+suivi.tache.tache}"></td>
+              <td th:text="${suivi.tache.tache}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Extrant</td>
@@ -317,11 +319,12 @@
     </div>
   </div>
   <!-- update modal suivi en cours -->
-  <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:if="${!suivi.tache.isSuivi()}"  th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+  <div class="modal fade" th:each="suivi : ${suivisEnCours}" sec:authorize="hasAuthority('PTBA_SUIVRE')" th:if="${!suivi.tache.isSuivi()}"
+       th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
     <div class="modal-dialog modal-lg  modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Suivi de la sous-activité '+${suivi.tache.code}"></h5>
+          <h5 class="modal-title fs-5" id="updateLabel"  th:text="'Suivi de la sous-activité '+${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -364,11 +367,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.code}"></h4>
+          <h4 class="fw-bold" th:text="'Sous-activité : '+ ${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h4>
           <table class="table table-bordered w-100">
             <tr>
               <td class="fw-bold col-md-4">Code</td>
-              <td th:text="${suivi.tache.code}"></td>
+              <td th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Composante</td>
@@ -388,7 +391,7 @@
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Sous-activité</td>
-              <td th:text="${suivi.tache.code+' : '+suivi.tache.tache}"></td>
+              <td th:text="${suivi.tache.ptba.code+'.'+suivi.tache.code+' : '+suivi.tache.tache}"></td>
             </tr>
             <tr>
               <td class="fw-bold col-md-4">Extrant</td>
@@ -423,11 +426,12 @@
     </div>
   </div>
   <!-- update modal suivi réalisé -->
-  <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'update'+${suivi.id}" aria-labelledby="update1Label"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+  <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'update'+${suivi.id}" sec:authorize="hasAuthority('PTBA_SUIVRE')"
+       aria-labelledby="update1Label"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
     <div class="modal-dialog modal-lg  modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fs-5" id="update1Label"  th:text="'Suivi de la sous-activité '+${suivi.tache.code}"></h5>
+          <h5 class="modal-title fs-5" id="update1Label"  th:text="'Suivi de la sous-activité '+${suivi.tache.ptba.code+'.'+suivi.tache.code}"></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -461,9 +465,7 @@
       </div>
     </div>
   </div>
-
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/

@@ -13,6 +13,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,7 @@ public class FormationsController {
     @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
+    @PreAuthorize("hasAuthority('ATL_FORM_CONSULTER')")
     public String planning(Model modal){
         PlanifFormations formation = new PlanifFormations();
         List<PlanifFormations> formations  = formationsService.planifFormations();
@@ -39,7 +41,6 @@ public class FormationsController {
         List<StatutPlanning> status = new ArrayList<>();
         status.add(StatutPlanning.PLANIFIE);
         status.add(StatutPlanning.EN_COURS);
-
         modal.addAttribute("formation", formation);
         modal.addAttribute("formations", formations);
         modal.addAttribute("indicateurs", indicateursService.indicateursFormationsAteliers());
@@ -50,6 +51,7 @@ public class FormationsController {
     }
 
     @PostMapping("/planning/ajout")
+    @PreAuthorize("hasAuthority('ATL_FORM_AJOUTER')")
     public String add_planning(@ModelAttribute PlanifFormations formation, RedirectAttributes redirectAttributes){
         try{
             formationsService.add_formation(formation);
@@ -62,11 +64,11 @@ public class FormationsController {
             System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
-
         return "redirect:/formations/planning";
     }
 
     @PostMapping("/planning/modif")
+    @PreAuthorize("hasAuthority('ATL_FORM_MODIFIER')")
     public String update_planning(@ModelAttribute PlanifFormations formation, @RequestParam int oldBudget, RedirectAttributes redirectAttributes){
         try{
             formationsService.update_formation(formation, oldBudget);
@@ -76,33 +78,33 @@ public class FormationsController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
-            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
             System.out.println(e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
-
         return "redirect:/formations/planning";
     }
 
     @PostMapping("/planning/suppression")
+    @PreAuthorize("hasAuthority('ATL_FORM_SUPPRIMER')")
     public String delete_planning(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             formationsService.delete_formation(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/formations/planning";
     }
 
     @GetMapping("/execution")
+    @PreAuthorize("hasAuthority('ATL_FORM_CONSULTER')")
     public String execution(Model modal){
         List<SuiviFormations> suivisEnCours = formationsService.suiviFormation();
         List<SuiviFormations> suivisRealises = new ArrayList<>();
         for(SuiviFormations s : suivisEnCours){
-            if(s.getDateFormation() != null){
+            if(s.getDateFormation() != null)
                 suivisRealises.add(s);
-            }
         }
         suivisEnCours.removeAll(suivisRealises);
         modal.addAttribute("suivisRealises", suivisRealises);
@@ -111,10 +113,11 @@ public class FormationsController {
     }
 
     @PostMapping("/execution/suivis")
+    @PreAuthorize("hasAuthority('ATL_FORM_SUIVRE')")
     public String suivi_planning(@RequestParam Long id, @RequestParam int homme, @RequestParam int femme,
-                                 @RequestParam int jeune, @RequestParam LocalDate dateFormation, @RequestParam String lieu,
-                                 @RequestParam String formateur, @RequestParam(required = false) String commentaire,
-                                 RedirectAttributes redirectAttributes){
+             @RequestParam int jeune, @RequestParam LocalDate dateFormation, @RequestParam String lieu,
+             @RequestParam String formateur, @RequestParam(required = false) String commentaire,
+             RedirectAttributes redirectAttributes){
         try{
             formationsService.suivi_formation(id, formateur, lieu, homme, femme, jeune, dateFormation, commentaire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
@@ -123,12 +126,6 @@ public class FormationsController {
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n'a pas pu être appliquée.");
         }
-
         return "redirect:/formations/execution";
-    }
-
-    @GetMapping("/decaissement")
-    public String decaissement(Model modal){
-        return "activites/ptba";
     }
 }

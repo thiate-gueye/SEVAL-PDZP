@@ -1,24 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>SPS-PDZP</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/plugins.min.css}">
+    <link rel="stylesheet" th:href="@{/css/multi-select-tag.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        :root{--p:#007bff;--o:#fd7e14;--green:#198754;--ink:#1e293b;--muted:#64748b;--line:#e5eaf1;--bg:#f5f7fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);}button,input,select{font:inherit}button{cursor:pointer}.top{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 28px;position:sticky;top:0;z-index:5}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}.brand-icon{background:var(--p);color:white;border-radius:11px;width:38px;height:38px;display:grid;place-items:center;font-size:19px}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:1px}.profile{display:flex;align-items:center;gap:10px}.avatar{width:37px;height:37px;border-radius:50%;background:#e7f1ff;color:var(--p);display:grid;place-items:center;font-weight:bold}.profile small{display:block;color:var(--muted);font-size:11px}.layout{display:block;min-height:calc(100vh - 66px)}.nav-label{color:#9aa5b5;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:10px}.nav{display:flex;gap:11px;align-items:center;padding:12px;border-radius:9px;margin:3px 0;color:#64748b;text-decoration:none;font-size:12px;font-weight:bold}.nav i{font-size:16px}.nav.active{background:#edf5ff;color:var(--p)}main{padding:28px;max-width:1600px;width:100%;margin:auto;min-width:0}.crumb{font-size:11px;color:#94a3b8;margin-bottom:15px}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.eyebrow{font-size:10px;color:var(--p);letter-spacing:1.2px;text-transform:uppercase;font-weight:bold;margin-bottom:7px}h1{font-size:25px;margin:0 0 7px;letter-spacing:-.6px}.sub{font-size:12px;color:var(--muted);margin:0}
+        .primary{background:var(--p);color:white}.outline{background:white;border-color:#dce3ec;color:#475569}.sm{padding:7px 9px;font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:20px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 22px #192a4609}.stat{padding:16px;display:flex;align-items:center;gap:12px}.stat-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#eaf3ff;color:var(--p);flex-shrink:0}.stat:nth-child(2) .stat-icon{background:#e8f8ef;color:var(--green)}.stat:nth-child(3) .stat-icon{background:#fff1e5;color:var(--o)}.stat:nth-child(4) .stat-icon{background:#f2edff;color:#7654c8}.stat-label{font-size:11px;color:var(--muted);margin-bottom:5px}.stat-value{font-size:23px;font-weight:bold}.stat-note{font-size:10px;color:#94a3b8;margin-top:4px}.workspace{display:grid;grid-template-columns:minmax(300px, min(34%, 390px)) minmax(0,1fr);gap:16px;align-items:start}.panel{overflow:hidden;min-width:0;border-radius:12px}.panel-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-title{font-weight:bold;font-size:14px;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin-top:5px}.pill{font-size:10px;color:var(--p);background:#edf5ff;padding:5px 8px;border-radius:20px;font-weight:bold}.tools{padding:13px 14px;display:grid;gap:9px;border-bottom:1px solid var(--line)}.field{width:100%;border:1px solid #dfe5ee;border-radius:9px;background:white;padding:10px 11px;outline:none;color:var(--ink);min-width:0}.field:focus{border-color:#80bdff;box-shadow:0 0 0 3px #007bff18}.search{position:relative}.search i{position:absolute;top:50%;left:12px;transform:translateY(-50%);color:#94a3b8}.search input{padding-left:35px}.user-list{padding:8px;max-height:calc(100vh - 210px);min-height:260px;overflow:auto;overscroll-behavior:contain}.user{padding:11px;display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:10px;cursor:pointer;margin-bottom:3px}.user:hover{background:#f8fafc}.user.selected{background:#f0f6ff;border-color:#cfe2ff}.user-avatar{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;background:#eef2f7;color:#526178;font-weight:bold;flex-shrink:0}.selected .user-avatar{background:#dcecff;color:var(--p)}.user-meta{flex:1;min-width:0}.user-name{font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.email{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:7px}.status,.role{font-size:9px;padding:4px 7px;border-radius:20px;font-weight:bold}.status.active{background:#e8f7ee;color:#157347}.status.inactive{background:#eef2f6;color:#64748b}.role{background:#f1f5f9;color:#64748b}.user-detail{display:flex;gap:12px;align-items:center;min-width:0}.big-avatar{width:47px;height:47px;border-radius:14px;background:#e6f1ff;color:var(--p);display:grid;place-items:center;font-weight:bold;flex-shrink:0}.name{font-size:16px;font-weight:bold;margin:0 0 5px}.detail-actions{display:flex;gap:7px}.detail-body{padding:18px}.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:19px}.info{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}.info-label{font-size:10px;color:var(--muted);margin-bottom:6px}.info-value{font-size:11px;font-weight:bold;overflow-wrap:anywhere}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 11px}.section-head h3{font-size:12px;margin:0;font-weight:bold}.section-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.quick{display:flex;gap:6px;flex-wrap:wrap}.legend{font-size:10px;color:var(--muted);margin:8px 0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}.perm-table{border-collapse:collapse;width:100%;min-width:610px}.perm-table th{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;background:#f8fafc;padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.perm-table th:first-child{text-align:left;padding-left:13px}.perm-table td{padding:10px 8px;border-bottom:1px solid #edf0f5;text-align:center;font-size:11px}.perm-table tr:last-child td{border-bottom:0}.perm-table td:first-child{text-align:left;padding-left:13px;min-width:190px}.group-row td{background:#f2f6fb;color:#64748b;font-size:9px;text-transform:uppercase;letter-spacing:.7px;font-weight:bold;padding:8px 13px}.module{display:flex;align-items:center;gap:7px;font-weight:bold}.approve-cell{background:#f8fcf9}.check{appearance:none;width:17px;height:17px;border:1.5px solid #cbd5e1;border-radius:5px;display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer;background:#fff}.check:checked{background:var(--p);border-color:var(--p)}.check:checked:before{content:'✓';color:white;font-size:12px;font-weight:bold}.check.approve:checked{background:var(--green);border-color:var(--green)}.check:disabled{opacity:.45;cursor:not-allowed}.table-foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-top:11px}.notice{display:flex;gap:9px;background:#f0f6ff;border:1px solid #d9e9ff;border-radius:9px;padding:11px;margin-top:15px;color:#315d92;font-size:10px;line-height:1.55}.notice i{font-size:15px}.detail-footer{padding:14px 18px;background:#fcfdff;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.foot-note{font-size:10px;color:var(--muted);line-height:1.5}.foot-actions{display:flex;gap:8px}.page-note{font-size:10px;color:#94a3b8;margin-top:17px;line-height:1.6} :#172b4d;color:white;padding:13px 16px;border-radius:10px;display:flex;gap:9px;align-items:center;box-shadow:0 12px 35px #15233d30;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:90;font-size:12px}
+        .backdrop.open{display:flex}.empty{padding:30px 12px;text-align:center;color:var(--muted);font-size:12px}@media(max-width:1150px){main{padding:22px 18px}.workspace{grid-template-columns:minmax(260px,34%) minmax(0,1fr)}}@media(max-width:900px){.layout{display:block}.workspace{grid-template-columns:1fr}.user-list{max-height:350px;min-height:180px}.top{padding:0 16px}main{padding:20px 14px}}@media(max-width:600px){.heading{align-items:stretch;flex-direction:column}.heading .btn{width:100%}h1{font-size:22px}.detail-head{align-items:flex-start;flex-direction:column}.detail-actions{width:100%}.detail-actions .btn{flex:1}.detail-body{padding:13px 11px}.info-grid{grid-template-columns:1fr 1fr}.info:last-child{grid-column:1/-1}.section-head{align-items:flex-start;flex-direction:column}.detail-footer{align-items:stretch;flex-direction:column;padding:13px}.foot-actions .btn{flex:1}.foot-actions{width:100%}.modal-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.modal-body{padding:16px}.modal-head,.modal-foot{padding:15px}.profile-text{display:none}}
+    </style>
 </head>
-<body class="d-flex flex-column min-vh-100">
-
+<body class="d-flex flex-column min-vh-100" th:data-selected-id="${selectedId}">
 <header th:replace="~{fragments/layout :: header}"></header>
-
-<main class="flex-grow-1">
-    <div class="container py-4">
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">🧑‍🔧⚙️ Gestion des comptes d'utilisateurs</h1>
-            <div class="d-flex gap-2">
-                <!-- Add new button -->
-                <a href="#" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal"> <i class="fas fa-plus me-1"></i> Nouveau </a>
-            </div>
+<div class="layout">
+    <main class="flex-grow-1">
+        <div class="heading">
+            <div><h1 class="app-title">🔐 Gestion des utilisateurs</h1></div>
+            <button class="btn btn-add" data-bs-toggle="modal" sec:authorize="hasAuthority('UTILISATEURS_AJOUTER')"
+                    data-bs-target="#addModal" id="newUser"><i class="fas fa-plus"></i> Nouveau</button>
         </div>
-
         <!-- Toast Succès -->
-        <div id="toast-success" class="toast toast-success" th:if="${successMessage}">
+        <div id="toast-success" class="toast toast-success">
             <div class="content">
                 <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
                 <div class="icon-circle" aria-hidden="true">
@@ -32,7 +44,7 @@
         </div>
 
         <!-- Toast Danger -->
-        <div id="toast-danger" class="toast toast-danger" th:if="${errorMessage}">
+        <div id="toast-danger" class="toast toast-danger">
             <div class="content">
                 <button class="close-btn" aria-label="Close" onclick="this.parentElement.parentElement.classList.remove('show'); this.parentElement.parentElement.classList.add('hide');">&times;</button>
                 <div class="icon-circle" aria-hidden="true">
@@ -45,255 +57,335 @@
             </div>
         </div>
 
-        <div class="user-container" id="userContainer">
-            <div class="flip-card" th:each="user : ${users}">
-                <div class="flip-card-inner">
-                    <div class="flip-card-front">
-                        <span th:text="${user.fullName}"></span>
+        <section class="workspace">
+            <div class="panel">
+                <div class="panel-head">
+                    <div><h2 class="panel-title">Comptes utilisateurs</h2>
+                        <div class="panel-sub">Sélectionnez un compte pour gérer ses accès.</div>
                     </div>
-                    <div class="flip-card-back">
-                        <div class="user-info"><i class="fas fa-solid fa-user-gear"></i><span th:text="' : '+ ${#strings.replace(user.role, '_',' ')}"></span></div>
-                        <div class="user-info"><i class="fas fa-solid fa-at"></i><span th:text="' : '+ ${user.username}"></span></div>
-                        <div class="user-info"><i class="fas fa-solid fa-phone"></i><span th:text="' : '+ ${user.phone}"></span></div>
-                        <div class="user-info"><span class="statusText" th:text="'Statut : '+ ${user.actif ? '✅ Actif' : '❌ Inactif'}"></span></div>
-                        <div class="actions">
-                            <button class="btn-user btn-edit">
-                                <div data-bs-toggle="modal" th:attr="data-bs-target='#update'+${user.id}">Modifier</div>
-                            </button>
-                            <button type="button" class="btn-user btn-primary statusBtn" th:attr="data-user-id=${user.id}, data-user-active=${user.actif}">
-                                <span class="actionText" th:text="${user.actif ? 'Désactiver' : 'Activer'}"></span>
-                            </button>
-                            <button class="btn-user btn-delete">
-                                <div data-bs-toggle="modal" th:attr="data-bs-target='#delete'+${user.id}">Supprimer</div>
-                            </button>
-                            <div>
-                                <a class="text-primary nav-link" style="cursor:pointer;" data-bs-toggle="modal" th:attr="data-bs-target='#reset'+${user.id}">Réinitialiser le mot de passe ? </a>
+                    <span class="pill" id="userCount">8 comptes</span></div>
+                <div class="tools">
+                    <div class="search">
+                        <i class="fas fa-search"></i>
+                        <input class="field" id="userSearch" placeholder="Nom, e-mail, fonction…" type="search">
+                    </div>
+                    <select class="field" id="statusFilter">
+                        <option value="all">Tous les statuts</option>
+                        <option value="active">Actifs</option>
+                        <option value="inactive">Inactifs</option>
+                    </select></div>
+                <div class="user-list" id="userList"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-head" style="align-items:flex-start">
+                    <div class="user-detail">
+                        <div class="big-avatar" id="detailAvatar">ND</div>
+                        <div style="min-width:0"><h2 class="name" id="detailName">Ndiack DIOP</h2>
+                            <div class="email" id="detailEmail">diopndia@yahoo.fr</div>
+                            <div class="badges" id="detailBadges"></div>
+                        </div>
+                    </div>
+                    <div class="detail-actions">
+                        <button class="btn btn-add sm" id="toggleUser" sec:authorize="hasAuthority('UTILISATEURS_SUIVRE')">
+                            <i class="fas fa-person-lock"></i> Désactiver</button>
+                        <button class="btn btn-edit sm" id="editUser" sec:authorize="hasAuthority('UTILISATEURS_MODIFIER')"
+                                data-bs-toggle="modal" data-bs-target="#editModal"><i class="fas fa-pencil"></i> Modifier</button>
+                        <button class="btn btn-delete sm" id="supUser" sec:authorize="hasAuthority('UTILISATEURS_SUPPRIMER')"
+                                data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="fas fa-trash"></i> Supprimer</button>
+                    </div>
+                </div>
+                <div class="detail-body">
+                    <div class="info-grid">
+                        <div class="info">
+                            <div class="info-label">Fonction</div>
+                            <div class="info-value" id="infoFunction"></div>
+                        </div>
+                        <div class="info">
+                            <div class="info-label">Dernière activité</div>
+                            <div class="info-value" id="infoLogin"></div>
+                        </div>
+                        <div class="info">
+                            <div class="info-label">Autorisations attribuées</div>
+                            <div class="info-value" id="infoPermCount"></div>
+                        </div>
+                    </div>
+                    <div class="section-head">
+                        <div>
+                            <h3>Autorisations par module</h3>
+                            <p>Cochez uniquement les actions autorisées pour cet utilisateur.</p>
+                        </div>
+                        <div class="quick">
+                            <button class="btn btn-add sm" id="selectAll"><i class="fas fa-light fa-square-plus"></i> Tout sélectionner </button>
+                            <button class="btn btn-delete sm" id="clearAll"><i class="fas fa-light fa-square"></i> Tout retirer </button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="perm-table">
+                            <thead>
+                            <tr>
+                                <th>Modules</th>
+                                <th>Consulter</th>
+                                <th>Ajouter</th>
+                                <th>Modifier</th>
+                                <th>Suivre</th>
+                                <th>Supprimer</th>
+                                <th>Approuver</th>
+                            </tr>
+                            </thead>
+                            <tbody id="permBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-foot">
+                        <span id="permSummary">0 permission sélectionnée</span>
+                        <span>Enregistrez les changements avant de quitter.</span>
+                    </div>
+                </div>
+                <div class="detail-footer">
+                    <div class="foot-note">
+                        <i class="fas fa-light fa-clock-rotate-left"></i> Les changements ne sont pas appliqués avant l'enregistrement.
+                    </div>
+                    <div class="foot-actions">
+                        <button class="btn btn-cancel" id="reset">Annuler</button>
+                        <button class="btn btn-add" id="save" sec:authorize="hasAuthority('UTILISATEURS_SUIVRE')">
+                            <i class="fas fa-thin fa-circle-check"></i> Enregistrer les permissions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<!-- delete modal -->
+<div class="modal fade" id="deleteModal" sec:authorize="hasAuthority('UTILISATEURS_SUPPRIMER')"
+     aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="deleteLabel">
+                    <i class="fas fa-trash me-2"></i> Supprimer le compte de l'utilisateur
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form class="text-center"
+                      th:action="@{/users/suppression}" method="post">
+                    <input hidden name="id" id="userId"/>
+                    <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
+                    <div class="h6">
+                        <span class="fw-bold text-danger">Attention ! </span>
+                        La suppression est <span class="fw-bold text-danger">irréversible</span> et entraînera la perte définitive des données associées.
+                    </div>
+                    <div class="modal-footer">
+                        <div class='col-sm-12 d-flex justify-content-around'>
+                            <button class='btn btn-delete' type='submit'>Supprimer</button>
+                            <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- update modal -->
+<div class="modal fade" id="editModal" aria-labelledby="updateLabel" sec:authorize="hasAuthority('UTILISATEURS_MODIFIER')"
+     tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal-dialog modal-lg  modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-5" id="updateLabel">
+                    <i class="fas fa-edit me-2"></i> Modifier les informations de l'utilisateur
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/users/modif}" method="post">
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" name="firstName" id="editFirstName" class="form-control" required placeholder="Prénom">
+                                    <input name="id" th:value="${user.id}" readonly hidden="hidden" id="editId">
+                                    <label>Prénom <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" name="lastName" id="editLastName" class="form-control" required placeholder="Nom">
+                                    <label>Nom <span style="color: red;">*</span></label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- reset modal -->
-    <div class="modal fade" th:each="user : ${users}" th:id="'reset'+${user.id}" aria-labelledby="resetLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <!-- Header -->
-                <div class="modal-header  text-white">
-                    <h5 class="modal-title fw-bold" id="resetLabel">Réinitialisation du mot de passe</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                </div>
-                <!-- Body -->
-                <div class="modal-body text-center">
-                    <form class="text-center" th:action="@{/users/reset}" method="post">
-                        <input hidden name="id" th:value="${user.id}"/>
-                        <div class="h5 text-danger fw-bold">Confirmation</div>
-                        <div class="h6">Êtes-vous sûr de vouloir réinitialiser ce mot de passe ?
-                            <br><span class="text-danger fw-bold">Notation !</span> mot de passe par défaut : <span class="text-primary fw-bold">Passer123</span>
-                        </div>
-                        <!-- Footer -->
-                        <div class="d-flex justify-content-around">
-                            <button type="submit" class="btn btn-add px-4">Réinitialiser</button>
-                            <button type="button" class="btn btn-cancel px-4" data-bs-dismiss="modal">Annuler</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- delete modal -->
-    <div class="modal fade" th:each="user : ${users}" th:id="'delete'+${user.id}" aria-labelledby="deleteLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <!-- Header -->
-                <div class="modal-header  text-white">
-                    <h5 class="modal-title fw-bold fs-5" id="deleteLabel">
-                        <i class="fas fa-trash me-2"></i> Supprimer le compte
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                </div>
-                <!-- Body -->
-                <div class="modal-body text-center">
-                    <form class="text-center" th:action="@{/users/suppression}" method="post">
-                        <input hidden name="id" th:value="${user.id}"/>
-                        <div class="h1 text-danger fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2"></i></div>
-                        <div class="h6">
-                            <div class="fw-bold mb-1">Êtes-vous sûr de vouloir supprimer ce compte ?</div>
-                            <span class="fw-bold text-danger">Attention ! </span>
-                            La suppression est <span class="fw-bold text-danger">irréversible</span>
-                        </div>
-                        <div class="modal-footer">
-                            <div class='col-sm-12 d-flex justify-content-around'>
-                                <button class='btn btn-delete' type='submit'>Supprimer</button>
-                                <button class='btn btn-cancel' data-bs-dismiss="modal" type='button'>Annuler</button>
+
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" name="username" id="editUsername" class="form-control" required placeholder="Email">
+                                    <label>Email <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" name="phone" id="editPhone" class="form-control" required
+                                           pattern="^(70|71|74|75|76|77|78)\s\d{3}\s\d{2}\s\d{2}$" placeholder="77 123 45 67"
+                                           title="Format attendu : 77 123 45 67">
+                                    <label>Contact <span style="color: red;">*</span></label>
+                                </div>
                             </div>
                         </div>
-                    </form>
-                </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" name="role" id="editRole" required>
+                                        <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
+                                                th:value="${role}"
+                                                th:text="${#strings.replace(role, '_',' ')}"></option>
+                                    </select>
+                                    <label>Fonction <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class=" d-flex form-check align-items-center">
+                                    <input class="form-check-input me-2" type="checkbox" id="resetPassword" name="resetPassword">
+                                    <label class="form-check-label" for="resetPassword">
+                                        Réinitialiser le mot de passe ? <br>
+                                        Mot de passe par défaut est <span style="color: red;font-weight:bold">Passer123</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer col-sm-12 d-flex justify-content-around">
+                        <button type="submit" class="btn btn-edit">Valider</button>
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-    <!-- update Modal -->
-    <div class="modal fade" th:each="user : ${users}" th:id="'update'+${user.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
-        <div class="modal-dialog modal-lg  modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fs-5" id="updateLabel">
-                        <i class="fas fa-edit me-2"></i> Modifier le compte
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form th:action="@{/users/modif}" method="post">
-                        <div class="form-floating mb-3">
-                            <input type="text" name="fullName" th:value="${user.fullName}" class="form-control" required placeholder="Prénom et Nom">
-                            <input name="id" th:value="${user.id}" readonly hidden="hidden">
-                            <label>Prénom et Nom <span style="color: red;">*</span></label>
-                        </div>
+</div>
+<!-- add modal -->
+<div class="modal fade" id="addModal" sec:authorize="hasAuthority('UTILISATEURS_AJOUTER')"
+     data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold fs-5">
+                    <i class="fas fa-plus-circle me-2"></i> Ajouter un nouvel utilisateur
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/users/ajout}" method="post" th:object="${user}">
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" th:field="*{firstName}" class="form-control" required placeholder="Prénom et Nom">
+                                    <label>Prénom <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="email" name="username" th:value="${user.username}" class="form-control" required placeholder="Email">
-                            <label>Email <span style="color: red;">*</span></label>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" th:field="*{lastName}" class="form-control" required placeholder="Prénom et Nom">
+                                    <label>Nom <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="text" name="phone" th:value="${user.phone}" class="form-control" required
-                                   pattern="^\+221\s(77|76|75|70|78|71|74)\s\d{3}\s\d{2}\s\d{2}$"
-                                   title="Format attendu : +221 77 123 45 67">
-                            <label>Contact <span style="color: red;">*</span></label>
-                        </div>
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" th:field="*{username}" class="form-control" required placeholder="Email">
+                                    <label>Email <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
 
-                        <div class="form-floating mb-3">
-                            <select class="form-select" name="role" required>
-                                <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
-                                        th:value="${role}"
-                                        th:text="${#strings.replace(role, '_',' ')}"
-                                        th:selected="${user.role == role}"></option>
-                            </select>
-                            <label>Fonction <span style="color: red;">*</span></label>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" th:field="*{phone}" class="form-control" required placeholder="77 123 45 67"
+                                           pattern="^(70|71|74|75|76|77|78)\s\d{3}\s\d{2}\s\d{2}$"
+                                           title="Format attendu : 77 123 45 67">
+                                    <label>Contact <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="modal-footer col-sm-12 d-flex justify-content-around">
-                            <button type="submit" class="btn btn-edit">Modifier</button>
-                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                    <div class="mb-3">
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" th:field="*{role}" required>
+                                        <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
+                                                th:value="${role}" th:text="${#strings.replace(role, '_',' ')}" ></option>
+                                    </select>
+                                    <label>Fonction <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" readonly class="form-control" required value="Passer123" />
+                                    <label>Mot de passe par défaut <span style="color: red;">*</span></label>
+                                </div>
+                            </div>
                         </div>
-                    </form>
-                </div>
+                    </div>
+
+                    <div class="col-sm-12 d-flex justify-content-around modal-footer">
+                        <button type="submit" class="btn btn-add">Enregistrer</button>
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-    <!-- add Modal -->
-    <div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold fs-5">
-                        <i class="fas fa-plus-circle me-2"></i> Ajouter un nouveau compte
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form th:action="@{/register}" method="post" th:object="${user}">
-                        <div class="form-floating mb-3">
-                            <input type="text" th:field="*{fullName}" class="form-control" required placeholder="Prénom et Nom">
-                            <label>Prénom et Nom <span style="color: red;">*</span></label>
-                        </div>
+</div>
 
-                        <div class="form-floating mb-3">
-                            <input type="email" th:field="*{username}" class="form-control" required placeholder="Email">
-                            <label>Email <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" th:field="*{phone}" class="form-control" required placeholder="77 123 45 67 / 33 123 45 67"
-                                   pattern="^(33|70|71|74|75|76|77|78)\s\d{3}\s\d{2}\s\d{2}$"
-                                   title="Format attendu : 77 123 45 67 / 33 123 45 67">
-                            <label>Contact <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <select class="form-select" th:field="*{role}" required>
-                                <option th:each="role : ${T(com.gestion.app.model.Roles).values()}"
-                                        th:value="${role}" th:text="${#strings.replace(role, '_',' ')}" ></option>
-                            </select>
-                            <label>Fonction <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="form-floating mb-3">
-                            <input type="text" th:value="Passer123" readonly class="form-control" required>
-                            <label>Mot de passe par défaut <span style="color: red;">*</span></label>
-                        </div>
-
-                        <div class="col-sm-12 d-flex justify-content-around modal-footer">
-                            <button type="submit" class="btn btn-add">Enregistrer</button>
-                            <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Annuler</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+<footer class="footer mt-auto py-3 bg-light">
+    <div class="container text-center">
+        <span class="text-muted"><i class="fw-bold">Copyright &copy; 2025 - SPS - PDZP/PNDL</i></span>
     </div>
-</main>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll(".statusBtn").forEach(btn => {
-            btn.addEventListener("click", function () {
-                let userId = this.dataset.userId;
-                let statut = btn.dataset.userActive === "true";
-                const newStatut = !statut;
-
-                $.ajax({
-                    type: 'GET',
-                    url: '/changestatus',
-                    data: {
-                        actif: newStatut,
-                        id: userId
-                    },
-                    success: function (res) {
-                        btn.dataset.userActive = res.actif;
-                        btn.querySelector(".actionText").textContent = res.label;
-                        btn.closest(".flip-card")
-                            .querySelector(".statusText").textContent = res.status;
-                    },
-                    error: function (xhr, status, error) {
-                        console.log("échec");
-                        console.error(error);
-                    }
-                });
-            });
-        });
-    });
-</script>
-<script th:inline="javascript">
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Multi-level dropdown menu script -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:inline="javascript">
 /*<![CDATA[*/
   function showToast(id) {
     const toast = document.getElementById(id);
     if (toast) {
       toast.classList.add('show');
-
       setTimeout(() => {
         toast.classList.remove('show');
         toast.classList.add('hide');
       }, 5000);
-
       setTimeout(() => {
         toast.classList.remove('hide');
       }, 5500);
     }
   }
-
   if(/*[[${successMessage != null}]]*/) {
     showToast('toast-success');
   }
-
   if(/*[[${errorMessage != null}]]*/) {
     showToast('toast-danger');
   }
 /*]]>*/
 </script>
-<script th:src="@{/js/datatables.js}"></script>
+</footer>
 </body>
 </html>

@@ -1,6 +1,7 @@
 package com.gestion.app.model.activites;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.gestion.app.model.projet.ZonesInterventions;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -30,6 +31,7 @@ public class PTBA {
     private Activites activite;
     @Transient
     private String codeActivite;
+    private String region;
     private String description;
     private Long budget;
     private String partiesAssocies;
@@ -39,6 +41,7 @@ public class PTBA {
     @Transient
     private Long duree;
     private int annee;
+    private boolean approuve;
     private TypeActivites type;
     private Categories categorie;
     @OneToMany(mappedBy = "ptba", cascade = CascadeType.ALL, orphanRemoval = true)

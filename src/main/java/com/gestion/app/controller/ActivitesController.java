@@ -12,6 +12,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -32,22 +33,21 @@ public class ActivitesController {
     @Autowired private PrestatairesService prestatairesService;
     @Autowired private ZonesInterventionsService zonesService;
     @GetMapping("/strategies")
+    @PreAuthorize("hasAuthority('STRATEGIES_CONSULTER')")
     public String activites(Model modal){
         List<Activites> activites = activitesService.activites();
         List<Composantes> composantes = structureService.composantes();
         List<SousComposantes> sous_composantes = structureService.sous_composantes();
         Activites activite = new Activites();
-
         modal.addAttribute("activite", activite);
         modal.addAttribute("activites", activites);
         modal.addAttribute("composantes", composantes);
         modal.addAttribute("sous_composantes", sous_composantes);
-
-
         return "activites/activites";
     }
 
     @PostMapping("/strategies/ajout")
+    @PreAuthorize("hasAuthority('STRATEGIES_AJOUTER')")
     public String add_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
         try{
             activitesService.add_activite(activite);
@@ -57,13 +57,14 @@ public class ActivitesController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
-
         return "redirect:/activites/strategies";
     }
 
     @PostMapping("/strategies/modif")
+    @PreAuthorize("hasAuthority('STRATEGIES_MODIFIER')")
     public String update_activite(@ModelAttribute Activites activite, RedirectAttributes redirectAttributes){
         try{
             activitesService.add_activite(activite);
@@ -73,25 +74,27 @@ public class ActivitesController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
-
         return "redirect:/activites/strategies";
     }
 
     @PostMapping("/strategies/suppression")
+    @PreAuthorize("hasAuthority('STRATEGIES_SUPPRIMER')")
     public String delete_activite(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             activitesService.delete_activite(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/activites/strategies";
     }
 
     @GetMapping("/marches")
+    @PreAuthorize("hasAuthority('MARCHES_CONSULTER')")
     public String marches(Model modal){
         List<Marches> marches = marchesService.marches();
         List<ZonesInterventions> zones = zonesService.zonesTrie();
@@ -102,12 +105,10 @@ public class ActivitesController {
         statuts.add(StatutMarches.PLANIFIE);
         statuts.add(StatutMarches.EN_EXECUTION);
         statuts.add(StatutMarches.RESILIE);
-
         modal.addAttribute("zones", zones);
         modal.addAttribute("statuts", statuts);
         modal.addAttribute("marches", marches);
         modal.addAttribute("prestataires", prestataires);
-
         return "activites/marches";
     }
 
@@ -122,11 +123,11 @@ public class ActivitesController {
         }catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", "Impossible d’ajouter l’élément.");
         }
-
         return "redirect:/activites/marches";
     }
 
     @PostMapping("/marches/modif")
+    @PreAuthorize("hasAuthority('MARCHES_MODIFIER')")
     public String update_marche(@RequestParam Long id, @RequestParam String code, @RequestParam(required = false) Long codeBAD,
                                 @RequestParam(required = false) String codeZone, @RequestParam Long codeTache, @RequestParam(required = false) LocalDate ordreService,
                                 @RequestParam(required = false) LocalDate cloture, @RequestParam double montant, @RequestParam String codePresta, @RequestParam int delaisExecution,
@@ -141,9 +142,9 @@ public class ActivitesController {
         }catch (EntityNotFoundException e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "La modification n’a pas pu être appliquée.");
         }
-
         return "redirect:/activites/marches";
     }
 
@@ -152,9 +153,9 @@ public class ActivitesController {
             marchesService.delete_marche(id);
             redirectAttributes.addFlashAttribute("successMessage", "Suppression effectuée avec succès.");
         }catch (Exception e){
+            System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/activites/marches";
     }
 }

@@ -14,6 +14,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,7 @@ public class MarchesFournituresController {
     @Autowired private IndicateursService indicateursService;
 
     @GetMapping("/planning")
+    @PreAuthorize("hasAuthority('FOURNITURES_CONSULTER')")
     public String planning(Model model){
         PlanifMarchesFournitures marcheFourniture = new PlanifMarchesFournitures();
         List<PlanifMarchesFournitures> marchesFournitures = marchesFournituresService.planifMarchesFournitures();
@@ -38,7 +40,6 @@ public class MarchesFournituresController {
         List<StatutPlanning> statuts = new ArrayList<>();
         statuts.add(StatutPlanning.PLANIFIE);
         statuts.add(StatutPlanning.EN_COURS);
-
         model.addAttribute("marchesFournitures", marchesFournitures);
         model.addAttribute("marcheFourniture", marcheFourniture);
         model.addAttribute("indicateurs", indicateursService.indicateurs(CategoriesInd.FOURNITURES));
@@ -48,6 +49,7 @@ public class MarchesFournituresController {
     }
 
     @PostMapping("/planning/ajout")
+    @PreAuthorize("hasAuthority('FOURNITURES_AJOUTER')")
     public String add_planing(PlanifMarchesFournitures marcheFourniture, RedirectAttributes redirectAttributes){
         try{
             marchesFournituresService.add_planning(marcheFourniture, true);
@@ -64,6 +66,7 @@ public class MarchesFournituresController {
     }
 
     @PostMapping("/planning/modif")
+    @PreAuthorize("hasAuthority('FOURNITURES_MODIFIER')")
     public String update_planning(PlanifMarchesFournitures marcheFourniture, RedirectAttributes redirectAttributes){
         try{
             marchesFournituresService.add_planning(marcheFourniture, false);
@@ -80,6 +83,7 @@ public class MarchesFournituresController {
     }
 
     @PostMapping("/planning/suppression")
+    @PreAuthorize("hasAuthority('FOURNITURES_SUPPRIMER')")
     public String delete_planning(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             marchesFournituresService.delete_planning(id);
@@ -88,23 +92,21 @@ public class MarchesFournituresController {
             System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/marches/fournitures/planning";
     }
 
     @GetMapping("/execution")
+    @PreAuthorize("hasAuthority('FOURNITURES_CONSULTER')")
     public String suivi(Model modal){
         SuiviMarchesFournitures suivi = new SuiviMarchesFournitures();
         List<PlanifMarchesFournitures> plannings = marchesFournituresService.planifMarchesFournitures();
         List<SuiviMarchesFournitures> suivisEnCours = marchesFournituresService.suiviMarchesFournitures();
         List<SuiviMarchesFournitures> suivisRealises = new ArrayList<>();
         for (SuiviMarchesFournitures s : suivisEnCours) {
-            if(s.getDateReception() != null){
+            if(s.getDateReception() != null)
                 suivisRealises.add(s);
-            }
         }
         suivisEnCours.removeAll(suivisRealises);
-
         modal.addAttribute("suivi", suivi);
         modal.addAttribute("suivisRealises", suivisRealises);
         modal.addAttribute("suivisEnCours", suivisEnCours);
@@ -113,6 +115,7 @@ public class MarchesFournituresController {
     }
 
     @PostMapping("/execution/suivi")
+    @PreAuthorize("hasAuthority('FOURNITURES_SUIVRE')")
     public String update_suivi(@RequestParam Long id, @RequestParam String lieuReception, @RequestParam LocalDate dateReception,
                                @RequestParam(required = false) String commentaire, RedirectAttributes redirectAttributes){
         try{

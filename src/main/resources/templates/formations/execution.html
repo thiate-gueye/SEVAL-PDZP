@@ -93,29 +93,29 @@
                             <table id="tasksEnCours" class="table table-striped table-hover mb-0">
                                 <thead class="thead-month-row">
                                 <tr>
-                                    <th style="min-width: 100px;">Planning</th>
+                                    <th>Planning</th>
                                     <th>Type</th>
-                                    <th style="min-width: 200px;">Description de l'activité</th>
-                                    <th style="min-width: 200px;">Thématique</th>
-                                    <th style="min-width: 130px;">Formateur</th>
-                                    <th style="min-width: 130px;">Commune</th>
-                                    <th style="min-width: 100px;">Échéance</th>
-                                    <th style="min-width: 100px;">Écart</th>
-                                    <th style="min-width: 120px;">Niveau d'alerte</th>
+                                    <th>Description de l'activité</th>
+                                    <th>Thématique</th>
+                                    <th>Formateur</th>
+                                    <th>Commune</th>
+                                    <th>Échéance</th>
+                                    <th>Écart</th>
+                                    <th>Niveau d'alerte</th>
                                     <th>Actions</th>
                                 </tr>
                                 </thead>
                                 <tfoot>
                                 <tr>
-                                    <th style="min-width: 100px;">Planning</th>
+                                    <th>Planning</th>
                                     <th>Type</th>
-                                    <th style="min-width: 200px;">Description de l'activité</th>
-                                    <th style="min-width: 200px;">Thématique</th>
-                                    <th style="min-width: 130px;">Formateur</th>
-                                    <th style="min-width: 130px;">Commune</th>
-                                    <th style="min-width: 100px;">Échéance</th>
-                                    <th style="min-width: 100px;">Écart</th>
-                                    <th style="min-width: 120px;">Niveau d'alerte</th>
+                                    <th>Description de l'activité</th>
+                                    <th>Thématique</th>
+                                    <th>Formateur</th>
+                                    <th>Commune</th>
+                                    <th>Échéance</th>
+                                    <th>Écart</th>
+                                    <th>Niveau d'alerte</th>
                                 </tr>
                                 </tfoot>
                                 <tbody>
@@ -136,7 +136,8 @@
                                             <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                                                 <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                             </div>
-                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                                            <div style="cursor: pointer" sec:authorize="hasAuthority('ATL_FORM_SUIVRE')"
+                                                 data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
                                                 <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                             </div>
                                         </div>
@@ -153,41 +154,41 @@
                             <table id="tasksRealisees" class="table table-striped table-hover mb-0">
                                 <thead class="thead-month-row">
                                 <tr>
-                                    <th style="min-width: 100px;">Planning</th>
+                                    <th>Planning</th>
                                     <th>Type</th>
-                                    <th style="min-width: 200px;">Description de l'activité</th>
-                                    <th style="min-width: 200px;">Thématique</th>
-                                    <th style="min-width: 130px;">Formateur</th>
-                                    <th style="min-width: 130px;">Commune</th>
-                                    <th style="min-width: 130px;">Lieu formation</th>
-                                    <th style="min-width: 100px;">Hommes</th>
-                                    <th style="min-width: 100px;">Femmes</th>
-                                    <th style="min-width: 100px;">Total</th>
-                                    <th style="min-width: 100px;">Jeunes</th>
-                                    <th style="min-width: 100px;">Date prévue</th>
-                                    <th style="min-width: 120px;">Date formation</th>
-                                    <th style="min-width: 100px;">Écart</th>
-                                    <th style="min-width: 150px;">Commentaire</th>
+                                    <th>Description de l'activité</th>
+                                    <th>Thématique</th>
+                                    <th>Formateur</th>
+                                    <th>Commune</th>
+                                    <th>Lieu formation</th>
+                                    <th>Hommes</th>
+                                    <th>Femmes</th>
+                                    <th>Total</th>
+                                    <th>Jeunes</th>
+                                    <th>Date prévue</th>
+                                    <th>Date définitive</th>
+                                    <th>Écart</th>
+                                    <th>Commentaire</th>
                                     <th>Actions</th>
                                 </tr>
                                 </thead>
                                 <tfoot>
                                 <tr>
-                                    <th style="min-width: 100px;">Planning</th>
+                                    <th>Planning</th>
                                     <th>Type</th>
-                                    <th style="min-width: 200px;">Description de l'activité</th>
-                                    <th style="min-width: 200px;">Thématique</th>
-                                    <th style="min-width: 130px;">Formateur</th>
-                                    <th style="min-width: 130px;">Commune</th>
-                                    <th style="min-width: 130px;">Lieu formation</th>
-                                    <th style="min-width: 100px;">Hommes</th>
-                                    <th style="min-width: 100px;">Femmes</th>
-                                    <th style="min-width: 100px;">Total</th>
-                                    <th style="min-width: 100px;">Jeunes</th>
-                                    <th style="min-width: 100px;">Date prévue</th>
-                                    <th style="min-width: 120px;">Date formation</th>
-                                    <th style="min-width: 100px;">Écart</th>
-                                    <th style="min-width: 150px;">Commentaire</th>
+                                    <th>Description de l'activité</th>
+                                    <th>Thématique</th>
+                                    <th>Formateur</th>
+                                    <th>Commune</th>
+                                    <th>Lieu formation</th>
+                                    <th>Hommes</th>
+                                    <th>Femmes</th>
+                                    <th>Total</th>
+                                    <th>Jeunes</th>
+                                    <th>Date prévue</th>
+                                    <th>Date définitive</th>
+                                    <th>Écart</th>
+                                    <th>Commentaire</th>
                                 </tr>
                                 </tfoot>
                                 <tbody>
@@ -212,7 +213,8 @@
                                             <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${suivi.id}">
                                                 <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                             </div>
-                                            <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
+                                            <div style="cursor: pointer" sec:authorize="hasAuthority('ATL_FORM_SUIVRE')"
+                                                 data-bs-toggle="modal" th:attr="data-bs-target='#update'+${suivi.id}">
                                                 <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                             </div>
                                         </div>
@@ -287,7 +289,8 @@
         </div>
     </div>
     <!-- update modal suivi en cours -->
-    <div class="modal fade" th:each="suivi : ${suivisEnCours}" th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" th:each="suivi : ${suivisEnCours}" sec:authorize="hasAuthority('ATL_FORM_SUIVRE')" data-bs-keyboard="false"
+         th:id="'update'+${suivi.id}" aria-labelledby="updateLabel"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -378,7 +381,6 @@
                     <h5 class="modal-title fw-bold fs-5" id="info1Label">
                         <i class="fas fa-info-circle me-2"></i> Détails sur le suivi
                     </h5>
-
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -454,7 +456,8 @@
         </div>
     </div>
     <!-- update modal suivi réalisé -->
-    <div class="modal fade" th:each="suivi : ${suivisRealises}" th:id="'update'+${suivi.id}" aria-labelledby="update1Label"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+    <div class="modal fade" th:each="suivi : ${suivisRealises}" sec:authorize="hasAuthority('ATL_FORM_SUIVRE')" data-bs-keyboard="false"
+         th:id="'update'+${suivi.id}" aria-labelledby="update1Label"  tabindex="-1" aria-hidden="true" data-bs-backdrop="static" >
         <div class="modal-dialog modal-lg  modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -537,7 +540,6 @@
         </div>
     </div>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <script th:inline="javascript">
 /*<![CDATA[*/

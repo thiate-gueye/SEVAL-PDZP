@@ -16,6 +16,7 @@ import java.util.List;
 @Repository
 public interface SuiviPTBARepo extends JpaRepository<SuiviPTBA, Long> {
     List<SuiviPTBA> findAllByTache(Taches tache);
+    @Query("SELECT sp FROM SuiviPTBA sp WHERE sp.tache.ptba.approuve = true AND sp.annee = ?1")
     List<SuiviPTBA> findAllByAnnee(int annee);
 
     @Transactional

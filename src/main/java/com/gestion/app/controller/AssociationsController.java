@@ -11,6 +11,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class AssociationsController {
     @Autowired  private MarchesTravauxService marchesTravauxService;
     @Autowired  private MarchesFournituresService marchesFournituresService;
     @GetMapping("/associations")
+    @PreAuthorize("hasAuthority('SECTORIEL_CONSULTER')")
     public String associations(Model model){
         model.addAttribute("association", new Associations());
         model.addAttribute("associations", secteursServices.associations());
@@ -34,13 +36,15 @@ public class AssociationsController {
         return "marches/associations";
     }
 
-    @GetMapping("/secteurs/api")
     @ResponseBody
+    @GetMapping("/secteurs/api")
+    @PreAuthorize("hasAuthority('SECTORIEL_CONSULTER')")
     public List<Secteurs> associations(){
         return secteursServices.secteurs();
     }
 
     @PostMapping("/secteurs/associations/ajout")
+    @PreAuthorize("hasAuthority('SECTORIEL_AJOUTER')")
     public String add_association(Associations association, @RequestParam(name = "ptravaux[]", required = false) List<Long> ptravaux,
                                   @RequestParam(name = "pbiens[]", required = false) List<Long> pbiens,   RedirectAttributes redirectAttributes){
         try{
@@ -59,6 +63,7 @@ public class AssociationsController {
     }
 
     @PostMapping("/secteurs/associations/modif")
+    @PreAuthorize("hasAuthority('SECTORIEL_MODIFIER')")
     public String update_association(Associations association, @RequestParam(name = "ptravaux[]", required = false) List<Long> ptravaux,
                                      @RequestParam(name = "pbiens[]", required = false) List<Long> pbiens, RedirectAttributes redirectAttributes){
         try{
@@ -77,6 +82,7 @@ public class AssociationsController {
     }
 
     @PostMapping("/secteurs/associations/suppression")
+    @PreAuthorize("hasAuthority('SECTORIEL_SUPPRIMER')")
     public String delete_association(@RequestParam Long id, RedirectAttributes redirectAttributes){
         try{
             Long selectedId = secteursServices.delete_association(id);
@@ -86,7 +92,6 @@ public class AssociationsController {
             System.out.println(e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Échec de la suppression. Veuillez réessayer.");
         }
-
         return "redirect:/associations";
     }
 }
