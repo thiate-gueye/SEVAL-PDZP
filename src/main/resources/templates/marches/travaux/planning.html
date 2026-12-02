@@ -114,12 +114,12 @@
                                         <i class="fab btn-circle text-primary fa-sistrix fa-lg" title="Information"></i>
                                     </div>
                                     <div sec:authorize="hasAuthority('TRAVAUX_MODIFIER')"
-                                            th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
-                                            style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
+                                         th:if="${marcheTravaux.statut == T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}"
+                                         style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#update'+${marcheTravaux.id}">
                                         <i class="fas btn-circle text-warning fa-pen-alt fa-lg" title="Modification"></i>
                                     </div>
                                     <div sec:authorize="hasAuthority('TRAVAUX_MODIFIER')"
-                                            th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
+                                         th:if="${marcheTravaux.statut != T(com.gestion.app.model.planifications.StatutPlanning).PLANIFIE}">
                                         <i class="fas btn-circle text-secondary fa-pen-alt fa-lg" title="Non autorisée"></i>
                                     </div>
                                     <div style="cursor: pointer" sec:authorize="hasAuthority('TRAVAUX_SUPPRIMER')"

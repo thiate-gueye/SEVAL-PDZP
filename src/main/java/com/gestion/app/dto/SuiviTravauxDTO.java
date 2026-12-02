@@ -1,13 +1,14 @@
 package com.gestion.app.dto;
 
-import com.gestion.app.model.planifications.StatutPlanning;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
 public class SuiviTravauxDTO {
     private Long id;
+    private LocalDate ordreService;
     private Long planningId;
     private String code;
     private String prestataire;

@@ -299,6 +299,10 @@ body {
     opacity: 0.78;
 }
 
+.month-card.time-locked .month-lock {
+    color: #fd7e14;
+}
+
 .month-name {
     font-size: 9px;
     font-weight: 700;

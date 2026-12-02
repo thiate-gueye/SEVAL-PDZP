@@ -24,6 +24,13 @@ public class Indicateurs {
     private String methode;
     private String frequence;
     private String responsable;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mode_suivi")
+    private ModeSuiviIndicateur modeSuivi = ModeSuiviIndicateur.MANUEL;
+
+    public ModeSuiviIndicateur getModeSuivi() {
+        return modeSuivi == null ? ModeSuiviIndicateur.MANUEL : modeSuivi;
+    }
     @OneToMany(mappedBy = "indicateur", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<SuivisIndicateurs> suivis = new ArrayList<>();

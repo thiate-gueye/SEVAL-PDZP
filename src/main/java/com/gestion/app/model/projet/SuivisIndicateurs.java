@@ -20,4 +20,6 @@ public class SuivisIndicateurs {
     private int mois;
     private int valeur;
     private int taux;
+    @Enumerated(EnumType.STRING)
+    private SourceSuiviIndicateur source = SourceSuiviIndicateur.MANUEL;
 }

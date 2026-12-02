@@ -2,6 +2,7 @@ package com.gestion.app.service.marches;
 
 import com.gestion.app.dto.NiveauxExecDTO;
 import com.gestion.app.dto.SuiviMarchesTravauxDTO;
+import com.gestion.app.exception.BusinessException;
 import com.gestion.app.dto.SuiviTravauxDTO;
 import com.gestion.app.model.activites.Marches;
 import com.gestion.app.model.activites.StatutMarches;
@@ -14,6 +15,7 @@ import com.gestion.app.repository.activites.MarchesRepo;
 import com.gestion.app.repository.activites.SuiviPTBARepo;
 import com.gestion.app.repository.planifications.PlanifMarchesTravauxRepo;
 import com.gestion.app.repository.projet.IndicateursRepo;
+import com.gestion.app.service.projet.SuiviIndicateursAutoService;
 import com.gestion.app.repository.suivis.NiveauxExecRepo;
 import com.gestion.app.repository.suivis.SuiviMarchesTravauxRepo;
 import jakarta.persistence.EntityManager;
@@ -38,6 +40,7 @@ public class MarchesTravauxService {
     @Autowired private IndicateursRepo indicateursRepo;
     @Autowired private NiveauxExecRepo niveauxExecRepo;
     @Autowired private SuiviPTBARepo suiviPTBARepo;
+    @Autowired private SuiviIndicateursAutoService suiviIndicateursAutoService;
     @PersistenceContext private EntityManager entityManager;
 
     public List<PlanifMarchesTravaux> planifMarchesTravaux(){
@@ -168,10 +171,34 @@ public class MarchesTravauxService {
     public void updateTaux(Long suivi, int annee, int mois, double taux) {
         if(taux > 100)
             return;
+        SuiviMarchesTravaux seRef = suiviRepo.getReferenceById(suivi);
+        Marches marcheRef = seRef.getPlanning().getMarche();
+        if(marcheRef.getOrdreService() != null){
+            LocalDate os = marcheRef.getOrdreService();
+            if(annee < os.getYear() || (annee == os.getYear() && mois < os.getMonthValue()))
+                throw new BusinessException("Saisie impossible : le mois est antérieur à la date d'ordre de service ("
+                        + os + ").");
+        }
+        LocalDate now = LocalDate.now();
+        if(annee > now.getYear() || (annee == now.getYear() && mois > now.getMonthValue()))
+            throw new BusinessException("Saisie impossible : le mois est postérieur au mois en cours.");
         Optional<NiveauxExec> niveauxExec =niveauxExecRepo.findBySuiviIdAndAnneeAndMois(suivi, annee, mois);
-        NiveauxExec ne = niveauxExec.orElseGet(NiveauxExec::new);
         SuiviMarchesTravaux se = suiviRepo.getReferenceById(suivi);
 
+        // valeur remise à zéro : la ligne de suivi du mois est supprimée
+        if(taux == 0){
+            niveauxExec.ifPresent(niveauxExecRepo::delete);
+            Double reste = niveauxExecRepo.getTaux(suivi);
+            double nouveauTaux = reste == null ? 0.0 : reste;
+            if(nouveauTaux < se.getTauxExecution())
+                suiviRepo.changeTaux(suivi, nouveauTaux);
+            Long idSuiviZero = suiviPTBARepo.getIdSuiviByIdTache(se.getPlanning().getMarche().getTache().getId());
+            suiviPTBARepo.achevementSuivi(StatutPTBA.EN_COURS, "", null, idSuiviZero);
+            return;
+        }
+
+        boolean cloture = taux == 100 && se.getTauxExecution() < 100;
+        NiveauxExec ne = niveauxExec.orElseGet(NiveauxExec::new);
         ne.setTaux(taux);
         ne.setAnnee(annee);
         ne.setMois(mois);
@@ -188,12 +215,14 @@ public class MarchesTravauxService {
         else
             suiviPTBARepo.achevementSuivi(StatutPTBA.NON_DU, "", null, idSuivi);
 
-        /*
-        if (repo.existsBySuiviIdAndAnneeAndMois(suiviId, annee, mois)) {
-            throw new IllegalStateException("Un enregistrement existe déjà pour ce suivi/année/mois");
+        if(cloture){
+            PlanifMarchesTravaux planning = planningRepo.findById(se.getPlanning().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Planning introuvable"));
+            if(planning.getIndicateur() != null){
+                suiviIndicateursAutoService.alimenter(planning.getIndicateur().getId(), annee, mois,
+                        (int) planning.getQuantite());
+            }
         }
-        repo.save(niveauxExec);
-        */
     }
 
     public List<PlanifMarchesTravaux> newPlanifMT() {
@@ -216,6 +245,7 @@ public class MarchesTravauxService {
         SuiviTravauxDTO dto = new SuiviTravauxDTO();
         dto.setId(suivi.getId());
         dto.setPlanningId(planning.getId());
+        dto.setOrdreService(planning.getMarche().getOrdreService());
         dto.setCode(planning.getCode());
         dto.setTitre(planning.getMarche().getTache().getPtba().getDescription());
         dto.setPrestataire(planning.getMarche().getPrestataire().getPrestataire());
@@ -231,9 +261,9 @@ public class MarchesTravauxService {
 
         dto.setTauxExecution(suivi.getTauxExecution());
         List<NiveauxExecDTO> niveaux = suivi.getNiveauxExecs()
-            .stream()
-            .map(this::toNiveauDTO)
-            .toList();
+                .stream()
+                .map(this::toNiveauDTO)
+                .toList();
         dto.setNiveaux(niveaux);
 
         return dto;

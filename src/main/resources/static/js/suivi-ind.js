@@ -3,19 +3,28 @@ let currentYear = new Date().getFullYear();
 let displayMode = 'both';
 let editMode = false;
 let modifiedRows = [];
+let currentMode = 'MANUEL';
 
 $('#btnEdit').click(function () {
     editMode = !editMode;
+    if (currentMode === 'AUTO') { editMode = false; }
     $('.cell-value').attr('contenteditable', editMode);
     if(editMode){
         $(this).html('<i class="fas fa-save"></i> Enregistrer');
     }else{
-        $(this).html('<i class="fas fa-edit"></i> Modifier');
-        saveModifiedCells()
+        $(this).html('<i class="fas fa-edit"></i> Suivre');
+        if (modifiedRows.length > 0) { saveModifiedCells(); }
     }
 });
 
 $(document).on("blur", ".cell-value", function () {
+    if (currentMode === "AUTO" || $(this).data("source") === "AUTO") {
+        $(this).text($(this).data("old"));
+        notify("danger", currentMode === "AUTO"
+            ? "Cet indicateur est configuré en suivi automatique et ne peut pas être modifié manuellement."
+            : "Cette valeur est alimentée automatiquement par le suivi des plannings : elle n'est pas modifiable.");
+        return;
+    }
     let valeur = parseInt($(this).text());
     if(isNaN(valeur) || valeur < 0){ valeur = 0; }
     $(this).text(valeur);
@@ -46,12 +55,15 @@ $(document).on("blur", ".cell-value", function () {
 });
 
 function renderIndicateurs() {
+    const source = indicators.filter(ind =>
+        (ind.modeSuivi || "MANUEL") === currentMode
+    );
     const filtre = $("#searchSecteur").val().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (filtre === "") {
-        renderTable();
+        renderTable(source);
         return;
     }
-    const indicateursFiltres = indicators.filter(ind => {
+    const indicateursFiltres = source.filter(ind => {
         const nom = (ind.indicateur || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         return nom.includes(filtre);
     });
@@ -62,7 +74,7 @@ function renderTable(data = indicators) {
     const $body = $("#tableBody");
     $body.empty();
 
-    data.forEach((ind) => {
+    data.filter(ind => (ind.modeSuivi || "MANUEL") === currentMode).forEach((ind) => {
      const monthData = Array.from({ length: 12 }, () => ({ valeur: 0, taux: 0  }));
         if (ind.suivis && ind.suivis.length > 0) {
             ind.suivis.forEach(suivi => {
@@ -87,11 +99,15 @@ function renderTable(data = indicators) {
                 displayMode === "both" ||
                 displayMode === "rates";
 
+            const source = data.source || "MANUEL";
+            const isAuto = source === "AUTO" || currentMode === "AUTO";
+
             cells += `
-            <td class="cell-data">
+            <td class="cell-data ${isAuto ? 'cell-auto' : ''}">
                 <div class="cell-inner">
                     <span class="cell-value ${showVal ? "" : "hidden"}"
                           contenteditable="false"
+                          data-source="${source}"
                           data-indicateur="${ind.id}"
                           data-annee="${currentYear}"
                           data-mois="${monthIndex + 1}"
@@ -133,7 +149,7 @@ function loadIndicators() {
         dataType: "json",
         success: function (response) {
             indicators = response;
-            renderTable();
+            renderIndicateurs();
         },
         error: function (xhr) {
             console.error("Erreur de chargement :", xhr);
@@ -144,6 +160,20 @@ function loadIndicators() {
 $(function () {
     $('#yearLabel').text(currentYear);
     loadIndicators();
+
+    $('#modeTabs').on('click', '.toggle-btn', function () {
+        currentMode = $(this).data('suivi');
+        $('#modeTabs .toggle-btn').removeClass('active');
+        $(this).addClass('active');
+        $('#btnEdit').toggleClass('d-none', currentMode === 'AUTO');
+        if (editMode) {
+            editMode = false;
+            $('.cell-value').attr('contenteditable', false);
+            $('#btnEdit').html('<i class="fas fa-edit"></i> Suivre');
+            modifiedRows = [];
+        }
+        renderIndicateurs();
+    });
 
     $('#prevYear').on('click', function () {
         if(currentYear > 2020){
@@ -178,8 +208,7 @@ $(function () {
 
   function saveModifiedCells() {
       if (modifiedRows.length === 0) {
-          console.log("Aucune modification à enregistrer");
-          alert("Aucune modification détectée.");
+          notify("danger", "Aucune modification détectée.");
           return;
       }
       const csrfToken = $('meta[name="_csrf"]').attr('content');
@@ -194,7 +223,7 @@ $(function () {
               xhr.setRequestHeader(csrfHeader, csrfToken);
           },
           success: function(response) {
-              alert("Les données ont été enregistrées avec succès.");
+              notify("success", "Les données ont été enregistrées avec succès.");
               modifiedRows = [];
               $(".cell-data").removeClass("modified");
               loadIndicators();
@@ -202,7 +231,12 @@ $(function () {
           },
           error: function(xhr) {
               console.error("Erreur lors de l'enregistrement :", xhr.responseText);
-              alert("Erreur pendant l'enregistrement.");
+              let message = "Erreur pendant l'enregistrement.";
+              try {
+                  const resp = JSON.parse(xhr.responseText);
+                  if (resp && resp.message) message = resp.message;
+              } catch (e) { /* réponse non JSON : message par défaut */ }
+              notify("danger", message);
           }
       });
   }

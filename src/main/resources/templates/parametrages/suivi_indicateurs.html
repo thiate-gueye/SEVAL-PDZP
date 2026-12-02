@@ -39,7 +39,6 @@
                         <li><a class="dropdown-item btn-export" href="javascript:void(0)" data-type="pdf" data-name="Répertoire des prestataires du PDZP/PNDL"><i class="fas fa-file-pdf me-1"></i> PDF</a></li>
                     </ul>
                 </div>
-                <a id="btnEdit" class="btn btn-add" sec:authorize="hasAuthority('INDICATEURS_SUIVRE')"> <i class="fas fa-edit"></i> Modifier</a>
             </div>
         </div>
 
@@ -74,6 +73,19 @@
         <div class="app-wrapper">
             <div class="app-header">
                 <div class="d-flex align-items-center gap-2">
+                    <div class="year-nav d-flex align-items-center gap-2">
+                        <button class="btn-year-nav" id="prevYear"><i class="fas fa-chevron-left"></i></button>
+                        <span class="year-label" id="yearLabel">2026</span>
+                        <button class="btn-year-nav" id="nextYear"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="display-toggle" id="modeTabs" role="group">
+                        <button class="toggle-btn active" data-suivi="MANUEL">
+                            <i class="fas fa-pen me-1"></i>Manuel
+                        </button>
+                        <button class="toggle-btn" data-suivi="AUTO">
+                            <i class="fas fa-gears me-1"></i>Automatique
+                        </button>
+                    </div>
                     <div class="display-toggle" id="displayToggle" role="group">
                         <button class="toggle-btn active" data-mode="both">
                             <i class="fas fa-layer-group me-1"></i>Tous
@@ -85,15 +97,11 @@
                             <sup><i class="fas fa-percent me-1"></i></sup>Taux
                         </button>
                     </div>
-                    <div class="year-nav d-flex align-items-center gap-2">
-                        <button class="btn-year-nav" id="prevYear"><i class="fas fa-chevron-left"></i></button>
-                        <span class="year-label" id="yearLabel">2026</span>
-                        <button class="btn-year-nav" id="nextYear"><i class="fas fa-chevron-right"></i></button>
-                    </div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <label for="searchSecteur" class="mb-0">Rechercher : </label>
                     <input type="text" id="searchSecteur" class="form-control w-auto" onkeyup="renderIndicateurs()">
+                    <a id="btnEdit" class="btn btn-add" sec:authorize="hasAuthority('INDICATEURS_SUIVRE')"> <i class="fas fa-light fa-square-check"></i> Suivre</a>
                 </div>
             </div>
 
@@ -157,6 +165,7 @@
   }
 /*]]>*/
 </script>
+<script th:src="@{/js/toast.js}"></script>
 <script th:src="@{/js/suivi-ind.js}"></script>
 </body>
 </html>

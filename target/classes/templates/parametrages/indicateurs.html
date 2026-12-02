@@ -74,6 +74,7 @@
                             <th style="min-width: 150px;">Source de données</th>
                             <th>Fréquence</th>
                             <th>Responsable</th>
+                            <th>Mode de suivi</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
@@ -88,6 +89,7 @@
                             <th style="min-width: 150px;">Source de données</th>
                             <th>Fréquence</th>
                             <th>Responsable</th>
+                            <th>Mode de suivi</th>
                             <th></th>
                         </tr>
                         </tfoot>
@@ -104,6 +106,12 @@
                             <td class="flex-grow-1 text-truncate" style="max-width: 150px;" th:text="${indicateur.source}"></td>
                             <td class="flex-grow-1 text-truncate" th:text="${indicateur.frequence}"></td>
                             <td class="flex-grow-1 text-truncate" th:text="${indicateur.responsable}"></td>
+                            <td class="align-middle flex-grow-1">
+                                <span th:class="${indicateur.modeSuivi != null and indicateur.modeSuivi.name() == 'AUTO' ? 'badge badge-execution' : 'badge badge-planifie'}">
+                                    <i class="fas me-1" th:classappend="${indicateur.modeSuivi != null and indicateur.modeSuivi.name() == 'AUTO' ? 'fa-gears' : 'fa-pen'}"></i>
+                                    <span th:text="${indicateur.modeSuivi != null and indicateur.modeSuivi.name() == 'AUTO' ? 'Automatique' : 'Manuel'}"></span>
+                                </span>
+                            </td>
                             <td class="align-middle text-center">
                                 <div class="d-inline-flex gap-3">
                                     <div style="cursor: pointer" data-bs-toggle="modal" th:attr="data-bs-target='#info'+${indicateur.id}">
@@ -178,6 +186,10 @@
                             <td class="fw-bold col-md-4">Responsable de la collecte</td>
                             <td th:text="${indicateur.responsable}"></td>
                         </tr>
+                        <tr>
+                            <td class="fw-bold col-md-4">Mode de suivi</td>
+                            <td th:text="${indicateur.modeSuivi == null ? 'MANUEL' : (indicateur.modeSuivi.name() == 'AUTO' ? 'Suivi automatique' : 'Suivi manuel')}"></td>
+                        </tr>
                     </table>
                 </div>
                 <div class="modal-footer">
@@ -213,9 +225,9 @@
                                     <div class="form-floating">
                                         <select class="form-select" name="categorie" required>
                                             <option th:each="categorie : ${T(com.gestion.app.model.projet.CategoriesInd).values()}"
-                                                            th:value="${categorie}"
-                                                            th:text="${categorie}"
-                                                            th:selected="${indicateur.categorie == categorie}"  >
+                                                    th:value="${categorie}"
+                                                    th:text="${categorie}"
+                                                    th:selected="${indicateur.categorie == categorie}"  >
                                             </option>
                                         </select>
                                         <label>Catégorie <span style="color: red;">*</span></label>
@@ -277,6 +289,14 @@
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control"  name="responsable" required th:value="${indicateur.responsable}" placeholder="Responsable de la collecte">
                             <label>Responsable de la collecte <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" name="modeSuivi" required>
+                                <option value="MANUEL" th:selected="${indicateur.modeSuivi == null or indicateur.modeSuivi.name() == 'MANUEL'}">Suivi manuel</option>
+                                <option value="AUTO" th:selected="${indicateur.modeSuivi != null and indicateur.modeSuivi.name() == 'AUTO'}">Suivi automatique</option>
+                            </select>
+                            <label>Mode de suivi <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="modal-footer col-sm-12 d-flex justify-content-around">
@@ -401,6 +421,14 @@
                         <div class="form-floating mb-3">
                             <input type="text" class="form-control"  th:field="*{responsable}" required placeholder="Responsable de la collecte">
                             <label>Responsable de la collecte <span style="color: red;">*</span></label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select class="form-select" th:field="*{modeSuivi}" required>
+                                <option value="MANUEL">Suivi manuel</option>
+                                <option value="AUTO">Suivi automatique</option>
+                            </select>
+                            <label>Mode de suivi <span style="color: red;">*</span></label>
                         </div>
 
                         <div class="col-sm-12 d-flex justify-content-around modal-footer">

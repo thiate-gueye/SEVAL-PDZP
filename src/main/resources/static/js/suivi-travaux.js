@@ -13,6 +13,7 @@ $.getJSON("/marches/travaux/api/suivi-travaux",
                 village: item.village,
                 infrastructure: item.infrastructure,
                 statut: item.statut,
+                ordreService: item.ordreService,
                 nombre: item.nombre,
                 tauxExecution: item.tauxExecution,
                 suivis: buildSuivis(item.niveaux)
@@ -100,6 +101,39 @@ function isTrackingLocked(work) {
 }
 
 
+function canSuivreTravaux() {
+    return $("#canSuivreTravaux").length > 0;
+}
+
+
+function isMonthTimeLocked(work, year, monthKey) {
+    const now = new Date();
+    const monthIndex = MONTH_ORDER[monthKey];
+    if (year > now.getFullYear() ||
+        (year === now.getFullYear() && monthIndex > now.getMonth())) {
+        return true;
+    }
+    if (work.ordreService) {
+        const parts = work.ordreService.split("-");
+        const osYear = Number(parts[0]);
+        const osMonth = Number(parts[1]) - 1;
+        if (year < osYear || (year === osYear && monthIndex < osMonth)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
+function parseErrorMessage(xhr) {
+    try {
+        const resp = JSON.parse(xhr.responseText);
+        if (resp && resp.message) { return resp.message; }
+    } catch (e) { /* réponse non JSON */ }
+    return "Une erreur est survenue lors de l'enregistrement du taux.";
+}
+
+
 function getCurrentRate(work) {
     const records = [];
     Object.keys(work.suivis || {}).forEach(function(year) {
@@ -128,6 +162,13 @@ function getCurrentRate(work) {
         return a.monthIndex - b.monthIndex;
     });
     return records[records.length - 1].taux;
+}
+
+
+function isFutureMonth(work, year, monthKey) {
+    const now = new Date();
+    return year > now.getFullYear() ||
+        (year === now.getFullYear() && MONTH_ORDER[monthKey] > now.getMonth());
 }
 
 
@@ -281,8 +322,9 @@ function getFilteredWorks() {
 
 
 function renderStatusSelect(work) {
+    const disabled = canSuivreTravaux() ? "" : " disabled";
     return `
-        <select class="form-select form-select-sm status-select" data-work-id="${work.id}">
+        <select class="form-select form-select-sm status-select" data-work-id="${work.id}"${disabled}>
             ${work.statut === "Planifié" ?
             `<option value="Planifié" ${work.statut === "Planifié" ? "selected" : ""}>
                 Planifié</option>` : ""}
@@ -296,6 +338,7 @@ function renderStatusSelect(work) {
                 Terminé
             </option>
         </select>
+        ${canSuivreTravaux() ? "" : `<i class="fas fa-lock text-secondary ms-1" title="Non autorisé"></i>`}
     `;
 }
 
@@ -463,18 +506,21 @@ function renderMonths(work, year) {
     MONTH_KEYS.forEach(function(monthKey) {
         const data = yearData[monthKey];
         const rate = data && data.taux !== undefined && data.taux !== null ? clampRate(data.taux) : null;
+        const timeLocked = !locked && isMonthTimeLocked(work, year, monthKey);
+        const cardLocked = locked || timeLocked;
 
         html += `
             <div class="col-1">
-                <div class="month-card ${locked ? "locked" : "clickable"}" data-year="${year}"
-                    data-month="${monthKey}" data-work-id="${work.id}">
+                <div class="month-card ${cardLocked ? "locked" : "clickable"}${timeLocked ? " time-locked" : ""}" data-year="${year}"
+                    data-month="${monthKey}" data-work-id="${work.id}"
+                    ${timeLocked ? `title="${work.ordreService && year * 12 + MONTH_ORDER[monthKey] < Number(work.ordreService.split("-")[0]) * 12 + Number(work.ordreService.split("-")[1]) - 1 ? "Mois antérieur à la date d'ordre de service" : "Mois futur : saisie non autorisée"}"` : ""}>
                     <div class="month-name">${MONTH_LABELS[monthKey]}</div>
 
                     ${ rate !== null ?
                         `<div class="month-rate">${formatRate(rate)}%</div>` :
                         `<div class="month-empty">—</div>`
                     }
-                    ${ locked ? `<div class="month-lock"><i class="fas fa-lock"></i></div>` : ""
+                    ${ cardLocked ? `<div class="month-lock"><i class="fas fa-lock"></i></div>` : ""
                     }
                 </div>
             </div>
@@ -486,6 +532,13 @@ function renderMonths(work, year) {
 
 function openMonthEditor(work, year, month) {
     if (isTrackingLocked(work)) {
+        return;
+    }
+
+    if (isMonthTimeLocked(work, year, month)) {
+        notify("danger", isFutureMonth(work, year, month)
+            ? "Saisie impossible : ce mois est postérieur au mois en cours."
+            : "Saisie impossible : ce mois est antérieur à la date d'ordre de service.");
         return;
     }
 
@@ -502,7 +555,6 @@ function openMonthEditor(work, year, month) {
     const currentRate = data && data.taux !== undefined && data.taux !== null ? clampRate(data.taux) : "";
     const previousRate = getPreviousChronologicalRate(work, year, month);
     const nextRate = getNextChronologicalRate(work, year, month);
-    const minRate = previousRate !== null ? previousRate : 0;
     const maxRate =  nextRate !== null ? nextRate : 100;
     const card = $(`.month-card[data-work-id="${work.id}"][data-year="${year}"][data-month="${month}"]`);
     const targetCard = $(`.month-card[data-work-id="${work.id}"][data-year="${year}"][data-month="${month}"]`);
@@ -510,7 +562,7 @@ function openMonthEditor(work, year, month) {
     targetCard.html(`
         <div class="month-name">${MONTH_LABELS[month]}</div>
         <input type="number" class="form-control form-control-sm month-rate-input" value="${currentRate}"
-            min="${minRate}" max="${maxRate}" step="0.1" data-work-id="${work.id}" data-year="${year}" data-month="${month}">
+            min="0" max="${maxRate}" step="0.1" data-work-id="${work.id}" data-year="${year}" data-month="${month}">
         <div class="month-edit-actions">
             <button type="button" class="btn btn-add save-month-rate" title="Enregistrer"><i class="fa fa-check"></i></button>
             <button type="button" class="btn btn-delete cancel-month-rate" title="Annuler">x</button>
@@ -529,7 +581,15 @@ function saveMonthRate(workId, year, month, inputElement) {
     if (!work) { return; }
 
     if (isTrackingLocked(work)) {
-        alert("Le suivi est verrouillé car le chantier est " + work.statut.toLowerCase() + "." );
+        notify("danger", "Le suivi est verrouillé car le chantier est " + work.statut.toLowerCase() + ".");
+        renderTable();
+        return;
+    }
+
+    if (isMonthTimeLocked(work, year, month)) {
+        notify("danger", isFutureMonth(work, year, month)
+            ? "Saisie impossible : ce mois est postérieur au mois en cours."
+            : "Saisie impossible : ce mois est antérieur à la date d'ordre de service.");
         renderTable();
         return;
     }
@@ -537,16 +597,24 @@ function saveMonthRate(workId, year, month, inputElement) {
     let rate = Number($(inputElement).val());
 
     if (isNaN(rate)) {
-        alert("Veuillez saisir un taux valide.");
+        notify("danger", "Veuillez saisir un taux valide.");
         $(inputElement).focus();
         return;
     }
 
     rate = clampRate(rate);
+
+    if (rate === 0 &&
+        !confirm("En mettant la valeur à zéro, le suivi de " + MONTH_LABELS[month] + " " + year +
+            " sera supprimé. Confirmer ?")) {
+        renderTable();
+        return;
+    }
+
     const previousRate = getPreviousChronologicalRate(work, year, month);
 
-    if (previousRate !== null && rate < previousRate) {
-        alert("Le taux de " + MONTH_LABELS[month] +" " +year + " ne peut pas être inférieur au taux précédent (" +
+    if (rate !== 0 && previousRate !== null && rate < previousRate) {
+        notify("danger", "Le taux de " + MONTH_LABELS[month] + " " + year + " ne peut pas être inférieur au taux précédent (" +
             formatRate(previousRate) + "%).");
         $(inputElement).focus();
         return;
@@ -555,7 +623,7 @@ function saveMonthRate(workId, year, month, inputElement) {
     const nextRate = getNextChronologicalRate(work, year, month);
 
     if (nextRate !== null && rate > nextRate) {
-        alert("Le taux de " + MONTH_LABELS[month] +" " +year +" ne peut pas dépasser le taux du mois suivant (" +
+        notify("danger", "Le taux de " + MONTH_LABELS[month] + " " + year + " ne peut pas dépasser le taux du mois suivant (" +
             formatRate(nextRate) + "%).");
         $(inputElement).focus();
         return;
@@ -581,12 +649,14 @@ function saveMonthRate(workId, year, month, inputElement) {
             if (!work.suivis) { work.suivis = {}; }
                     if (!work.suivis[year]) { work.suivis[year] = {}; }
                     work.suivis[year][month] = { taux: rate };
+            notify("success", "Taux de " + MONTH_LABELS[month] + " " + year + " enregistré avec succès.");
             renderTable();
         },
         error: function(xhr, status, error) {
             console.error("HTTP status :", xhr.status);
             console.error("Status :", status);
             console.error("Error :", error);
+            notify("danger", parseErrorMessage(xhr));
             renderTable();
         }
     });
@@ -623,6 +693,11 @@ $("#travauxTableBody").on(
         const work = travaux.find(w => w.id === workId);
 
         if (!work) { return; }
+        if (!canSuivreTravaux()) {
+            notify("danger", "Vous n'avez pas le droit de modifier le statut d'un suivi.");
+            renderTable();
+            return;
+        }
         work.statut = $(this).val();
         renderTable();
     }

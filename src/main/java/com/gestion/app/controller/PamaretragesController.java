@@ -3,6 +3,7 @@ package com.gestion.app.controller;
 import com.gestion.app.dto.SuiviIndicateurDTO;
 import com.gestion.app.model.projet.*;
 import com.gestion.app.service.projet.*;
+import com.gestion.app.exception.BusinessException;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,7 @@ public class PamaretragesController {
     @Autowired private IndicateursService indicateursService;
     @Autowired private SuivisIndicateursService suivisIndicateursService;
     @Autowired private ZonesInterventionsService zonesInterventionsService;
+    @Autowired private SuiviIndicateursAutoService suiviIndicateursAutoService;
 
     @GetMapping("/composantes")
     @PreAuthorize("hasAuthority('COMPOSANTES_CONSULTER')")
@@ -320,7 +322,7 @@ public class PamaretragesController {
     @PreAuthorize("hasAuthority('PRESTATAIRES_MODIFIER')")
     public String update_prestataire(@ModelAttribute Prestataires prestataire, RedirectAttributes redirectAttributes) {
         try {
-                prestatairesService.update_prestataire(prestataire);
+            prestatairesService.update_prestataire(prestataire);
             redirectAttributes.addFlashAttribute("successMessage", "Modification enregistrée avec succès.");
         } catch (ConstraintViolationException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erreur : Cette référence est déjà utilisé.");
@@ -398,6 +400,10 @@ public class PamaretragesController {
     public ResponseEntity<?> saveSuivis(@RequestBody List<SuiviIndicateurDTO> suivis) {
         for(SuiviIndicateurDTO dto : suivis){
             Indicateurs indicateur = indicateursService.findById(dto.getIndicateurId()).orElseThrow();
+            if(indicateur.getModeSuivi() == com.gestion.app.model.projet.ModeSuiviIndicateur.AUTO){
+                throw new BusinessException("Cet indicateur est configuré en suivi automatique et ne peut pas être modifié manuellement.");
+            }
+            suiviIndicateursAutoService.verifierModifiable(dto.getIndicateurId(), dto.getAnnee(), dto.getMois());
             SuivisIndicateurs suivi =
                     indicateursService.findByIndicateurIdAndAnneeAndMois(dto.getIndicateurId(),dto.getAnnee(),dto.getMois())
                             .orElse(new SuivisIndicateurs());
@@ -405,6 +411,7 @@ public class PamaretragesController {
             suivi.setAnnee(dto.getAnnee());
             suivi.setMois(dto.getMois());
             suivi.setValeur(dto.getValeur());
+            suivi.setSource(SourceSuiviIndicateur.MANUEL);
 
             int taux = 0;
             if(indicateur.getObjectifProjet() > 0){
